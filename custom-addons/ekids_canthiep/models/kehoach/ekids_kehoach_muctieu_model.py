@@ -78,6 +78,7 @@ class KeHoach2MucTieu(models.Model):
 
 
     ghichu = fields.Text(string="Ghi chú")
+    nhanxet = fields.Text(string="Ghi chú")
 
     chucnang = fields.Html(string="Chức năng phát triển cốt lõi & Lập luận lâm sàng",compute="_compute_chucnang")
     thietke = fields.Html(string="Thiết kế hoạt động cho giáo viên Theo mô tả (ABC)",compute="_compute_thietke")
