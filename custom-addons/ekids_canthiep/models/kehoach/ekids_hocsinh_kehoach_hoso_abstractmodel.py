@@ -106,7 +106,14 @@ class HocSinhKeHoachHoSoAbstractModel(models.AbstractModel):
         valid_ids = set()
         for p in all_plans:
             valid_ids.add(p.id)
-            gv_name = p.gv_lapkehoach_id.name if p.gv_lapkehoach_id else 'Chưa phân công'
+
+            gv_names = (
+                p.gv_canthiep_ids.mapped('name')
+                if p and p.gv_canthiep_ids
+                else []
+            )
+            gv_name = ", ".join(gv_names) if gv_names else ""
+
             ten_kh = p.name or 'Kế hoạch'
             tu_str = p.tu_ngay.strftime('%d/%m') if p.tu_ngay else ''
             den_str = p.den_ngay.strftime('%d/%m/%Y') if p.den_ngay else ''
