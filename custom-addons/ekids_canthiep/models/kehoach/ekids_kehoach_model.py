@@ -793,6 +793,11 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         url =hocsinh.action_lap_kehoach()
         return url
 
+    def write(self, vals):
+        if vals.get('trangthai') == kehoach_util.KEHOACH_DANG_PHEDUYET:
+            vals = dict(vals, trangthai_pheduyet=kehoach_util.PHEDUYET_DOI_DUYET)
+        return super(KeHoach, self).write(vals)
+
 
 
 
