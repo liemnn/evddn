@@ -114,6 +114,7 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
     is_chuyen_canthiep = fields.Boolean(compute="_compute_is_chuyen_canthiep")
     is_pheduyet = fields.Boolean(compute="_compute_is_pheduyet")
     is_kiemduyet = fields.Boolean(compute="_compute_is_kiemduyet")
+    is_ketthuc = fields.Boolean(compute="_compute_is_ketthuc")
 
     is_readonly = fields.Boolean(compute="_compute_is_readonly")
     is_header_open = fields.Boolean(compute="_compute_is_header_open")
@@ -432,21 +433,40 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         for kehoach in self:
             ketluan = kehoach.ketluan_id
             is_kiemduyet = False
-            if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
+            if (kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP and ketluan):
                 if is_admin:
                     is_kiemduyet = True
+                else:
+                    if kehoach.is_ketthuc == True:
+                        if (ketluan.is_quytrinh_kiemduyet == True
+                              and ketluan.is_danhgia_ketqua_canthiep == True):
+                            if kehoach.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids:
+                                is_kiemduyet = True
+
+            kehoach.is_kiemduyet = is_kiemduyet
+
+    def _compute_is_ketthuc(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+        giaoviens=giaovien_util.func_get_giaoviens_tu_user(self)
+        for kehoach in self:
+            ketluan = kehoach.ketluan_id
+            is_ketthuc = False
+            if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
+                if is_admin:
+                    is_ketthuc = True
                 elif (ketluan
                       and (ketluan.is_quytrinh_kiemduyet == False
                            or ketluan.is_danhgia_ketqua_canthiep == False)):
                       if kehoach.gv_lapkehoach_id.id in giaoviens.ids:
-                          is_kiemduyet = True
+                          is_ketthuc = True
 
                 elif (ketluan
                       and ketluan.is_quytrinh_kiemduyet == True
                       and ketluan.is_danhgia_ketqua_canthiep == True):
                      if kehoach.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids:
-                         is_kiemduyet = True
-            kehoach.is_kiemduyet = is_kiemduyet
+                         is_ketthuc = True
+            kehoach.is_ketthuc = is_ketthuc
 
 
     def _compute_kehoach_linhvuc(self):
@@ -701,19 +721,8 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
 
     def action_xacnhan_ketthuc_kehoach(self):
         if self.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
-            is_chophep_ketthuc =False
-            user = self.env.user
-            is_admin = user.has_group('base.group_system')
-            giaoviens =giaovien_util.func_get_giaoviens_tu_user(self)
-            if is_admin:
-                is_chophep_ketthuc =True
-            else:
-                giaovien = self.ketluan_id.gv_kiemduyet_id
-                # Phòng thủ kiểm tra chắc chắn để tránh lỗi sập hệ thống (Null Pointer) khi chưa chọn giáo viên
-                if giaovien and giaovien.id in giaoviens.ids:
-                   is_chophep_ketthuc = True
-        if is_chophep_ketthuc:
-            self.trangthai = kehoach_util.KEHOACH_HET_HIEULUC
+            if self.is_ketthuc == True:
+                self.trangthai = kehoach_util.KEHOACH_HET_HIEULUC
 
     def action_nhanxet_gv_kehoach(self):
         self.ensure_one()

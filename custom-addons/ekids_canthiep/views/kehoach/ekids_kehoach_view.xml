@@ -1013,6 +1013,7 @@
                      <field name="is_gui_pheduyet" invisible="1"/>
                      <field name="is_readonly" invisible="1"/>
                      <field name="is_chuyen_trangthai" invisible="1"/>
+                     <field name="is_ketthuc" invisible="1"/>
                      <field name="is_kiemduyet" invisible="1"/>
                      <field name="trangthai" invisible="1"/>
                      <field name="is_header_open" invisible="1"/>
@@ -1037,7 +1038,7 @@
                                  type="object"
                                  icon="fa-archive"
                                  class="btn-success"
-                                 invisible="is_kiemduyet == False"/>
+                                 invisible="is_ketthuc == False"/>
 
                          <button name="action_pheduyet_dat"
                                  string="Chuyển sang can thiệp"

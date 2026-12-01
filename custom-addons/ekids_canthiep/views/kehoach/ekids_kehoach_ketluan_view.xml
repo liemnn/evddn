@@ -1012,7 +1012,7 @@
                                     <!-- Công tắc con: Thẩm định / Đánh giá lại kết quả cuối kỳ -->
                                     <div class="pt-2" style="border-top: 1px dashed #C7D2FE;">
                                         <div class="fw-bold mb-1" style="font-size: 13px; color: #312E81;">
-                                            <i class="fa fa-balance-scale me-1"/>2. Quyền thẩm định &amp; chốt kết quả cuối kỳ
+                                            <i class="fa fa-balance-scale me-1"/>2. Quyền thẩm định &amp; chốt kết quả cuối và kết thúc kế hoạch
                                         </div>
 
                                         <!-- Khi BẬT đánh giá cuối kỳ -> MÀU TÍM INDIGO -->
@@ -1021,7 +1021,7 @@
                                                 <field name="is_danhgia_ketqua_canthiep" widget="boolean_toggle" nolabel="1"/>
                                                 <span class="state-chip chip-on-indigo"><i class="fa fa-gavel me-1"/>QUẢN LÝ ĐÁNH GIÁ KẾT QUẢ CAN THIỆP</span>
                                                 <span>
-                                                    <strong>Đang bật:</strong> Quản lý chuyên môn sẽ phải thẩm định/đánh giá lại kết quả của giáo viên và chốt giá trị cuối cùng.
+                                                    <strong>Đang bật:</strong> Quản lý chuyên môn sẽ phải thẩm định/đánh giá lại kết quả  của giáo viên và chốt giá trị cuối cùng và Kết thúc kế hoạch.
                                                 </span>
                                             </div>
                                         </div>
@@ -1390,9 +1390,9 @@
                                     <div class="status-callout callout-indigo mt-1" invisible="not is_danhgia_ketqua_canthiep">
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
                                             <field name="is_danhgia_ketqua_canthiep" widget="boolean_toggle" readonly="is_readonly" nolabel="1"/>
-                                            <span class="state-chip chip-on-indigo"><i class="fa fa-gavel me-1"/>QUẢN LÝ ĐÁNH GIÁ KẾT QUẢ CAN THIỆP</span>
+                                            <span class="state-chip chip-on-indigo"><i class="fa fa-gavel me-1"/>QUẢN LÝ ĐÁNH GIÁ KẾT QUẢ CAN THIỆP VÀ KẾT THÚC KẾ HOẠCH</span>
                                             <span>
-                                                <strong>Đang bật:</strong> Quản lý chuyên môn sẽ phải thẩm định/đánh giá lại kết quả của giáo viên và chốt giá trị cuối cùng.
+                                                <strong>Đang bật:</strong> Quản lý chuyên môn sẽ phải thẩm định/đánh giá lại kết quả của giáo viên và chốt giá trị cuối cùng và <strong>Kết thúc</strong> kế hoạch.
                                             </span>
                                         </div>
                                     </div>
@@ -1403,7 +1403,7 @@
                                             <field name="is_danhgia_ketqua_canthiep" widget="boolean_toggle" readonly="is_readonly" nolabel="1"/>
                                             <span class="state-chip chip-off-slate"><i class="fa fa-flag-checkered me-1"/>KHÔNG CÓ ĐÁNH GIÁ KẾT QUẢ CAN THIỆP, GIÁO VIÊN TỰ KẾT THÚC</span>
                                             <span>
-                                                <strong>Đang tắt:</strong> Giáo viên được phân công can thiệp kết thúc kế hoạch và chốt giá trị cuối cùng
+                                                <strong>Đang tắt:</strong> Giáo viên được phân công can thiệp và <strong>Kết thúc</strong> kế hoạch và chốt giá trị cuối cùng
                                             </span>
                                         </div>
                                     </div>
