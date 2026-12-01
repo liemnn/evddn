@@ -162,7 +162,7 @@ def func_get_ngay_dihoc_kehoachs_dm_ca(nghiles,hocsinh,dm_ca,tu_ngay, den_ngay):
     ngay = tu_ngay
     days = {}
     while ngay <= den_ngay:
-        is_hoc = dm_ca.func_is_hoc(hocsinh,ngay)
+        is_hoc = dm_ca.func_dm_ca_is_hoc(hocsinh,ngay)
         if is_hoc == True:
             # Co so hoat dong
             if nghiles:

@@ -157,6 +157,25 @@ class DanhMucCa(models.Model):
         else:
             return  self.tien
 
+    def func_dm_ca_is_hoc(self, hocsinh, ngay):
+        week = ngay.weekday() + 2
+        field_name_ca = "t" + str(week)
+        field_name_hs_cs = "hd_t" + str(week)
+
+        # TH1: có danh mục ca và có áp dụng riêng
+        if (self.is_apdung_rieng == True):
+            is_hoc = getattr(self, field_name_ca)
+            if is_hoc == True:
+                return True
+        else:
+            # TH2: Theo hồ cơ sở
+            coso = self.coso_id
+            is_hoc = getattr(coso, field_name_hs_cs)
+            if is_hoc == True:
+                return True
+
+        # còn lại không có
+        return False
 
     @api.model
     def search_fetch(self, domain, field_names, offset=0, limit=50, order=None):
