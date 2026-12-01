@@ -54,7 +54,8 @@ class KeHoach2LinhVuc(models.Model):
             if muctieus and tong_mt > 0:
                 for mt in muctieus:
                     tyle_thu += mt.tyle_thu
-                    if (mt.trangthai_kiemduyet == "0"):
+                    if (mt.trangthai_kiemduyet == "0"
+                            and mt.tyle_kiemduyet <=0):
                         tyle_dat += mt.tyle_canthiep
                     else:
                         tyle_dat += mt.tyle_kiemduyet

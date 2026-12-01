@@ -187,6 +187,15 @@ class KeHoach2MucTieu(models.Model):
 
     tyle_ketqua = fields.Integer(string="Tỷ lệ %", compute="_compute_tyle_ketqua")
 
+    @api.onchange('solan_kiemduyet_dat', 'tyle_kiemduyet')
+    def _onchange_giatri_kiemduyet_trangthai_kiemduyet(self):
+        for rec in self:
+            rate = rec.tyle_kiemduyet or 0.0
+            if rate >= 80:
+                rec.trangthai_kiemduyet = '1'
+            elif (rec.trangthai_kiemduyet =='0' and rate > 0):
+                rec.trangthai_kiemduyet = '-1'
+
     # 1. CẢNH BÁO TỨC THÌ KHI GIÁO VIÊN NHẬP TRÊN GIAO DIỆN (ONCHANGE)
     @api.onchange('solan_thu_dat', 'solan_thu')
     def _onchange_solan_thu_va_solan_thu_dat(self):
