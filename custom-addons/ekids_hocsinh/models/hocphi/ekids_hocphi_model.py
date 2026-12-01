@@ -405,7 +405,7 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
                 ('thang_id', '=', record.thang_id.id)
             ])
             if count >0:
-                raise ValidationError("Học sinh đã được tạo học phí tại tháng này. Vui lòng kiểm tra lại.")
+                raise ValidationError("Học sinh đã được tạo học phí tại tháng này. Vui lòng kiểm tra lại["+record.hocsinh_id.name+"]")
 
 
 

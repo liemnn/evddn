@@ -46,7 +46,7 @@ class HocPhiThangAbstractModel(models.AbstractModel):
                     , ('ngay_nghihoc', '>=', ngay_cuoithang)
 
                  ])
-            hocsinhs =hocsinhs +hocsinh_nghis
+            hocsinhs = hocsinhs | hocsinh_nghis
 
 
         if hocsinhs:
