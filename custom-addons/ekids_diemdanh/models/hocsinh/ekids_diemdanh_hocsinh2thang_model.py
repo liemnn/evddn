@@ -71,7 +71,7 @@ class DiemDanhHocSinh2Thang(models.Model,DiemDanhHocSinh2ThangAbstractModel):
         )
     tong_dihoc_kehoach = fields.Integer(string="Đi Học kế hoạch")
     tong_dihoc_coso = fields.Integer(string="Đi Học theo Cơ sở")
-    tong_dihoc_diemdanh = fields.Integer(string="Đi học được chấm công")
+    tong_dihoc_diemdanh = fields.Integer(string="Đi học được chấm công",compute="compute_tong_dihoc_diemdanh")
     tong_nghiphep = fields.Integer(string="Nghỉ phép")
     tong_nghi_cangay = fields.Integer(string="Nghỉ cả ngày")
     tong_dihoc_nuabuoi = fields.Integer(string="Nghỉ nửa buổi")
@@ -99,6 +99,8 @@ class DiemDanhHocSinh2Thang(models.Model,DiemDanhHocSinh2ThangAbstractModel):
     is_dl_locked = fields.Boolean("Khóa dữ liệu không cho sửa", readonly=True, compute="_compute_is_dl_locked")
 
     # 🌟 OVERRIDE export_data: Tự động mã hóa thành ký tự ngắn khi xuất file Excel
+
+
     @api.model
     def export_data(self, fields_to_export):
         response = super().export_data(fields_to_export)
@@ -108,6 +110,57 @@ class DiemDanhHocSinh2Thang(models.Model,DiemDanhHocSinh2ThangAbstractModel):
                 if isinstance(cell_val, str) and cell_val in EXPORT_MAP_DIEMDANH:
                     row[idx] = EXPORT_MAP_DIEMDANH[cell_val]
         return response
+
+    @api.depends(
+        'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'd10',
+        'd11', 'd12', 'd13', 'd14', 'd15', 'd16', 'd17', 'd18', 'd19', 'd20',
+        'd21', 'd22', 'd23', 'd24', 'd25', 'd26', 'd27', 'd28', 'd29', 'd30', 'd31',
+        'diemdanh_id.thang',
+        'diemdanh_id.nam',
+        'hocsinh_id',
+    )
+    def compute_tong_dihoc_diemdanh(self):
+        MAP_DIHOC_OPTIONS = {
+            "-1": 0.0,  # Nghỉ không phép
+            "0": 0.5,  # Học nửa buổi
+            "1": 1.0,  # Đi học
+            "11": 1.0,  # Đi học - Có ca [Học bù /Tăng cường]
+            "10": 0.0,  # Không đăng ký học -Nghỉ
+            "2": 0.0,  # Nghỉ lễ
+            "3": 0.0,  # Nhà trường cho nghỉ
+            "4": 0.0,  # Học sinh nghỉ có phép
+        }
+        for record in self:
+            tong = 0.0
+            diemdanh = record.diemdanh_id
+            hocsinh = record.hocsinh_id
+
+            if diemdanh and diemdanh.nam and diemdanh.thang and hocsinh:
+                try:
+                    nam = int(diemdanh.nam)
+                    thang = int(diemdanh.thang)
+                    so_ngay = calendar.monthrange(nam, thang)[1]
+                except (ValueError, TypeError):
+                    so_ngay = 0
+
+                for day in range(1, so_ngay + 1):
+                    try:
+                        ngay = date(nam, thang, day)
+                    except ValueError:
+                        continue
+
+                    is_hoc = hocsinh_util.func_is_hocsinh_dihoc(hocsinh, ngay)
+                    if is_hoc == False:
+                        continue
+                    #tinh thoi gian di hoc cua tre
+                    is_hoc = hocsinh_util.func_is_hoc(self, hocsinh, ngay)
+                    if is_hoc == False:
+                        continue
+
+                    val = getattr(record, f'd{day}', False)
+                    tong += MAP_DIHOC_OPTIONS.get(val, 0.0)
+
+            record.tong_dihoc_diemdanh = tong
 
     def _compute_hocsinh(self):
         label_map = {
