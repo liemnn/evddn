@@ -478,6 +478,29 @@
                         .txt-stat-ht { color: #B45309 !important; font-weight: bold !important; }
                         .txt-stat-cd { color: #B91C1C !important; font-weight: bold !important; }
 
+                        /* VÙNG ĐIỂM NHẤN NHẬN XÉT GIÁO VIÊN CÙNG DÒNG */
+                        .eval-gv-comment-box {
+                            margin-top: 5px;
+                            padding: 4px 8px;
+                            background-color: #EFF6FF !important;
+                            border: 1px solid #BFDBFE !important;
+                            border-left: 3px solid #1D4ED8 !important;
+                            border-radius: 4px;
+                            font-size: 12px !important;
+                            color: #0F172A !important;
+                            line-height: 1.35;
+                            text-align: justify;
+                        }
+                        .eval-gv-comment-label {
+                            font-weight: bold !important;
+                            color: #1E3A8A !important;
+                            margin-right: 4px;
+                        }
+                        .eval-gv-comment-text {
+                            color: #0F172A !important;
+                            white-space: pre-line;
+                        }
+
                         .eval-kd-note {
                             font-size: 12px !important;
                             color: #1E293B !important;
@@ -685,7 +708,7 @@
                             <t t-foreach="o.kehoach_linhvuc_ids" t-as="lv">
                                 <t t-if="lv.kehoach_muctieu_ids">
                                     <div class="domain-group-wrapper">
-                                        <!-- TIÊU ĐỀ NHÓM LĨNH VỰC (TÁCH RIÊNG NHƯ ẢNH MẪU) -->
+                                        <!-- TIÊU ĐỀ NHÓM LĨNH VỰC -->
                                         <div class="domain-group-header">
                                             <i class="fa fa-folder-open" style="color: #0F172A; font-size: 14px; margin-right: 6px; vertical-align: middle;"/>
                                             <span class="domain-title-text" t-field="lv.linhvuc_id.name"/>
@@ -707,6 +730,9 @@
                                             <t t-set="kq_map" t-value="{k.ngay: k for k in muctieu.ketqua2muctieu_ids}"/>
                                             <t t-set="total_days" t-value="int(o.songay or 30)"/>
 
+                                            <!-- KIỂM TRA CÓ NHẬN XÉT GIÁO VIÊN HAY KHÔNG -->
+                                            <t t-set="has_nhanxet_gv" t-value="bool(muctieu.nhanxet and muctieu.nhanxet.strip())"/>
+
                                             <!-- KIỂM TRA CÓ ĐÁNH GIÁ CHUYÊN MÔN HAY KHÔNG (trangthai_kiemduyet != '0') -->
                                             <t t-set="has_kiemduyet" t-value="bool(muctieu.trangthai_kiemduyet and muctieu.trangthai_kiemduyet != '0')"/>
                                             <t t-set="has_ghichu_kd" t-value="bool(muctieu.ghichu_kiemduyet and muctieu.ghichu_kiemduyet.strip())"/>
@@ -719,12 +745,12 @@
 
                                             <div class="goal-block-item">
 
-                                                <!-- HÀNG TRÊN: CHỈ HIỂN THỊ HUY HIỆU MỤC TIÊU + TÊN MỤC TIÊU + GHI CHÚ -->
+                                                <!-- HÀNG TRÊN: HIỂN THỊ HUY HIỆU MỤC TIÊU + TÊN MỤC TIÊU + GHI CHÚ -->
                                                 <div class="goal-top-row">
                                                     <div class="goal-title-full">
                                                         <span class="goal-index-badge">Mục tiêu <t t-out="global_mt_idx"/></span>
                                                         <span class="goal-name-text" t-field="muctieu.name"/>
-                                                        <t t-if="muctieu.ghichu">
+                                                        <t t-if="muctieu.ghichu and muctieu.ghichu.strip()">
                                                             <span class="goal-note-text">
                                                                 <i class="fa fa-commenting-o text-warning" style="margin-right: 4px;"/>
                                                                 <strong>Ghi chú:</strong> <span t-field="muctieu.ghichu"/>
@@ -840,7 +866,7 @@
                                                     <!-- 3. BẢNG TỔNG KẾT ĐÁNH GIÁ -->
                                                     <table class="eval-split-table">
                                                         <tr>
-                                                            <!-- CỘT TRÁI: KẾT QUẢ GIÁO VIÊN CAN THIỆP -->
+                                                            <!-- CỘT TRÁI: KẾT QUẢ GIÁO VIÊN CAN THIỆP + NHẬN XÉT GIÁO VIÊN -->
                                                             <td class="eval-split-cell" t-att-style="has_kiemduyet and 'width: 50%;' or 'width: 100%;'">
                                                                 <div class="eval-card-box eval-gv-box">
                                                                     <div class="eval-box-header">
@@ -861,6 +887,10 @@
                                                                         <span class="eval-stat-inline" style="margin-right: 0;">
                                                                             <i class="fa fa-times text-danger" style="margin-right: 2px;"/>Chưa Đạt (0%): <span class="txt-stat-cd"><span t-field="muctieu.ketqua_khongdat"/> ngày</span>
                                                                         </span>
+                                                                    </div>
+                                                                    <div t-if="has_nhanxet_gv" class="eval-gv-comment-box">
+                                                                        <span class="eval-gv-comment-label">Nhận xét giáo viên:</span>
+                                                                        <span class="eval-gv-comment-text">"<t t-out="muctieu.nhanxet.strip()"/>"</span>
                                                                     </div>
                                                                 </div>
                                                             </td>

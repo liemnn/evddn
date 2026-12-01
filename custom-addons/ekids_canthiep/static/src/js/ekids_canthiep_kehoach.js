@@ -16,7 +16,7 @@ export class CanThiepKehoachWidget extends Component {
 
         this.state = useState({
             groupedData: [],
-            activeNotes: {},
+            activeComments: {},
             collapsedLinhVuc: {},
             expandedTargets: {},
             hasAnyTargetDone: false,
@@ -28,8 +28,8 @@ export class CanThiepKehoachWidget extends Component {
     }
 
     decodeHtmlText(htmlTrack) {
-        if (!htmlTrack) return "";
-        let decoded = htmlTrack
+        if (!htmlTrack || htmlTrack === false) return "";
+        let decoded = String(htmlTrack)
             .replace(/&amp;lt;/g, "<")
             .replace(/&amp;gt;/g, ">")
             .replace(/&lt;/g, "<")
@@ -47,11 +47,19 @@ export class CanThiepKehoachWidget extends Component {
         }
     }
 
-    /* 🌟 Hàm kiểm tra chuỗi có nội dung thực tế hay không */
+    cleanPlainText(text) {
+        if (!text || text === false) return "";
+        return this.decodeHtmlText(String(text))
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<\/(p|div|li|tr)>/gi, "\n")
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/g, " ")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
+
     hasValidContent(text) {
-        if (!text) return false;
-        const decoded = this.decodeHtmlText(text);
-        const clean = decoded.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+        const clean = this.cleanPlainText(text);
         return clean.length > 0 && clean !== "Không có";
     }
 
@@ -78,7 +86,7 @@ export class CanThiepKehoachWidget extends Component {
                 "ekids.kehoach_muctieu",
                 [["kehoach_linhvuc_id", "in", linhVucLineIds]],
                 [
-                    "id", "index", "name", "muctieu_id", "muctieu_them", "ghichu",
+                    "id", "index", "name", "muctieu_id", "muctieu_them", "ghichu", "nhanxet",
                     "kehoach_muctieu_thangtruoc_id", "sothang_da_chuyenttiep", "kehoach_linhvuc_id",
                     "chucnang", "thietke", "tieuchi_chuadat", "tieuchi_hinhthanh", "tieuchi_dat",
                     "trangthai", "trangthai_kiemduyet", "is_readonly", "is_canthiep", "is_kiemduyet",
@@ -94,7 +102,6 @@ export class CanThiepKehoachWidget extends Component {
                 const muctieus = muctieus_returns.filter((t) => t.kehoach_linhvuc_id[0] === line.id);
 
                 muctieus.forEach((t) => {
-                    // Kiểm tra cờ dữ liệu thực tế
                     t.has_chucnang = this.hasValidContent(t.chucnang);
                     t.has_thietke = this.hasValidContent(t.thietke);
                     t.has_tc1 = this.hasValidContent(t.tieuchi_chuadat);
@@ -102,18 +109,17 @@ export class CanThiepKehoachWidget extends Component {
                     t.has_tc3 = this.hasValidContent(t.tieuchi_dat);
                     t.has_tieuchi = t.has_tc1 || t.has_tc2 || t.has_tc3;
 
-                    // Chỉ gán markup khi thực sự có nội dung
                     t.chucnang = t.has_chucnang ? markup(this.decodeHtmlText(t.chucnang)) : "";
                     t.thietke = t.has_thietke ? markup(this.decodeHtmlText(t.thietke)) : "";
                     t.tieuchi_chuadat = t.has_tc1 ? markup(this.decodeHtmlText(t.tieuchi_chuadat)) : "";
                     t.tieuchi_hinhthanh = t.has_tc2 ? markup(this.decodeHtmlText(t.tieuchi_hinhthanh)) : "";
                     t.tieuchi_dat = t.has_tc3 ? markup(this.decodeHtmlText(t.tieuchi_dat)) : "";
 
-                    if (t.ghichu) {
-                        t.ghichu_clean = this.decodeHtmlText(t.ghichu).replace(/<[^>]*>/g, "").trim();
-                    } else {
-                        t.ghichu_clean = "";
-                    }
+                    t.ghichu_clean = this.cleanPlainText(t.ghichu);
+                    t.has_ghichu = t.ghichu_clean.length > 0;
+
+                    t.nhanxet_clean = this.cleanPlainText(t.nhanxet);
+                    t.has_nhanxet = t.nhanxet_clean.length > 0;
                 });
 
                 if (this.state.collapsedLinhVuc[line.id] === undefined) {
@@ -130,7 +136,6 @@ export class CanThiepKehoachWidget extends Component {
                     muctieus: muctieus,
                 };
             });
-
         } catch (error) {
             console.error("Lỗi đồng bộ cấu trúc dữ liệu phẳng:", error);
         }
@@ -144,75 +149,42 @@ export class CanThiepKehoachWidget extends Component {
         this.state.expandedTargets[targetId] = !this.state.expandedTargets[targetId];
     }
 
-    async openAddTargetWizard(lineId) {
-        try {
-            const action = await this.orm.call("ekids.kehoach_linhvuc", "action_xem_danhsach_ct_muctieu", [lineId]);
-            if (action) {
-                this.actionService.doAction(action, {
-                    onClose: async () => { await this.loadAllPlanData(); },
-                });
+    onGhiChuButtonClick(muctieu) {
+        if (!muctieu || !muctieu.has_ghichu) return;
+        this.state.expandedTargets[muctieu.id] = !this.state.expandedTargets[muctieu.id];
+    }
+
+    onCommentButtonClick(muctieu) {
+        if (!muctieu) return;
+        if (muctieu.is_canthiep) {
+            const nextState = !this.state.activeComments[muctieu.id];
+            this.state.activeComments[muctieu.id] = nextState;
+            if (nextState) {
+                this.state.expandedTargets[muctieu.id] = true;
             }
-        } catch (error) {
-            console.error(error);
+        } else if (muctieu.is_kiemduyet && muctieu.has_nhanxet) {
+            this.state.expandedTargets[muctieu.id] = !this.state.expandedTargets[muctieu.id];
         }
     }
 
-    toggleNoteInline(targetId) {
-        this.state.activeNotes[targetId] = !this.state.activeNotes[targetId];
-        if (this.state.activeNotes[targetId]) {
-            this.state.expandedTargets[targetId] = true;
+    async saveCommentInline(target, event) {
+        if (!target.is_canthiep) {
+            this.notification.add("Chỉ giáo viên can thiệp mới được cập nhật nhận xét.", { type: "warning" });
+            return;
         }
-    }
-
-    async saveNoteInline(target, event) {
         try {
-            const textarea = event.target.closest(".inline-note-box").querySelector(".note-textarea");
-            let newNote = textarea.value;
+            const box = event.target.closest(".inline-comment-box");
+            const textarea = box ? box.querySelector(".comment-textarea") : null;
+            const newComment = textarea ? textarea.value.trim() : "";
 
-            if (newNote) {
-                newNote = newNote.replace(/<\/?[^>]+(>|$)/g, "").trim();
-            }
+            await this.orm.write("ekids.kehoach_muctieu", [target.id], { nhanxet: newComment || false });
 
-            await this.orm.write("ekids.kehoach_muctieu", [target.id], { ghichu: newNote });
-
-            target.ghichu = newNote;
-            target.ghichu_clean = newNote;
-
-            this.state.activeNotes[target.id] = false;
-            this.notification.add("Đã cập nhật nhật ký tiến độ mục tiêu thô sạch!", { type: "success" });
+            this.state.activeComments[target.id] = false;
+            this.notification.add("Đã lưu nhận xét của giáo viên.", { type: "success" });
 
             await this.loadAllPlanData();
         } catch (error) {
             console.error(error);
-        }
-    }
-
-    async removeTargetFromPlan(targetId) {
-        if (confirm("Bạn có chắc chắn muốn bỏ chọn mục tiêu này khỏi kế hoạch không?")) {
-            try {
-                await this.orm.unlink("ekids.kehoach_muctieu", [targetId]);
-                this.notification.add("Đã gỡ mục tiêu.", { type: "info" });
-                await this.loadAllPlanData();
-            } catch (error) {
-                console.error(error);
-            }
-        }
-    }
-
-    async onCanThiepClick(muctieu, event) {
-        if (muctieu.trangthai !== "0") {
-            try {
-                const action = await this.orm.call("ekids.kehoach_muctieu", "action_canthiep", [muctieu.id]);
-                if (action) {
-                    this.actionService.doAction(action, {
-                        onClose: async () => { await this.loadAllPlanData(); },
-                    });
-                }
-            } catch (error) {
-                console.error("Lỗi thực thi Action Can Thiệp:", error);
-            }
-        } else {
-            alert("Kế hoạch chưa thể can thiệp !");
         }
     }
 

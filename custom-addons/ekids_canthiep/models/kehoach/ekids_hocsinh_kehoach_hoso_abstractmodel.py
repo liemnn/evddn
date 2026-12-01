@@ -298,9 +298,14 @@ class HocSinhKeHoachHoSoAbstractModel(models.AbstractModel):
         tyle_sau = mt.tyle_kiemduyet if mt.tyle_kiemduyet > 0 else (getattr(mt, 'tyle_canthiep', 0) or mt.tyle_thu)
         is_mastered = (tyle_sau >= 80) or (mt.trangthai_kiemduyet == '1') or (mt.trangthai == '1')
         muc_do_label = "Củng cố" if is_mastered else "Duy trì"
+
         dinh_huong = mt.ghichu_kiemduyet
         if string_util._is_html_empty(dinh_huong) == True:
             dinh_huong = mt.dinhhuong_kiemduyet
+
+        if string_util._is_html_empty(dinh_huong) == True:
+            dinh_huong = mt.nhanxet
+
         ten_mt = mt.name or mt.muctieu_them or ''
 
         return {

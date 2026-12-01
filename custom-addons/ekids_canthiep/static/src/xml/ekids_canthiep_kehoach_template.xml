@@ -3,13 +3,11 @@
     <t t-name="ekids_canthiep.CanThiepKeHoachWidgetTemplate">
         <div class="w-100 d-flex flex-column gap-3 mt-2 px-0 overflow-x-hidden">
 
-            <!-- RESPONSIVE CSS PREMIUM - CHIA 2 DÒNG ĐỘC LẬP TRÊN WEB & MOBILE -->
             <style>
                 .o_field_widget[name="kehoach_linhvuc_ids"] { width: 100% !important; max-width: 100% !important; display: block !important; }
                 .custom-folder-bar { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
                 .badge-purple-light { background-color: #F3E8FF !important; color: #6B21A8 !important; border: 1px solid #E9D5FF !important; white-space: nowrap; flex-shrink: 0 !important; font-size: 11.5px !important; }
 
-                /* HEADER FOLDER LĨNH VỰC CHA */
                 .folder-main-row {
                     display: flex;
                     flex-direction: row;
@@ -26,7 +24,6 @@
                 .folder-title-ellipsis { font-size: 15px; font-weight: 700; color: #0F172A !important; }
                 .folder-right-badge { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-                /* 🌟 KHỐI CARD MỤC TIÊU: DẠNG BLOCK ĐỂ ÉP XUỐNG DÒNG 2 */
                 .target-item-card {
                     width: 100% !important;
                     padding: 12px 14px;
@@ -39,7 +36,6 @@
                     background-color: #FAFAFA;
                 }
 
-                /* 🌟 DÒNG 1: STT + TÊN MỤC TIÊU TRẢI RỘNG FULL 100% CHIỀU NGANG */
                 .target-row-title-full {
                     display: flex !important;
                     align-items: flex-start !important;
@@ -75,7 +71,6 @@
                     flex: 1;
                 }
 
-                /* 🌟 DÒNG 2: XUỐNG HÀNG RIÊNG VÀ CĂNG TOÀN BỘ SANG PHẢI */
                 .target-row-actions-bottom-right {
                     display: flex !important;
                     align-items: center !important;
@@ -85,7 +80,6 @@
                     flex-wrap: wrap;
                 }
 
-                /* STYLE HUY HIỆU VÀ CÁC NÚT THAO TÁC */
                 .badge-pill-source {
                     font-size: 11.5px !important;
                     padding: 3px 8px !important;
@@ -109,7 +103,6 @@
                     gap: 4px;
                 }
 
-                /* NÚT CAN THIỆP  KIỂM DUYỆT */
                 .btn-canthiep-status {
                     font-size: 12px !important;
                     font-weight: 700 !important;
@@ -148,7 +141,74 @@
                 .btn-kd-yellow { background-color: #F59E0B !important; color: #FFFFFF !important; }
                 .btn-kd-red { background-color: #EF4444 !important; color: #FFFFFF !important; }
 
-                /* RESPONSIVE CHO MOBILE */
+                .btn-gv-comment {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                    height: 28px !important;
+                    padding: 0 11px !important;
+                    border-radius: 999px !important;
+                    background-color: #F8FAFC !important;
+                    border: 1.5px solid #CBD5E1 !important;
+                    color: #475569 !important;
+                    font-size: 12px !important;
+                    font-weight: 700 !important;
+                    white-space: nowrap !important;
+                    cursor: pointer !important;
+                    transition: all 0.15s ease !important;
+                    box-shadow: none !important;
+                }
+                .btn-gv-comment:hover {
+                    background-color: #F1F5F9 !important;
+                    border-color: #94A3B8 !important;
+                    color: #1E293B !important;
+                }
+                .btn-gv-comment.has-comment {
+                    background-color: #ECFDF5 !important;
+                    border-color: #6EE7B7 !important;
+                    color: #15803D !important;
+                }
+                .btn-gv-comment.has-comment:hover {
+                    background-color: #D1FAE5 !important;
+                    border-color: #34D399 !important;
+                    color: #166534 !important;
+                }
+                .btn-gv-comment.has-comment i {
+                    color: #34A877 !important;
+                }
+
+                .btn-ghichu-pill {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                    height: 28px !important;
+                    padding: 0 6px !important;
+                    border: none !important;
+                    background: transparent !important;
+                    color: #475569 !important;
+                    font-size: 12.5px !important;
+                    font-weight: 700 !important;
+                    white-space: nowrap !important;
+                    cursor: pointer !important;
+                    transition: opacity 0.15s ease !important;
+                    box-shadow: none !important;
+                }
+                .btn-ghichu-pill:hover {
+                    opacity: 0.8;
+                    color: #1E293B !important;
+                }
+
+                .info-display-box {
+                    background-color: #FFFFFF;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 8px;
+                    padding: 10px 12px;
+                    font-size: 13px;
+                    color: #334155;
+                    line-height: 1.5;
+                    white-space: pre-line;
+                }
+
                 @media (max-width: 768px) {
                     .folder-main-row {
                         flex-direction: column !important;
@@ -179,7 +239,6 @@
             <t t-foreach="state.groupedData" t-as="lv" t-key="lv.kehoach_linhvuc_id">
                 <div class="w-100 custom-folder-bar overflow-hidden mb-2">
 
-                    <!-- HEADER LĨNH VỰC CHA -->
                     <div class="folder-main-row" t-on-click="() => this.toggleLinhVucCollapse(lv.kehoach_linhvuc_id)">
                         <div class="folder-left-content">
                             <i t-attf-class="fa #{state.collapsedLinhVuc[lv.kehoach_linhvuc_id] ? 'fa-chevron-right' : 'fa-chevron-down'} text-muted opacity-75" style="font-size: 11px;"></i>
@@ -206,14 +265,12 @@
                         </div>
                     </div>
 
-                    <!-- DANH SÁCH MỤC TIÊU CON -->
                     <div t-if="!state.collapsedLinhVuc[lv.kehoach_linhvuc_id]" class="p-0 bg-white border-top w-100 shadow-inner">
                         <div class="d-flex flex-column w-100">
 
                             <t t-foreach="lv.muctieus" t-as="muctieu" t-key="muctieu.id">
                                 <div class="target-item-card">
 
-                                    <!-- 🌟 DÒNG 1: STT + TÊN MỤC TIÊU (FULL 100% CHIỀU RỘNG) -->
                                     <div class="target-row-title-full" t-on-click="() => this.toggleTargetDetail(muctieu.id)">
                                         <span t-attf-class="muctieu-circle-index #{muctieu.trangthai === '1' ? 'bg-status-green' : (muctieu.trangthai === '-1' ? 'bg-status-yellow' : 'bg-status-grey')}">
                                             <t t-esc="muctieu_index + 1"/>
@@ -223,10 +280,8 @@
                                         </span>
                                     </div>
 
-                                    <!-- 🌟 DÒNG 2: XUỐNG HÀNG VÀ CĂNG TOÀN BỘ SANG PHẢI -->
                                     <div class="target-row-actions-bottom-right" t-on-click.stop="">
 
-                                        <!-- 1. Huy hiệu nguồn gốc mục tiêu -->
                                         <span t-if="muctieu.kehoach_muctieu_thangtruoc_id"
                                               class="badge badge-pill-source"
                                               style="color: #991B1B; background-color: #FEF2F2; border: 1px solid #FECACA; cursor: help;"
@@ -254,7 +309,6 @@
                                             <i class="fa fa-star me-0.5"></i> Mới
                                         </span>
 
-                                        <!-- 2. Huy hiệu tỷ lệ thử đầu vào -->
                                         <span class="badge badge-trial-metric"
                                               t-attf-style="#{muctieu.solan_thu > 0 ? (muctieu.tyle_thu >= 80 ? 'background-color: #F0FDF4; color: #166534; border: 1px solid #BBF7D0;' : 'background-color: #FFFBEB; color: #92400E; border: 1px solid #FDE68A;') : 'background-color: #F8FAFC; color: #475569; border: 1px dashed #CBD5E1;'}"
                                               t-attf-title="Thử: #{muctieu.solan_thu_dat || 0}/#{muctieu.solan_thu || 0} lần | Tỷ lệ: #{muctieu.tyle_thu || 0}%">
@@ -266,7 +320,6 @@
                                             </span>
                                         </span>
 
-                                        <!-- 3. Nút Can thiệp -->
                                         <t t-if="muctieu.is_canthiep">
                                             <button type="button"
                                                     t-att-disabled="muctieu.trangthai === '0'"
@@ -278,7 +331,6 @@
                                             </button>
                                         </t>
 
-                                        <!-- 4. Nút Kiểm duyệt -->
                                         <div class="fixed-kiemduyet-slot">
                                             <t t-if="muctieu.is_kiemduyet">
                                                 <button t-if="!['1', '-1', '-2'].includes(muctieu.trangthai_kiemduyet)"
@@ -307,15 +359,35 @@
                                             </t>
                                         </div>
 
-                                        <!-- 5. Nút Ghi chú -->
-                                        <button type="button" class="btn btn-link p-0 text-decoration-none shadow-none d-inline-flex align-items-center gap-1 ms-1"
-                                                t-on-click="() => this.toggleNoteInline(muctieu.id)"
-                                                style="height: 28px; cursor: pointer; white-space: nowrap;">
-                                            <i class="fa fa-commenting" t-attf-style="font-size: 15px; color: #{muctieu.ghichu ? '#10B981' : '#94A3B8'};"></i>
-                                            <span style="font-size: 12px; color: #475569; font-weight: 600;">Ghi chú</span>
+                                        <t t-if="muctieu.is_canthiep">
+                                            <button type="button"
+                                                    t-attf-class="btn-gv-comment #{muctieu.has_nhanxet ? 'has-comment' : ''}"
+                                                    t-on-click="() => this.onCommentButtonClick(muctieu)">
+                                                <i class="fa fa-comments-o" style="font-size: 14px;"/>
+                                                <span>Nhận xét</span>
+                                            </button>
+                                        </t>
+
+                                        <t t-elif="muctieu.is_kiemduyet">
+                                            <button t-if="muctieu.has_nhanxet"
+                                                    type="button"
+                                                    class="btn-gv-comment has-comment"
+                                                    t-on-click="() => this.onCommentButtonClick(muctieu)">
+                                                <i class="fa fa-comments-o" style="font-size: 14px;"/>
+                                                <span>Nhận xét</span>
+                                            </button>
+                                        </t>
+
+                                        <!-- Nút Ghi chú có icon xanh lá như cũ (chỉ hiển thị khi ghichu có dữ liệu) -->
+                                        <button t-if="muctieu.has_ghichu"
+                                                type="button"
+                                                class="btn-ghichu-pill"
+                                                t-on-click="() => this.onGhiChuButtonClick(muctieu)"
+                                                title="Bấm để xem ghi chú">
+                                            <i class="fa fa-commenting" style="font-size: 15px; color: #34A877;"/>
+                                            <span>Ghi chú</span>
                                         </button>
 
-                                        <!-- 6. Mũi tên đóng/mở chi tiết -->
                                         <button type="button" class="btn btn-link p-0 text-decoration-none text-muted ms-1"
                                                 t-on-click="() => this.toggleTargetDetail(muctieu.id)">
                                             <i t-attf-class="fa #{state.expandedTargets[muctieu.id] ? 'fa-chevron-up' : 'fa-chevron-down'}"
@@ -324,24 +396,72 @@
 
                                     </div>
 
-                                    <!-- VÙNG CHI TIẾT MỞ RỘNG (GIỮ NGUYÊN) -->
-                                    <div t-if="state.expandedTargets[muctieu.id]" class="w-100 p-3 border-top d-flex flex-column gap-3 mt-2"
+                                    <div t-if="state.expandedTargets[muctieu.id] and (muctieu.has_ghichu or muctieu.has_nhanxet or (muctieu.is_canthiep and state.activeComments[muctieu.id]) or muctieu.has_chucnang or muctieu.has_thietke)"
+                                         class="w-100 p-3 border-top d-flex flex-column gap-3 mt-2"
                                          style="background-color: #FAFAFA; border-color: #E2E8F0;">
 
-                                        <!-- Khung Ghi chú nhanh -->
-                                        <div t-if="state.activeNotes[muctieu.id]" class="w-100 p-3 bg-white rounded-3 border inline-note-box shadow-sm mb-1">
-                                            <div class="fw-bold text-dark mb-1" style="font-size: 12.5px;">
-                                                <i class="fa fa-pencil-square-o text-primary"></i> Ghi chú cho mục từ giáo viên lập kế hoạch:</div>
-
-                                            <textarea class="form-control form-control-sm note-textarea mb-2"
-                                                      t-att-value="muctieu.ghichu_clean || ''"
-                                                      t-att-disabled="props.readonly"
-                                                      rows="5"
-                                                      style="font-size: 13.5px;"
-                                                      placeholder="Nhập tiến trình hoặc ghi chú cụ thể..."></textarea>
+                                        <!-- 1. GHI CHÚ: Ẩn hoàn toàn nếu None/trống; có dữ liệu thì chỉ đọc readonly -->
+                                        <div t-if="muctieu.has_ghichu" class="w-100">
+                                            <div class="fw-bold mb-1" style="font-size: 12px; letter-spacing: 0.3px; color: #34A877;">
+                                                <i class="fa fa-commenting"></i> GHI CHÚ:
+                                            </div>
+                                            <div class="info-display-box">
+                                                <t t-esc="muctieu.ghichu_clean"/>
+                                            </div>
                                         </div>
 
-                                        <!-- Chức năng cốt lõi & Thiết kế hoạt động -->
+                                        <!-- 2A. NHẬN XÉT KHI muctieu.is_canthiep == True: Cho phép nhập/sửa & lưu -->
+                                        <t t-if="muctieu.is_canthiep">
+                                            <div t-if="state.activeComments[muctieu.id]"
+                                                 class="w-100 p-3 bg-white rounded-3 border inline-comment-box shadow-sm"
+                                                 style="border-color: #6EE7B7 !important;">
+                                                <div class="fw-bold mb-1" style="font-size: 12.5px; color: #15803D;">
+                                                    <i class="fa fa-comments-o"></i> Nhận xét của giáo viên can thiệp:
+                                                </div>
+                                                <textarea class="form-control form-control-sm comment-textarea mb-2"
+                                                          t-att-value="muctieu.nhanxet_clean || ''"
+                                                          rows="4"
+                                                          style="font-size: 13.5px;"
+                                                          placeholder="Nhập nhận xét tiến độ, mức độ hợp tác hoặc lưu ý của giáo viên can thiệp..."></textarea>
+                                                <div class="d-flex justify-content-end gap-2">
+                                                    <button type="button" class="btn btn-sm btn-light border"
+                                                            t-on-click="() => this.onCommentButtonClick(muctieu)">Hủy</button>
+                                                    <button type="button" class="btn btn-sm btn-success fw-bold"
+                                                            t-on-click="(ev) => this.saveCommentInline(muctieu, ev)">Lưu nhận xét</button>
+                                                </div>
+                                            </div>
+
+                                            <div t-if="muctieu.has_nhanxet and !state.activeComments[muctieu.id]" class="w-100">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <div class="fw-bold" style="font-size: 12px; letter-spacing: 0.3px; color: #15803D;">
+                                                        <i class="fa fa-comments-o"></i> NHẬN XÉT:
+                                                    </div>
+                                                    <button type="button"
+                                                            class="btn btn-link p-0 text-decoration-none fw-bold"
+                                                            style="font-size: 12px; color: #15803D;"
+                                                            t-on-click="() => this.onCommentButtonClick(muctieu)">
+                                                        <i class="fa fa-pencil"></i> Sửa nhận xét
+                                                    </button>
+                                                </div>
+                                                <div class="info-display-box" style="background-color: #F0FDF4; border-color: #BBF7D0;">
+                                                    <t t-esc="muctieu.nhanxet_clean"/>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <!-- 2B. NHẬN XÉT KHI muctieu.is_kiemduyet == True: Ẩn nếu None/trống; có dữ liệu thì chỉ đọc readonly -->
+                                        <t t-elif="muctieu.is_kiemduyet">
+                                            <div t-if="muctieu.has_nhanxet" class="w-100">
+                                                <div class="fw-bold mb-1" style="font-size: 12px; letter-spacing: 0.3px; color: #15803D;">
+                                                    <i class="fa fa-comments-o"></i> NHẬN XÉT:
+                                                </div>
+                                                <div class="info-display-box" style="background-color: #F0FDF4; border-color: #BBF7D0;">
+                                                    <t t-esc="muctieu.nhanxet_clean"/>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <!-- 3. CHỨC NĂNG CỐT LÕI & THIẾT KẾ HOẠT ĐỘNG -->
                                         <div t-if="muctieu.has_chucnang or muctieu.has_thietke" class="row g-3 w-100 m-0 pt-1">
                                             <t t-if="muctieu.has_chucnang and muctieu.has_thietke">
                                                 <div class="col-md-6 ps-0 pe-md-3 text-start">
