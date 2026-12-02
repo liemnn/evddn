@@ -44,39 +44,46 @@ class KeHoachCopyAbstractModel(models.AbstractModel):
         kehoach_muctieu_truocs = kehoach_linhvuc_truoc.kehoach_muctieu_ids
         if kehoach_muctieu_truocs:
             for kehoach_muctieu_truoc in kehoach_muctieu_truocs:
+                #B1: xem muc tieu nay trong ke hoach da chon chua
                 kehoach_muctieu = self.env['ekids.kehoach_muctieu'].search([
                     ("kehoach_id", "=", kehoach_linhvuc.kehoach_id.id)
                     ,("muctieu_id", "=", kehoach_muctieu_truoc.muctieu_id.id)
 
                 ],limit=1)
 
-                #TH1: muc tieu truoc kiem duyet trang thai bo qua
-                if (kehoach_muctieu_truoc.trangthai_kiemduyet =="1"
-                        or kehoach_muctieu_truoc.trangthai_kiemduyet =="-2"):
-                    #TH1: kế hoạch tháng trước đã đạt, hoặc hủy bỏ do đánh giá nếu có thì xóa đi
-                    if kehoach_muctieu:
-                        kehoach_muctieu.unlink()
+                #B2 neu da chon xoa di
+                if not kehoach_muctieu:
 
+                    trangthai_canthiep =kehoach_muctieu_truoc.trangthai
+                    # neu trang thai la chuyển hoặc không kiểm duyệt nhưng chưa đạt
+                    if (kehoach_muctieu_truoc.trangthai_kiemduyet == '-1'
+                            or (trangthai_canthiep !="1"
+                                and kehoach_muctieu_truoc.trangthai_kiemduyet == '0')
+                    ):
+
+                        tyle_truoc = kehoach_muctieu_truoc.tyle_ketqua
+                        solan_thu_dat = (tyle_truoc / 10)
+                        data = {
+                            "sequence": kehoach_muctieu_truoc.muctieu_id.sequence,
+                            "kehoach_linhvuc_id": kehoach_linhvuc.id,
+                            "kehoach_muctieu_thangtruoc_id": kehoach_muctieu_truoc.id,
+                            "muctieu_id": kehoach_muctieu_truoc.muctieu_id.id,
+                            "muctieu_them": kehoach_muctieu_truoc.muctieu_them,
+                            "ghichu": kehoach_muctieu_truoc.ghichu,
+                            'solan_thu': 10,
+                            'solan_thu_dat': solan_thu_dat,
+                            "trangthai": "0"
+                        }
+                        self.env['ekids.kehoach_muctieu'].create(data)
                 else:
-                    if not kehoach_muctieu:
-                        tyle_truoc = kehoach_muctieu_truoc.tyle_canthiep
-                        if kehoach_muctieu_truoc.trangthai_kiemduyet == '-1':
-                            tyle_truoc = kehoach_muctieu_truoc.tyle_kiemduyet
+                    # TH1: muc tieu truoc kiem duyet trang thai bo qua
+                    if (kehoach_muctieu_truoc.trangthai_kiemduyet == "1"
+                            or kehoach_muctieu_truoc.trangthai_kiemduyet == "-2"):
+                        # TH1: kế hoạch tháng trước đã đạt, hoặc hủy bỏ do đánh giá nếu có thì xóa đi
+                        if kehoach_muctieu:
+                            kehoach_muctieu.unlink()
 
-                        if tyle_truoc < 80:
-                            solan_thu_dat = (tyle_truoc/10)
-                            data ={
-                                "sequence": kehoach_muctieu_truoc.muctieu_id.sequence,
-                                "kehoach_linhvuc_id":kehoach_linhvuc.id,
-                                "kehoach_muctieu_thangtruoc_id": kehoach_muctieu_truoc.id,
-                                "muctieu_id": kehoach_muctieu_truoc.muctieu_id.id,
-                                "muctieu_them": kehoach_muctieu_truoc.muctieu_them,
-                                "ghichu": kehoach_muctieu_truoc.ghichu,
-                                'solan_thu':10,
-                                'solan_thu_dat':solan_thu_dat,
-                                "trangthai":"0"
-                            }
-                            self.env['ekids.kehoach_muctieu'].create(data)
+
 
 
 
