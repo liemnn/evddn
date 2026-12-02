@@ -142,220 +142,684 @@
         </record>
 
 
-      <record id="ekids_canthiep.coso_kehoach_kanban" model="ir.ui.view">
-             <field name="name">Kế hoạch can thệp</field>
-             <field name="model">ekids.coso</field>
-             <field name="priority" eval="100"/>
-             <field name="arch" type="xml">
-                 <kanban>
-                     <templates>
-                         <t t-name="kanban-box">
-                             <div class="oe_kanban_global_click kh-premium-card">
-                                 <field name="is_ketluan" invisible="1"/>
-                                 <field name="is_theodoi_kehoach" invisible="1"/>
-
-                                 <style>
-                                    /* 1. Khung thẻ chính - Hiệu ứng 3D Layering */
-                                    .kh-premium-card {
-                                        border-radius: 20px;
-                                        background: #ffffff;
-                                        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        <record id="ekids_canthiep.coso_kehoach_kanban" model="ir.ui.view">
+            <field name="name">Kế hoạch can thiệp</field>
+            <field name="model">ekids.coso</field>
+            <field name="priority" eval="100"/>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_mobile kh-workflow-kanban">
+                    <field name="is_thue_canthiep"/>
+                    <field name="is_ketluan"/>
+                    <field name="is_phancong"/>
+                    <field name="is_duyet_kehoach"/>
+                    <field name="is_theodoi_kehoach"/>
+                    <field name="so_luong_chua_kehoach"/>
+                    <field name="so_luong_can_lap"/>
+                    <field name="so_luong_cho_duyet"/>
+                    <field name="so_luong_can_canthiep"/>
+                    <field name="so_luong_can_danhgia"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="kh-flow-card">
+                                <style>
+                                    .kh-flow-card {
+                                        border-radius: 18px;
+                                        background: #FFFFFF;
+                                        border: 1px solid #E2E8F0;
+                                        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
                                         overflow: hidden;
-                                        border: 1px solid #f1f5f9;
-                                        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s;
                                         display: flex;
                                         flex-direction: column;
+                                        transition: transform 0.25s ease, box-shadow 0.25s ease;
+                                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                                     }
-                                    .kh-premium-card:hover {
-                                        transform: translateY(-5px);
-                                        box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+                                    .kh-flow-card:hover {
+                                        transform: translateY(-3px);
+                                        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
                                     }
 
-                                    /* 2. Header VÙNG MÀU NHẸ NHÀNG (Xanh mây pastel) */
-                                    .kh-premium-header {
-                                        background: linear-gradient(135deg, #f0f7ff 0%, #e0e7ff 100%);
-                                        padding: 25px 20px 45px 20px;
-                                        color: #1e3a8a; /* Chữ màu Navy đậm cực rõ */
-                                        text-align: center;
+                                    .kh-flow-header {
+                                        background: linear-gradient(135deg, #EFF6FF 0%, #E0E7FF 100%);
+                                        padding: 16px 18px;
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 14px;
+                                        border-bottom: 1px solid #DBEAFE;
                                         position: relative;
                                     }
+                                    .kh-flow-avatar {
+                                        width: 54px;
+                                        height: 54px;
+                                        border-radius: 14px;
+                                        border: 2.5px solid #FFFFFF;
+                                        background: #FFFFFF;
+                                        box-shadow: 0 4px 10px rgba(30, 58, 138, 0.1);
+                                        flex-shrink: 0;
+                                        overflow: hidden;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                    }
+                                    .kh-flow-avatar img {
+                                        width: 100%;
+                                        height: 100%;
+                                        object-fit: cover;
+                                    }
+                                    .kh-flow-header-info {
+                                        flex: 1;
+                                        min-width: 0;
+                                        text-align: left;
+                                    }
+                                    .kh-flow-title {
+                                        font-size: 15.5px;
+                                        font-weight: 800;
+                                        color: #1E3A8A;
+                                        margin: 0 0 3px 0;
+                                        line-height: 1.3;
+                                        word-break: break-word;
+                                        overflow-wrap: break-word;
+                                    }
+                                    .kh-flow-slogan {
+                                        font-size: 12px;
+                                        color: #475569;
+                                        font-weight: 500;
+                                        line-height: 1.35;
+                                        word-break: break-word;
+                                        overflow-wrap: break-word;
+                                    }
 
-                                    /* Họa tiết trang trí mờ */
-                                    .kh-premium-header::before {
+                                    .kh-flow-body {
+                                        padding: 16px 18px 18px 18px;
+                                        background: #FFFFFF;
+                                        flex: 1;
+                                    }
+                                    .kh-flow-subtitle {
+                                        font-size: 11.5px;
+                                        font-weight: 700;
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.4px;
+                                        color: #64748B;
+                                        margin-bottom: 14px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                    }
+
+                                    .kh-stepper-list {
+                                        position: relative;
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 10px;
+                                    }
+                                    .kh-stepper-list::before {
                                         content: "";
                                         position: absolute;
-                                        top: -15px; right: -15px;
-                                        width: 100px; height: 100px;
-                                        background: rgba(255, 255, 255, 0.5);
-                                        border-radius: 50%;
+                                        top: 18px;
+                                        bottom: 18px;
+                                        left: 15px;
+                                        width: 2px;
+                                        background: linear-gradient(180deg, #CBD5E1 0%, #93C5FD 65%, #CBD5E1 100%);
+                                        z-index: 1;
                                     }
 
-                                    /* Avatar khung trắng nổi bật */
-                                    .kh-premium-avatar {
-                                        width: 75px; height: 75px;
-                                        border-radius: 18px;
-                                        border: 3px solid #ffffff;
-                                        background: #fff;
-                                        box-shadow: 0 5px 15px rgba(0,0,0,0.06);
-                                        margin: 0 auto 12px;
-                                        overflow: hidden;
-                                    }
-                                    .kh-premium-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-                                    /* Chữ tiêu đề Header */
-                                    .kh-premium-title {
-                                        font-size: 18px;
-                                        font-weight: 800;
-                                        margin: 0;
-                                        letter-spacing: 0.3px;
-                                        color: #1e3a8a;
-                                    }
-                                    .kh-premium-slogan {
-                                        font-size: 13px;
-                                        color: #64748b;
-                                        margin-top: 5px;
-                                        font-weight: 500;
-                                    }
-
-                                    /* 3. Phần thân đè lên Header (Layering) */
-                                    .kh-premium-body {
-                                        padding: 25px 20px 20px;
-                                        background: #ffffff;
-                                        border-radius: 24px 24px 0 0;
-                                        margin-top: -24px;
+                                    .kh-step-row {
+                                        display: flex;
+                                        align-items: flex-start;
+                                        gap: 12px;
                                         position: relative;
                                         z-index: 2;
-                                        text-align: center;
                                     }
 
-                                    .kh-premium-desc {
+                                    .kh-step-badge {
+                                        width: 32px;
+                                        height: 32px;
+                                        border-radius: 50%;
+                                        background: #EFF6FF;
+                                        border: 2px solid #93C5FD;
+                                        color: #1D4ED8;
                                         font-size: 13px;
-                                        color: #94a3b8;
-                                        font-style: italic;
-                                        margin-bottom: 20px;
-                                        line-height: 1.4;
-                                    }
-
-                                    /* 4. Các nút bấm chuẩn Theme Odoo */
-                                    .kh-btn-action {
-                                        width: 100%;
-                                        border-radius: 12px;
-                                        padding: 13px 15px;
-                                        font-size: 14px;
                                         font-weight: 800;
                                         display: flex;
                                         align-items: center;
                                         justify-content: center;
-                                        gap: 10px;
-                                        border: none;
+                                        flex-shrink: 0;
+                                        margin-top: 4px;
+                                        box-shadow: 0 0 0 3px #FFFFFF;
+                                        transition: all 0.2s ease;
+                                    }
+                                    .kh-step-row.is-primary .kh-step-badge {
+                                        background: #2563EB;
+                                        border-color: #2563EB;
+                                        color: #FFFFFF;
+                                        box-shadow: 0 0 0 3px #FFFFFF, 0 3px 8px rgba(37, 99, 235, 0.35);
+                                    }
+                                    .kh-step-row.is-eval .kh-step-badge {
+                                        background: #ECFDF5;
+                                        border-color: #34D399;
+                                        color: #047857;
+                                    }
+                                    .kh-step-row.is-disabled .kh-step-badge {
+                                        background: #F1F5F9;
+                                        border-color: #E2E8F0;
+                                        color: #94A3B8;
+                                    }
+
+                                    .kh-step-content {
+                                        flex: 1;
+                                        min-width: 0;
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 6px;
+                                    }
+
+                                    .kh-step-btn {
+                                        width: 100%;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        padding: 9px 12px;
+                                        border-radius: 11px;
+                                        border: 1.5px solid #E2E8F0;
+                                        background: #F8FAFC;
+                                        color: #0F172A;
+                                        text-align: left;
                                         cursor: pointer;
-                                        transition: all 0.3s ease;
-                                        margin-bottom: 12px;
+                                        transition: all 0.2s ease;
+                                        gap: 8px;
+                                    }
+                                    .kh-step-btn:hover {
+                                        background: #EFF6FF;
+                                        border-color: #60A5FA;
+                                        transform: translateX(2px);
                                     }
 
-                                    /* Nút chính Xanh lam - Chữ trắng nổi bật */
-                                    .kh-btn-main {
-                                        background: #3b82f6;
-                                        color: #ffffff;
-                                        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+                                    .kh-step-btn-left {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 9px;
+                                        min-width: 0;
+                                        flex: 1;
                                     }
-                                    .kh-btn-main:hover {
-                                        background: #2563eb;
-                                        box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
-                                        transform: translateY(-2px);
-                                        color: #ffffff;
+                                    .kh-step-icon {
+                                        width: 28px;
+                                        height: 28px;
+                                        border-radius: 8px;
+                                        background: #FFFFFF;
+                                        border: 1px solid #E2E8F0;
+                                        color: #2563EB;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        font-size: 13px;
+                                        flex-shrink: 0;
+                                    }
+                                    .kh-step-row.is-eval .kh-step-btn {
+                                        background: #F0FDF4;
+                                        border-color: #A7F3D0;
+                                    }
+                                    .kh-step-row.is-eval .kh-step-btn:hover {
+                                        background: #DCFCE7;
+                                        border-color: #34D399;
+                                    }
+                                    .kh-step-row.is-eval .kh-step-icon {
+                                        color: #059669;
+                                        border-color: #A7F3D0;
                                     }
 
-                                    /* Nút phụ xám sáng */
-                                    .kh-btn-sub {
-                                        background: #f8fafc;
-                                        color: #475569;
-                                        border: 1px solid #e2e8f0;
+                                    .kh-step-text-group {
+                                        display: flex;
+                                        flex-direction: column;
+                                        min-width: 0;
                                     }
-                                    .kh-btn-sub:hover {
-                                        background: #f1f5f9;
-                                        border-color: #cbd5e1;
-                                        color: #1e293b;
+                                    .kh-step-title {
+                                        font-size: 13.5px;
+                                        font-weight: 700;
+                                        line-height: 1.25;
+                                        color: #0F172A;
                                     }
-                                 </style>
+                                    .kh-step-desc {
+                                        font-size: 11px;
+                                        color: #64748B;
+                                        line-height: 1.3;
+                                        margin-top: 2px;
+                                    }
 
-                                 <div class="kh-premium-header">
-                                     <div class="kh-premium-avatar">
-                                         <field name="logo" widget="image"/>
-                                     </div>
-                                     <div class="kh-premium-title"><field name="name"/></div>
-                                     <div class="kh-premium-slogan"><field name="slogan"/></div>
-                                 </div>
+                                    .kh-step-right {
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 6px;
+                                        flex-shrink: 0;
+                                    }
+                                    .kh-step-arrow {
+                                        font-size: 12px;
+                                        color: #94A3B8;
+                                        flex-shrink: 0;
+                                    }
+                                    .kh-step-btn:hover .kh-step-arrow {
+                                        color: #2563EB;
+                                    }
 
+                                    .kh-notif-badge {
+                                        min-width: 22px;
+                                        height: 20px;
+                                        padding: 0 6px;
+                                        border-radius: 999px;
+                                        font-size: 11px;
+                                        font-weight: 800;
+                                        line-height: 20px;
+                                        text-align: center;
+                                        background: #EF4444;
+                                        color: #FFFFFF;
+                                        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+                                        flex-shrink: 0;
+                                    }
+                                    .kh-notif-warn {
+                                        background: #F59E0B;
+                                        color: #FFFFFF;
+                                        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
+                                    }
+                                    .kh-notif-info {
+                                        background: #2563EB;
+                                        color: #FFFFFF;
+                                        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+                                    }
+                                    .kh-step-row.is-primary .kh-notif-badge {
+                                        background: #FFFFFF;
+                                        color: #1D4ED8;
+                                        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+                                    }
+                                    .kh-sub-notif {
+                                        margin-left: 2px;
+                                        height: 18px;
+                                        line-height: 18px;
+                                        min-width: 18px;
+                                        font-size: 10.5px;
+                                    }
 
-                                 <div class="kh-premium-body" invisible="is_thue_canthiep==True">
-                                      <div class="kh-description" style="color:red;">
-                                          Hiện trung tâm không thuê [Chương trình can thiệp] vui lòng liên hệ nhà cung cấp phần mềm để bật tính năng này
-                                      </div>
+                                    .kh-step-row.is-primary .kh-step-btn {
+                                        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+                                        border-color: #1D4ED8;
+                                        color: #FFFFFF;
+                                        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+                                    }
+                                    .kh-step-row.is-primary .kh-step-btn:hover {
+                                        background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+                                        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+                                    }
+                                    .kh-step-row.is-primary .kh-step-icon {
+                                        background: rgba(255, 255, 255, 0.18);
+                                        border-color: rgba(255, 255, 255, 0.25);
+                                        color: #FFFFFF;
+                                    }
+                                    .kh-step-row.is-primary .kh-step-title {
+                                        color: #FFFFFF;
+                                    }
+                                    .kh-step-row.is-primary .kh-step-desc {
+                                        color: #DBEAFE;
+                                    }
+                                    .kh-step-row.is-primary .kh-step-arrow {
+                                        color: #FFFFFF;
+                                    }
 
-                                  </div>
+                                    .kh-sub-pill-btn {
+                                        align-self: flex-start;
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 6px;
+                                        padding: 4px 10px;
+                                        border-radius: 8px;
+                                        font-size: 11.5px;
+                                        font-weight: 700;
+                                        background: #F0FDF4;
+                                        color: #15803D;
+                                        border: 1px solid #BBF7D0;
+                                        cursor: pointer;
+                                        transition: all 0.15s ease;
+                                    }
+                                    .kh-sub-pill-btn:hover {
+                                        background: #DCFCE7;
+                                        border-color: #86EFAC;
+                                    }
 
-                                 <div class="kh-premium-body" invisible="is_thue_canthiep==False">
-                                     <div class="kh-description">(Quản lý kết luận, lập kế hoạch và thực hiện can thiệp hàng ngày cho trẻ)</div>
-                                     <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                             name="action_danhsach_hocsinh_ketluan"
-                                             invisible="not is_ketluan"
-                                             type="object">
-                                         <i class="fa fa-clipboard"></i>
-                                         <span>Kết luận/Kế hoạch 6 tháng</span>
-                                     </button>
-                                     <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                             name="action_danhsach_hocsinh_phancong"
-                                             invisible="not is_phancong"
-                                             type="object">
-                                         <i class="fa fa-clipboard"></i>
-                                         <span>Phân công giáo viên[Can thiệp]</span>
-                                     </button>
+                                    .kh-sub-locked-btn {
+                                        width: 100%;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        padding: 7px 11px;
+                                        border-radius: 10px;
+                                        border: 1px dashed #CBD5E1;
+                                        background: #F8FAFC;
+                                        color: #94A3B8;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        text-align: left;
+                                        opacity: 0.55;
+                                        cursor: not-allowed !important;
+                                        pointer-events: none;
+                                    }
 
-                                     <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                             name="action_danhsach_hocsinh_lap_kehoach"
-                                             context="{'default_context_type':'1'}"
-                                             type="object">
-                                         <i class="fa fa-pencil-square-o"></i>
-                                         <span>Lập [Kế hoạch] can thiệp</span>
-                                     </button>
+                                    .kh-center-monitor-box {
+                                        margin-top: 14px;
+                                        padding-top: 12px;
+                                        border-top: 1px dashed #E2E8F0;
+                                    }
+                                    .kh-monitor-btn {
+                                        width: 100%;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        padding: 9px 12px;
+                                        border-radius: 11px;
+                                        border: 1.5px solid #C7D2FE;
+                                        background: #EEF2FF;
+                                        color: #1E3A8A;
+                                        text-align: left;
+                                        cursor: pointer;
+                                        transition: all 0.2s ease;
+                                    }
+                                    .kh-monitor-btn:hover {
+                                        background: #E0E7FF;
+                                        border-color: #818CF8;
+                                    }
+                                    .kh-monitor-btn .kh-step-icon {
+                                        color: #4338CA;
+                                        border-color: #C7D2FE;
+                                    }
+                                    .kh-monitor-btn.is-disabled {
+                                        opacity: 0.45;
+                                        background: #F8FAFC !important;
+                                        border: 1px dashed #CBD5E1 !important;
+                                        color: #94A3B8 !important;
+                                        cursor: not-allowed !important;
+                                        pointer-events: none;
+                                    }
+                                    .kh-monitor-btn.is-disabled .kh-step-icon {
+                                        color: #94A3B8;
+                                        background: #F1F5F9;
+                                        border-color: #E2E8F0;
+                                    }
+                                    .kh-monitor-btn.is-disabled .kh-step-title,
+                                    .kh-monitor-btn.is-disabled .kh-step-desc {
+                                        color: #94A3B8;
+                                    }
 
-                                      <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                             name="action_danhsach_hocsinh_duyet_kehoach"
-                                             invisible="is_duyet_kehoach== False"
-                                             context="{'default_context_type':'2'}"
-                                             type="object">
-                                         <i class="fa fa-check-square-o"></i>
-                                         <span>Duyệt [Kế hoạch/Kết quả]</span>
-                                     </button>
+                                    .kh-step-row.is-disabled .kh-step-btn,
+                                    .kh-sub-pill-btn.is-disabled {
+                                        opacity: 0.45;
+                                        background: #F8FAFC !important;
+                                        border: 1px dashed #CBD5E1 !important;
+                                        color: #94A3B8 !important;
+                                        cursor: not-allowed !important;
+                                        pointer-events: none;
+                                        box-shadow: none !important;
+                                    }
+                                    .kh-step-row.is-disabled .kh-step-icon {
+                                        color: #94A3B8;
+                                        background: #F1F5F9;
+                                    }
+                                    .kh-step-row.is-disabled .kh-step-title,
+                                    .kh-step-row.is-disabled .kh-step-desc {
+                                        color: #94A3B8;
+                                    }
 
-                                     <button class="oe_kanban_action kh-btn-action kh-btn-main"
-                                             name="action_danhsach_hocsinh_canthiep"
-                                             context="{'default_context_type':'3'}"
-                                             type="object">
-                                         <i class="fa fa-play-circle"></i>
-                                         <span>Can thiệp [Hàng ngày]</span>
-                                     </button>
+                                    .kh-unlicensed-box {
+                                        margin: 16px;
+                                        padding: 14px;
+                                        border-radius: 12px;
+                                        background: #FEF2F2;
+                                        border: 1px solid #FECACA;
+                                        color: #B91C1C;
+                                        font-size: 13px;
+                                        line-height: 1.45;
+                                        text-align: center;
+                                        font-weight: 600;
+                                    }
+                                </style>
 
-                                      <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                            name="action_danhsach_hocsinh_theodoi_kehoach"
-                                            invisible="is_theodoi_kehoach == False"
-                                            context="{'default_context_type':'3'}"
-                                            type="object">
-                                        <!-- Icon lịch kiểm tra tiến độ theo ngày -->
-                                        <i class="fa fa-calendar-check-o"></i>
-                                        <span>Theo dõi [Kế hoạch]</span>
-                                    </button>
+                                <!-- HEADER CƠ SỞ -->
+                                <div class="kh-flow-header">
+                                    <div class="kh-flow-avatar">
+                                        <field name="logo" widget="image"/>
+                                    </div>
+                                    <div class="kh-flow-header-info">
+                                        <h4 class="kh-flow-title"><field name="name"/></h4>
+                                        <div class="kh-flow-slogan"><field name="slogan"/></div>
+                                    </div>
+                                </div>
 
+                                <!-- TRƯỜNG HỢP CHƯA THUÊ CHƯƠNG TRÌNH CAN THIỆP -->
+                                <div class="kh-unlicensed-box" invisible="is_thue_canthiep == True">
+                                    <i class="fa fa-exclamation-triangle mb-1" style="font-size: 18px;"/><br/>
+                                    Hiện trung tâm không thuê <strong>[Chương trình can thiệp]</strong>. Vui lòng liên hệ nhà cung cấp phần mềm để bật tính năng này.
+                                </div>
 
-                                 </div>
+                                <!-- QUY TRÌNH 5 BƯỚC CAN THIỆP LOGIC -->
+                                <div class="kh-flow-body" invisible="is_thue_canthiep == False">
+                                    <div class="kh-flow-subtitle">
+                                        <span><i class="fa fa-sitemap text-primary me-1"/> Quy trình can thiệp 5 bước</span>
+                                        <span style="font-size: 10.5px; color: #94A3B8; font-weight: 500;">Theo phân quyền</span>
+                                    </div>
 
-                             </div>
-                         </t>
-                     </templates>
-                 </kanban>
-             </field>
-         </record>
+                                    <div class="kh-stepper-list">
+
+                                        <!-- BƯỚC 1: KHI ĐANG CẤU HÌNH PHÂN CÔNG CAN THIỆP (is_phancong == True) -->
+                                        <t t-if="record.is_phancong.raw_value">
+                                            <div class="kh-step-row">
+                                                <div class="kh-step-badge">1</div>
+                                                <div class="kh-step-content">
+                                                    <button type="object"
+                                                            name="action_danhsach_hocsinh_phancong"
+                                                            class="oe_kanban_action kh-step-btn">
+                                                        <div class="kh-step-btn-left">
+                                                            <div class="kh-step-icon"><i class="fa fa-user-plus"/></div>
+                                                            <div class="kh-step-text-group">
+                                                                <span class="kh-step-title">Phân công giáo viên can thiệp</span>
+                                                                <span class="kh-step-desc">Phân công giáo viên phụ trách cho từng trẻ</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kh-step-right">
+                                                            <span t-if="record.so_luong_chua_kehoach.raw_value > 0"
+                                                                  class="kh-notif-badge kh-notif-warn"
+                                                                  title="Số lượng cần lưu ý">
+                                                                <t t-out="record.so_luong_chua_kehoach.raw_value"/>
+                                                            </span>
+                                                            <i class="fa fa-chevron-right kh-step-arrow"/>
+                                                        </div>
+                                                    </button>
+
+                                                    <button type="object"
+                                                            name="action_danhsach_hocsinh_ketluan"
+                                                            class="oe_kanban_action kh-sub-locked-btn"
+                                                            disabled="disabled">
+                                                        <div class="kh-step-btn-left">
+                                                            <i class="fa fa-clipboard"/>
+                                                            <span>Kết luận / Kế hoạch khung</span>
+                                                        </div>
+                                                        <i class="fa fa-lock"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <!-- BƯỚC 1: MẶC ĐỊNH KHI KHÔNG PHẢI LUỒNG PHÂN CÔNG -->
+                                        <t t-else="">
+                                            <div t-attf-class="kh-step-row #{!record.is_ketluan.raw_value ? 'is-disabled' : ''}">
+                                                <div class="kh-step-badge">1</div>
+                                                <div class="kh-step-content">
+                                                    <button type="object"
+                                                            name="action_danhsach_hocsinh_ketluan"
+                                                            class="oe_kanban_action kh-step-btn"
+                                                            t-att-disabled="!record.is_ketluan.raw_value ? 'disabled' : None">
+                                                        <div class="kh-step-btn-left">
+                                                            <div class="kh-step-icon"><i class="fa fa-clipboard"/></div>
+                                                            <div class="kh-step-text-group">
+                                                                <span class="kh-step-title">Kết luận / Kế hoạch khung</span>
+                                                                <span class="kh-step-desc">Quản lý đánh giá đầu vào &amp; lập khung 6 tháng làm định hướng cho giáo viên</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="kh-step-right">
+                                                            <span t-if="record.is_ketluan.raw_value and record.so_luong_chua_kehoach.raw_value > 0"
+                                                                  class="kh-notif-badge"
+                                                                  title="Số lượng chưa có kế hoạch / cần lưu ý">
+                                                                <t t-out="record.so_luong_chua_kehoach.raw_value"/>
+                                                            </span>
+                                                            <i t-attf-class="fa #{record.is_ketluan.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
+                                                        </div>
+                                                    </button>
+
+                                                    <button type="object"
+                                                            name="action_danhsach_hocsinh_phancong"
+                                                            t-attf-class="oe_kanban_action kh-sub-pill-btn #{!record.is_phancong.raw_value ? 'is-disabled' : ''}"
+                                                            t-att-disabled="!record.is_phancong.raw_value ? 'disabled' : None">
+                                                        <i t-attf-class="fa #{record.is_phancong.raw_value ? 'fa-user-plus' : 'fa-lock'}"/>
+                                                        <span>Phân công giáo viên can thiệp cho mỗi trẻ</span>
+                                                        <span t-if="record.is_phancong.raw_value and record.so_luong_chua_kehoach.raw_value > 0"
+                                                              class="kh-notif-badge kh-sub-notif">
+                                                            <t t-out="record.so_luong_chua_kehoach.raw_value"/>
+                                                        </span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <!-- BƯỚC 2: LẬP KẾ HOẠCH CAN THIỆP -->
+                                        <div class="kh-step-row">
+                                            <div class="kh-step-badge">2</div>
+                                            <div class="kh-step-content">
+                                                <button type="object"
+                                                        name="action_danhsach_hocsinh_lap_kehoach"
+                                                        context="{'default_context_type': '1'}"
+                                                        class="oe_kanban_action kh-step-btn">
+                                                    <div class="kh-step-btn-left">
+                                                        <div class="kh-step-icon"><i class="fa fa-pencil-square-o"/></div>
+                                                        <div class="kh-step-text-group">
+                                                            <span class="kh-step-title">Lập kế hoạch can thiệp</span>
+                                                            <span class="kh-step-desc">Giáo viên xây dựng mục tiêu &amp; hoạt động tháng cho học sinh phụ trách</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="kh-step-right">
+                                                        <span t-if="record.so_luong_can_lap.raw_value > 0"
+                                                              class="kh-notif-badge kh-notif-warn"
+                                                              title="Số lượng học sinh cần lập kế hoạch">
+                                                            <t t-out="record.so_luong_can_lap.raw_value"/>
+                                                        </span>
+                                                        <i class="fa fa-chevron-right kh-step-arrow"/>
+                                                    </div>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- BƯỚC 3: DUYỆT KẾ HOẠCH -->
+                                        <div t-attf-class="kh-step-row #{!record.is_duyet_kehoach.raw_value ? 'is-disabled' : ''}">
+                                            <div class="kh-step-badge">3</div>
+                                            <div class="kh-step-content">
+                                                <button type="object"
+                                                        name="action_danhsach_hocsinh_duyet_kehoach"
+                                                        context="{'default_context_type': '2'}"
+                                                        class="oe_kanban_action kh-step-btn"
+                                                        t-att-disabled="!record.is_duyet_kehoach.raw_value ? 'disabled' : None">
+                                                    <div class="kh-step-btn-left">
+                                                        <div class="kh-step-icon"><i class="fa fa-check-square-o"/></div>
+                                                        <div class="kh-step-text-group">
+                                                            <span class="kh-step-title">Duyệt kế hoạch</span>
+                                                            <span class="kh-step-desc">Quản lý chuyên môn thẩm định &amp; duyệt kế hoạch tháng</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="kh-step-right">
+                                                        <span t-if="record.is_duyet_kehoach.raw_value and record.so_luong_cho_duyet.raw_value > 0"
+                                                              class="kh-notif-badge"
+                                                              title="Số lượng kế hoạch chờ kiểm duyệt">
+                                                            <t t-out="record.so_luong_cho_duyet.raw_value"/>
+                                                        </span>
+                                                        <i t-attf-class="fa #{record.is_duyet_kehoach.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
+                                                    </div>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- BƯỚC 4: CAN THIỆP HÀNG NGÀY (TRỌNG TÂM THỊ GIÁC) -->
+                                        <div class="kh-step-row is-primary">
+                                            <div class="kh-step-badge">4</div>
+                                            <div class="kh-step-content">
+                                                <button type="object"
+                                                        name="action_danhsach_hocsinh_canthiep"
+                                                        context="{'default_context_type': '3'}"
+                                                        class="oe_kanban_action kh-step-btn">
+                                                    <div class="kh-step-btn-left">
+                                                        <div class="kh-step-icon"><i class="fa fa-play-circle"/></div>
+                                                        <div class="kh-step-text-group">
+                                                            <span class="kh-step-title">Can thiệp hàng ngày</span>
+                                                            <span class="kh-step-desc">Giáo viên cập nhật kết quả can thiệp từng ngày của trẻ</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="kh-step-right">
+                                                        <span t-if="record.so_luong_can_canthiep.raw_value > 0"
+                                                              class="kh-notif-badge"
+                                                              title="Số lượng đang can thiệp / cần lưu ý">
+                                                            <t t-out="record.so_luong_can_canthiep.raw_value"/>
+                                                        </span>
+                                                        <i class="fa fa-arrow-right kh-step-arrow"/>
+                                                    </div>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- BƯỚC 5: ĐÁNH GIÁ KẾT QUẢ CUỐI THÁNG -->
+                                        <div t-attf-class="kh-step-row is-eval #{!record.is_duyet_kehoach.raw_value ? 'is-disabled' : ''}">
+                                            <div class="kh-step-badge">5</div>
+                                            <div class="kh-step-content">
+                                                <button type="object"
+                                                        name="action_danhsach_hocsinh_danhgia_kehoach"
+                                                        context="{'default_context_type': '3'}"
+                                                        class="oe_kanban_action kh-step-btn"
+                                                        t-att-disabled="!record.is_duyet_kehoach.raw_value ? 'disabled' : None">
+                                                    <div class="kh-step-btn-left">
+                                                        <div class="kh-step-icon"><i class="fa fa-trophy"/></div>
+                                                        <div class="kh-step-text-group">
+                                                            <span class="kh-step-title">Đánh giá kết quả</span>
+                                                            <span class="kh-step-desc">Quản lý chuyên môn đánh giá kết quả can thiệp cuối tháng của trẻ</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="kh-step-right">
+                                                        <span t-if="record.is_duyet_kehoach.raw_value and record.so_luong_can_danhgia.raw_value > 0"
+                                                              class="kh-notif-badge kh-notif-info"
+                                                              title="Số lượng cần đánh giá kết quả">
+                                                            <t t-out="record.so_luong_can_danhgia.raw_value"/>
+                                                        </span>
+                                                        <i t-attf-class="fa #{record.is_duyet_kehoach.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
+                                                    </div>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- KHỐI GIÁM SÁT TOÀN TRUNG TÂM -->
+                                    <div class="kh-center-monitor-box">
+                                        <button type="object"
+                                                name="action_danhsach_hocsinh_theodoi_kehoach"
+                                                context="{'default_context_type': '3'}"
+                                                t-attf-class="oe_kanban_action kh-monitor-btn #{!record.is_theodoi_kehoach.raw_value ? 'is-disabled' : ''}"
+                                                t-att-disabled="!record.is_theodoi_kehoach.raw_value ? 'disabled' : None">
+                                            <div class="kh-step-btn-left">
+                                                <div class="kh-step-icon"><i class="fa fa-line-chart"/></div>
+                                                <div class="kh-step-text-group">
+                                                    <span class="kh-step-title">Theo dõi kế hoạch của trung tâm</span>
+                                                    <span class="kh-step-desc">Quản lý chuyên môn theo dõi chung tiến độ lập &amp; thực hiện kế hoạch</span>
+                                                </div>
+                                            </div>
+                                            <i t-attf-class="fa #{record.is_theodoi_kehoach.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
 
         <record id="ekids_canthiep.coso_form_view_inherit" model="ir.ui.view">
             <field name="name">ekids.coso.form.inherit.canthiep</field>

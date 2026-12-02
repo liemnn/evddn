@@ -399,6 +399,7 @@ class HocSinhKeHoachAbstractModel(models.AbstractModel):
 
 
     def _compute_trangthai_kehoach(self):
+
          for hs in self:
             kehoach = kehoach_util.func_get_kehoach_hocsinh(self,hs)
             trangthai = ""

@@ -5,9 +5,9 @@ class StickyNote(models.Model):
     _description = 'Sticky Note'
     _order = 'create_date desc'
 
-    name = fields.Char('Title', required=True)
+    name = fields.Char('Tiêu đề', required=True)
     ngay = fields.Date(string="Ngày", required=True)
-    text = fields.Text('Content')
+    text = fields.Text('Nội dung')
     # color = fields.Selection([
     #     ('yellow', 'Yellow'),
     #     ('blue', 'Blue'),

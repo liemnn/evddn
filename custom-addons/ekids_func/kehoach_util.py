@@ -93,10 +93,15 @@ def func_count_kehoach_trangthais(self, coso_id, songay,trangthais, ngay=None):
     return self.env['ekids.kehoach'].search_count(domain)
 
 def func_get_kehoach_hocsinh(self, hocsinh):
-    kehoach = self.env['ekids.kehoach'].search([
-        ('hocsinh_id', '=', hocsinh.id),
-    ]
-        , order="id desc", limit=1)
+    action = self.env.context.get("default_context_type", False)
+    domain =[('hocsinh_id', '=', hocsinh.id)]
+    if action =="4":
+        # vào chức năng duyệt kế hoạch
+        domain = [('hocsinh_id', '=', hocsinh.id),
+                  ('trangthai', '=', KEHOACH_DANG_CANTHIEP)
+                  ]
+
+    kehoach = self.env['ekids.kehoach'].search(domain, order="id desc", limit=1)
     return kehoach
 def func_get_kehoach_hocsinh_gannhat(self, hocsinh):
     giaovien =giaovien_util.func_get_giaovien_tu_user(self)
@@ -291,15 +296,31 @@ def func_get_ids_hocsinh_theo_vaitro_lap_kehoach(self):
 
 def func_get_ids_hocsinh_theo_vaitro_duyet_kehoach(self):
     giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
-    if giaoviens:
-        # 1. Khai báo các điều kiện độc lập cho rõ ràng
-        domain = [("ketluan_id.gv_kiemduyet_id","in", giaoviens.ids)
-            ,("ketluan_id.trangthai",'in', ['1', '-1'])]
+    if not giaoviens:
+        return []
 
-        # 3. Tìm kiếm
-        kehoachs = self.env['ekids.kehoach'].search(domain)
-        return kehoachs.mapped('hocsinh_id.id') if kehoachs else []
-    return None
+    domain = [
+        ("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids),
+        ("trangthai", "=", KEHOACH_DANG_PHEDUYET),
+        ("trangthai_pheduyet", "=", PHEDUYET_DOI_DUYET),
+    ]
+
+    kehoachs = self.env["ekids.kehoach"].search(domain)
+    return kehoachs.mapped("hocsinh_id").ids
+
+
+def func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self):
+    giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+    if not giaoviens:
+        return []
+
+    domain = [("trangthai", "=",KEHOACH_DANG_CANTHIEP),
+              ("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids),
+
+    ]
+
+    kehoachs = self.env["ekids.kehoach"].search(domain)
+    return kehoachs.mapped("hocsinh_id").ids
 
 def func_get_ids_hocsinh_theo_vaitro_canthiep_kehoach(self):
     giaovien = giaovien_util.func_get_giaovien_tu_user(self)

@@ -36,6 +36,44 @@ class CoSo(models.Model):
                                 column2="ct_chuongtrinh_id"
                                 , string="Các chương trình áp dụng")
 
+    so_luong_chua_kehoach = fields.Integer(
+        string="Số lượng chưa có kế hoạch",
+        compute="_compute_so_luong",
+    )
+    so_luong_can_lap = fields.Integer(
+        string="Số lượng học sinh cần lập",
+        compute="_compute_so_luong",
+    )
+    so_luong_cho_duyet = fields.Integer(
+        string="Số lượng chờ duyệt",
+        compute="_compute_so_luong",
+    )
+    so_luong_can_canthiep = fields.Integer(
+        string="Số lượng đang can thiệp",
+        compute="_compute_so_luong",
+    )
+    so_luong_can_danhgia = fields.Integer(
+        string="Số lượng cần đánh giá",
+        compute="_compute_so_luong",
+    )
+
+    def _compute_so_luong(self):
+        # Gán mặc định 0 trước cho toàn bộ recordset để không sót bản ghi nào
+        self.so_luong_chua_kehoach = 0
+        self.so_luong_can_lap = 0
+        self.so_luong_cho_duyet = 0
+        self.so_luong_can_canthiep = 0
+        self.so_luong_can_danhgia = 0
+
+        for coso in self:
+            if not coso.is_thue_canthiep:
+                continue
+
+            coso.so_luong_chua_kehoach = coso.func_count_hocsinh_chuaco_ketluan()
+            coso.so_luong_can_lap = coso.func_count_hocsinh_chuaco_kehoach()
+            coso.so_luong_cho_duyet = coso.func_count_hocsinh_co_kehoach_doi_duyet()
+            coso.so_luong_can_canthiep = coso.func_count_hocsinh_can_capnhat_canthiep_hangngay()
+            coso.so_luong_can_danhgia = coso.func_count_hocsinh_can_danhgia()
 
     def _compute_is_ql_chuongtrinh(self):
         user = self.env.user
@@ -302,6 +340,31 @@ class CoSo(models.Model):
             'context': {
                 'default_coso_id': self.id,
                 'search_default_trangthai': '1',
+            },
+        }
+
+    def action_danhsach_hocsinh_danhgia_kehoach(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+
+        list_view_id = self.env.ref('ekids_canthiep.hocsinh_danhgia_kehoach_inherit_list').id
+        domain = [('coso_id', '=', self.id)]
+        if is_admin == False:
+            hocsinh_ids = kehoach_util.func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self)
+            domain = [('coso_id', '=', self.id),('id','in',hocsinh_ids)]
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'DANH SÁCH',
+            'res_model': 'ekids.hocsinh',
+            'view_mode': 'list',
+            'views': [(list_view_id, 'list')],
+            'target': 'current',
+            'domain': domain,
+            'context': {
+                'default_coso_id': self.id,
+                'search_default_trangthai': '1',
+                'default_context_type': '4',
             },
         }
 

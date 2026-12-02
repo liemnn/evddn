@@ -430,7 +430,7 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
         return url
 
     def action_xem_danhsach_kehoach_can_kiemduyet_ketqua(self):
-        self._compute_tong_kehoach_dang_canthiep()
+
         tong_kehoach_dang_canthiep =  self.tong_kehoach_dang_canthiep
         if tong_kehoach_dang_canthiep >1:
             url =self.action_xem_danhsach_kehoach()
