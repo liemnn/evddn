@@ -25,6 +25,7 @@ class CoSo(models.Model):
     is_phancong = fields.Boolean(compute="_compute_is_phancong")
 
     is_duyet_kehoach = fields.Boolean(compute="_compute_is_duyet_kehoach")
+    is_danhgia_kehoach = fields.Boolean(compute="_compute_is_danhgia_kehoach")
 
     is_ql_chuongtrinh = fields.Boolean(compute="_compute_is_ql_chuongtrinh")
 
@@ -100,6 +101,20 @@ class CoSo(models.Model):
                 if hocsinh_ids and len(hocsinh_ids)>0:
                     is_duyet_kehoach = True
             record.is_duyet_kehoach = is_duyet_kehoach
+
+    def _compute_is_danhgia_kehoach(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+
+        for record in self:
+            is_danhgia_kehoach = False
+            if is_admin:
+                is_danhgia_kehoach = True
+            else:
+                hocsinh_ids = kehoach_util.func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self)
+                if hocsinh_ids and len(hocsinh_ids)>0:
+                    is_danhgia_kehoach = True
+            record.is_danhgia_kehoach = is_danhgia_kehoach
 
     def _compute_is_theodoi_kehoach(self):
         user = self.env.user

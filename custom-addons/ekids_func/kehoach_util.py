@@ -325,6 +325,10 @@ def func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self):
 def func_get_ids_hocsinh_theo_vaitro_canthiep_kehoach(self):
     giaovien = giaovien_util.func_get_giaovien_tu_user(self)
     if giaovien:
+        # dang can thiep
+        domain_chung = [
+            ("trangthai", "=", "1"),
+        ]
         # TH1: Giáo viên trực tiếp là người lập kế hoạch
         domain_th1 = [
             ('gv_lapkehoach_id', '=', giaovien.id)
@@ -338,6 +342,7 @@ def func_get_ids_hocsinh_theo_vaitro_canthiep_kehoach(self):
 
         # Ghép TH1 OR TH2 bằng expression.OR
         domain = expression.OR([domain_th1, domain_th2])
+        domain = expression.AND([domain_chung, domain])
 
         kehoachs = self.env['ekids.kehoach'].search(domain)
         if kehoachs:

@@ -152,6 +152,7 @@
                     <field name="is_ketluan"/>
                     <field name="is_phancong"/>
                     <field name="is_duyet_kehoach"/>
+                    <field name="is_danhgia_kehoach"/>
                     <field name="is_theodoi_kehoach"/>
                     <field name="so_luong_chua_kehoach"/>
                     <field name="so_luong_can_lap"/>
@@ -766,14 +767,14 @@
                                         </div>
 
                                         <!-- BƯỚC 5: ĐÁNH GIÁ KẾT QUẢ CUỐI THÁNG -->
-                                        <div t-attf-class="kh-step-row is-eval #{!record.is_duyet_kehoach.raw_value ? 'is-disabled' : ''}">
+                                        <div t-attf-class="kh-step-row is-eval #{!record.is_danhgia_kehoach.raw_value ? 'is-disabled' : ''}">
                                             <div class="kh-step-badge">5</div>
                                             <div class="kh-step-content">
                                                 <button type="object"
                                                         name="action_danhsach_hocsinh_danhgia_kehoach"
                                                         context="{'default_context_type': '3'}"
                                                         class="oe_kanban_action kh-step-btn"
-                                                        t-att-disabled="!record.is_duyet_kehoach.raw_value ? 'disabled' : None">
+                                                        t-att-disabled="!record.is_danhgia_kehoach.raw_value ? 'disabled' : None">
                                                     <div class="kh-step-btn-left">
                                                         <div class="kh-step-icon"><i class="fa fa-trophy"/></div>
                                                         <div class="kh-step-text-group">
@@ -782,12 +783,12 @@
                                                         </div>
                                                     </div>
                                                     <div class="kh-step-right">
-                                                        <span t-if="record.is_duyet_kehoach.raw_value and record.so_luong_can_danhgia.raw_value > 0"
+                                                        <span t-if="record.is_danhgia_kehoach.raw_value and record.so_luong_can_danhgia.raw_value > 0"
                                                               class="kh-notif-badge kh-notif-info"
                                                               title="Số lượng cần đánh giá kết quả">
                                                             <t t-out="record.so_luong_can_danhgia.raw_value"/>
                                                         </span>
-                                                        <i t-attf-class="fa #{record.is_duyet_kehoach.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
+                                                        <i t-attf-class="fa #{record.is_danhgia_kehoach.raw_value ? 'fa-chevron-right' : 'fa-lock'} kh-step-arrow"/>
                                                     </div>
                                                 </button>
                                             </div>

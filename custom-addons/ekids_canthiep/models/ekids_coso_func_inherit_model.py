@@ -115,6 +115,7 @@ class CoSo(models.Model):
 
         domain_base = [
             ("coso_id", "=", self.id),
+            ("trangthai", "=", kehoach_util.KEHOACH_DANG_CANTHIEP),
             ("hocsinh_id.trangthai", "=", "1"),
         ]
         domain_th1 = [("gv_lapkehoach_id", "=", giaovien.id)]
