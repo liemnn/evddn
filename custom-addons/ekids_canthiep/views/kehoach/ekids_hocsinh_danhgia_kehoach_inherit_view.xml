@@ -68,7 +68,7 @@
                         type="object"
                         class="btn-outline-success btn-sm"
                         icon="fa-list-ul"
-
+                        invisible="tong_kehoach_dang_canthiep &lt;= 0"
                         context="{'default_context_type':'3','default_context_trangthai':['1'],'default_context_trangthai_pheduyet':['1']}"
                         title="Xem danh sách [Kế hoạch] Đang can thiệp"/>
 
@@ -77,7 +77,7 @@
                         type="object"
                         class="btn-success btn-sm fw-bold text-uppercase"
                         icon="fa-check-square-o"
-
+                        invisible="tong_kehoach_dang_canthiep &lt;= 0"
                         context="{'default_context_type':'2','default_context_trangthai':['1']}"
                         title="Đánh giá / Xác nhận kết quả can thiệp"/>
 

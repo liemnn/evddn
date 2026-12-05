@@ -48,7 +48,7 @@ class HocSinhInherit(models.Model
         , string="Trạng thái")
 
     trangthai_kehoach = fields.Selection([
-        (kehoach_util.HOCSINH_CHUA_CO_KEHOACH, "Chưa có"),
+        (kehoach_util.HOCSINH_CHUA_CO_KEHOACH, "Chưa có kế hoạch mới"),
         (kehoach_util.HOCSINH_DANG_LAP_KEHOACH, "Đang lập"),
         (kehoach_util.HOCSINH_DANG_CANTHIEP, "Đang can thiệp"),
         (kehoach_util.HOCSINH_HET_HIEULUC, "Hết hiệu lực"),

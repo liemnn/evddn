@@ -37,24 +37,43 @@ class LuongFolmulaAbstractModel(models.AbstractModel):
             MAP.__setitem__(key,data)
         return MAP
 
-    def func_dequy_tinhluong(self,MAP,giaovien,luong,nam,thang,parameters):
-        is_finish =True
-        for key, value in MAP.items():
-            if value['tien'] == None:
-                is_finish = False
-                cautruc_luong = value['cautruc_luong']
-                tien = self.func_tinhluong_theo_cautruc_luong(MAP,giaovien,luong,cautruc_luong,nam,thang,parameters)
-                if tien != None:
-                    value['tien'] =tien
-                    MAP.__setitem__(key,value)
+    def func_dequy_tinhluong(self, MAP, giaovien, luong, nam, thang, parameters):
+        try:
+            is_finish = True
+            for key, value in MAP.items():
+                if value['tien'] == None:
+                    is_finish = False
+                    cautruc_luong = value['cautruc_luong']
+                    tien = self.func_tinhluong_theo_cautruc_luong(MAP, giaovien, luong, cautruc_luong, nam, thang,
+                                                                  parameters)
+                    if tien != None:
+                        value['tien'] = tien
+                        MAP.__setitem__(key, value)
+                    else:
+                        continue
                 else:
                     continue
+            if is_finish == True:
+                return MAP
             else:
-                continue
-        if is_finish == True:
-            return MAP
-        else:
-            return self.func_dequy_tinhluong(MAP,giaovien,luong,nam,thang,parameters)
+                return self.func_dequy_tinhluong(MAP, giaovien, luong, nam, thang, parameters)
+        except UserError:
+            raise
+        except RecursionError:
+            chua_tinh = [
+                f"{k} ({v['cautruc_luong'].name})"
+                for k, v in MAP.items()
+                if v.get('tien') is None
+            ]
+            raise UserError(
+                f"Lỗi lặp vô hạn (RecursionError) khi tính lương cho giáo viên: {giaovien.name} "
+                f"(Tháng {thang}/{nam}).\nCác khoản chưa tính được: {', '.join(chua_tinh)}"
+            )
+        except Exception as e:
+            raise UserError(
+                f"Lỗi tính lương cho giáo viên: {giaovien.name} (ID: {giaovien.id}) "
+                f"- Tháng {thang}/{nam}:\n{str(e)}"
+            )
 
 
 
@@ -196,10 +215,9 @@ class LuongFolmulaAbstractModel(models.AbstractModel):
                     }
                     self.env['ekids.luong_hangmuc'].create(data)
                     return tien
-                elif (tien != None and tien==0):
-                    return 0
+
                 else:
-                    return None
+                    return 0
             else:
                 return 0
 

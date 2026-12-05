@@ -301,8 +301,7 @@ def func_get_ids_hocsinh_theo_vaitro_duyet_kehoach(self):
 
     domain = [
         ("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids),
-        ("trangthai", "=", KEHOACH_DANG_PHEDUYET),
-        ("trangthai_pheduyet", "=", PHEDUYET_DOI_DUYET),
+
     ]
 
     kehoachs = self.env["ekids.kehoach"].search(domain)
@@ -314,8 +313,7 @@ def func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self):
     if not giaoviens:
         return []
 
-    domain = [("trangthai", "=",KEHOACH_DANG_CANTHIEP),
-              ("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids),
+    domain = [("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids)
 
     ]
 
