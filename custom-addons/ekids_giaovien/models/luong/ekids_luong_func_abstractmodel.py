@@ -52,19 +52,17 @@ class LuongFuncAbstractModel(models.AbstractModel):
                 if giaovien.dilam_tungay > ngay_dauthang:
                     ngay_dauthang_thucte = giaovien.dilam_tungay
                 nghipheps = (giaovien_util
-                             .func_get_nghipheps_trong_khoang_thoigian(self,coso
+                             .func_get_nghipheps_trong_khoang_thoigian(self
                                                                        , giaovien
-                                                                       , nghiles_all
                                                                        ,'1'
                                                                        ,None
                                                                        , ngay_dauthang_thucte
                                                                        , ngay_cuoithang))
 
                 nghipheps_vantinh_chuyencan = (giaovien_util
-                             .func_get_nghipheps_trong_khoang_thoigian(self, coso
+                             .func_get_nghipheps_trong_khoang_thoigian(self
                                                                        , giaovien
-                                                                       , nghiles_all
-                                                                       , '1'
+                                                                       , None
                                                                        , True
                                                                        , ngay_dauthang_thucte
                                                                        , ngay_cuoithang))
@@ -134,19 +132,17 @@ class LuongFuncAbstractModel(models.AbstractModel):
         if giaovien.dilam_tungay > ngay_dauthang:
             ngay_dauthang_thucte = giaovien.dilam_tungay
         nghipheps= (giaovien_util
-                     .func_get_nghipheps_trong_khoang_thoigian(self,coso
+                     .func_get_nghipheps_trong_khoang_thoigian(self
                                                                , giaovien
-                                                               , nghiles_all
                                                                ,'1'
                                                                ,None
                                                                , ngay_dauthang_thucte
                                                                , ngay_cuoithang))
 
         nghipheps_vantinh_chuyencan = (giaovien_util
-                     .func_get_nghipheps_trong_khoang_thoigian(self, coso
+                     .func_get_nghipheps_trong_khoang_thoigian(self
                                                                , giaovien
-                                                               , nghiles_all
-                                                               , '1'
+                                                               ,None
                                                                ,True
                                                                , ngay_dauthang_thucte
                                                                , ngay_cuoithang))
@@ -235,6 +231,13 @@ class LuongFuncAbstractModel(models.AbstractModel):
         ngay_cuoithang = ngays[len(ngays)-1]
         if giaovien.dilam_tungay >ngay_dauthang:
             ngay_dauthang =giaovien.dilam_tungay
+
+        if (giaovien.trangthai =="0"
+                and giaovien.dilam_denngay
+                and giaovien.dilam_denngay < ngay_cuoithang):
+            # giáo viên đã nghỉ làm trong tháng
+            ngay_cuoithang = giaovien.dilam_denngay
+
         parameters = {}
 
 
@@ -266,13 +269,23 @@ class LuongFuncAbstractModel(models.AbstractModel):
         parameters["$NGAY_DILAM"] = str(dilam_duoc_chamcong)
 
 
+
         ngaynghi = dilam_nghi + (dilam_nuabuoi * 0.5) + len(gv_coso_chonghi_truluongs) + len(nghipheps)
 
+
         # chu y trường hợp giáo viên nghỉ giữa tháng
-        nghipheps_vantinh_chuyencan = dl_chamcong['nghipheps_vantinh_chuyencan']
+
         ngaynghi_tong = ngaynghi+songay_do_giaovien_nghilam
+
         parameters["$NGAY_NGHI"] = str(ngaynghi_tong)
-        ngay_nghi_chuyencan = ngaynghi_tong - nghi_vantinh_chuyencan - len(nghipheps_vantinh_chuyencan)
+
+        coso_chonghi_kotinh_chuyencan = self.func_get_songay_nghile_khongtinh_chuyencan(gv_nghiles)
+
+        gv_nghiphep_kotinh_chuyencan = (giaovien_util
+                         .func_get_nghipheps_trong_khoang_thoigian(self, giaovien, None, False, ngay_dauthang,
+                                                               ngay_cuoithang))
+
+        ngay_nghi_chuyencan = dilam_nghi + (dilam_nuabuoi * 0.5) + coso_chonghi_kotinh_chuyencan + len(gv_nghiphep_kotinh_chuyencan)
         parameters["$NGHI_CHUYENCAN"] = str(ngay_nghi_chuyencan)
 
         #luong.so_ngaynghi = chamcong_nghi
@@ -305,6 +318,17 @@ class LuongFuncAbstractModel(models.AbstractModel):
 
 
         return parameters
+
+    def func_get_songay_nghile_khongtinh_chuyencan(self, nghiles):
+        soluong = 0
+        if nghiles:
+            for key, value in nghiles.items():
+                # Chỉ đếm những ngày nghỉ lễ được cấu hình KHÔNG tính chuyên cần (is_chuyencan == False)
+                if value and getattr(value, "is_chuyencan", None) is False:
+                    soluong += 1
+        return soluong
+
+
 
 
     def func_get_songay_nghi_do_thoigian_dilam_giaovien(self,coso,nghiles,giaovien,ngay_dauthang,ngay_cuoithang):

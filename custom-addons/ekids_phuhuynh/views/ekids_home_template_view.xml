@@ -364,16 +364,23 @@
                         <p><t t-out="bietdanh"/> • <t t-out="coso"/></p>
 
                         <div class="badge-row">
-                            <span class="info-badge badge-bantru"><i class="fas fa-sun"></i> Bán trú</span>
-                            <t t-if="gioi_tinh == 'nam'">
+                            <span class="info-badge badge-bantru"><i class="fas fa-sun"></i>
+                                 <t t-if="hinhthuc_theohoc == '0'">
+                                    <span class="info-badge">Bán trú</span>
+                                 </t>
+
+                                 <t t-if="hinhthuc_theohoc == '1'">
+                                    <span class="info-badge">Cá nhân</span>
+                                 </t>
+                            </span>
+                            <t t-if="gioi_tinh == '1'">
                                 <span class="info-badge badge-boy"><i class="fas fa-mars"></i> Nam</span>
                             </t>
-                            <t t-if="gioi_tinh == 'nu'">
+                            hinhthuc_theohoc
+                            <t t-if="gioi_tinh == '0'">
                                 <span class="info-badge badge-girl"><i class="fas fa-venus"></i> Nữ</span>
                             </t>
-                            <t t-if="not gioi_tinh">
-                                <span class="info-badge badge-boy"><i class="fas fa-mars"></i> Nam</span>
-                            </t>
+
                         </div>
                     </div>
                 </div>

@@ -163,10 +163,9 @@ class GiaoVien(models.Model):
         day =date.today()
         tu_ngay = date(day.year,1,1)
         den_ngay = date(day.year, 12, 31)
-        nghiles = nghile_util.func_get_nghiles_trong_khoang_thoigian(self, self.coso_id,None, tu_ngay, den_ngay)
 
         for record in self:
-            nghipheps = giaovien_util.func_get_nghipheps_trong_khoang_thoigian(self,record.coso_id, record, nghiles, None,None,tu_ngay, den_ngay)
+            nghipheps = giaovien_util.func_get_nghipheps_trong_khoang_thoigian(self, record,None,None,tu_ngay, den_ngay)
 
             if nghipheps:
                 record.phep_da_sudung = len(nghipheps)

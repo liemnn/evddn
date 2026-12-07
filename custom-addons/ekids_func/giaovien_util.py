@@ -34,7 +34,7 @@ def func_get_giaoviens_tu_user(self):
 
 
 
-def func_get_nghipheps_trong_khoang_thoigian(self,coso, giaovien, nghiles, loai,is_chuyencan,tu_ngay, den_ngay):
+def func_get_nghipheps_trong_khoang_thoigian(self,giaovien, loai,is_chuyencan,tu_ngay, den_ngay):
     domain =[
                 ('giaovien_id', '=', giaovien.id),
                 ('tu_ngay', '<=', den_ngay),
@@ -43,7 +43,7 @@ def func_get_nghipheps_trong_khoang_thoigian(self,coso, giaovien, nghiles, loai,
     if loai:
         domain.append(('loai','=',loai))
 
-    if is_chuyencan == True:
+    if is_chuyencan is not None:
         domain.append(('is_chuyencan', '=', is_chuyencan))
 
     nghipheps = self.env['ekids.giaovien_nghiphep'].search(domain)

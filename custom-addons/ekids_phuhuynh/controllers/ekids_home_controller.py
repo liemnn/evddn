@@ -40,6 +40,8 @@ class HomeController(http.Controller):
                 data = {
                     'hocsinh': hocsinh.name,
                     'bietdanh': hocsinh.bietdanh,
+                    'gioi_tinh': hocsinh.gioitinh,
+                    'hinhthuc_theohoc':hocsinh.hinhthuc_theohoc,
                     'coso': hocsinh.coso_id.name,
                     'thongbao': thongbaos,
                     # Khai báo mặc định để chống lỗi QWeb
