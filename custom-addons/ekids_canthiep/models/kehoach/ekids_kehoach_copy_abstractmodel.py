@@ -53,16 +53,25 @@ class KeHoachCopyAbstractModel(models.AbstractModel):
 
                 #B2 neu da chon xoa di
                 if not kehoach_muctieu:
-
-                    trangthai_canthiep =kehoach_muctieu_truoc.trangthai
+                    kehoach_muctieu_truoc._compute_trangthai()
+                    trangthai_canthiep = kehoach_muctieu_truoc.trangthai
                     # neu trang thai la chuyển hoặc không kiểm duyệt nhưng chưa đạt
-                    if (kehoach_muctieu_truoc.trangthai_kiemduyet == '-1'
-                            or (trangthai_canthiep !="1"
-                                and kehoach_muctieu_truoc.trangthai_kiemduyet == '0')
-                    ):
+                    is_copy = False
+                    if kehoach_muctieu_truoc.trangthai_kiemduyet == '-1':
+                        is_copy = True
+                    elif kehoach_muctieu_truoc.trangthai_kiemduyet == '0':
+                        # không đánh giá
+                        if trangthai_canthiep != "1":
+                            is_copy = True
+
+
+                    if is_copy == True:
+                        #chi copy khi cho phep
 
                         tyle_truoc = kehoach_muctieu_truoc.tyle_ketqua
                         solan_thu_dat = (tyle_truoc / 10)
+                        if solan_thu_dat >=8:
+                            solan_thu_dat=7
                         data = {
                             "sequence": kehoach_muctieu_truoc.muctieu_id.sequence,
                             "kehoach_linhvuc_id": kehoach_linhvuc.id,

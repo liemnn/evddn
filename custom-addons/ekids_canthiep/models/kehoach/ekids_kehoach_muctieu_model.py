@@ -214,17 +214,6 @@ class KeHoach2MucTieu(models.Model):
                     }
                 }
 
-    # 2. KHÓA CỨNG TẦNG DATABASE / BACKEND KHI BẤM NÚT LƯU (CONSTRAINS)
-    @api.constrains('solan_thu_dat', 'solan_thu', 'tyle_thu')
-    def _check_tyle_thu_limit(self):
-        for rec in self:
-            if rec.solan_thu and rec.solan_thu > 0:
-                tyle = (rec.solan_thu_dat / rec.solan_thu) * 100
-                if tyle >= 80:
-                    raise ValidationError(
-                        'Mức độ ban đầu của trẻ không thể >= 80% (vì với mức độ này trẻ không nên lựa chọn mục tiêu này trong kế hoạch can thiệp)'
-
-                    )
 
 
     @api.onchange('trangthai_kiemduyet')
