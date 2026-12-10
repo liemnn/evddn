@@ -88,7 +88,7 @@ class KeHoach2MucTieu(models.Model):
 
     muctieu_id = fields.Many2one('ekids.ct_muctieu', string='Mục tiêu', ondelete="cascade")
 
-    chucnang_temp = fields.Html(string="Chức năng phát triển cốt lõi & Lập luận lâm sàng")
+
     thietke_temp = fields.Html(string="Thiết kế hoạt động cho giáo viên Theo mô tả (ABC)")
 
     trangthai_thietke = fields.Selection([
@@ -106,9 +106,6 @@ class KeHoach2MucTieu(models.Model):
     )
 
 
-    tieuchi_chuadat_temp = fields.Char(string="Chưa đạt (-)")
-    tieuchi_hinhthanh_temp = fields.Char(string="Đang hình thành (+/-)")
-    tieuchi_dat_temp = fields.Char(string="Đạt (+)")
 
     is_bientap_temp = fields.Boolean(compute="_compute_is_bientap_temp")
 
@@ -805,14 +802,14 @@ class KeHoach2MucTieu(models.Model):
 
 
     # 1. COMPUTE CHỨC NĂNG (Kiểu HTML)
-    @api.depends('muctieu_id', 'muctieu_id.chucnang', 'chucnang_temp')
+    @api.depends('muctieu_id', 'muctieu_id.chucnang')
     def _compute_chucnang(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_html_empty(mt.muctieu_id.chucnang) == False):
                 mt.chucnang = mt.muctieu_id.chucnang
             else:
-                mt.chucnang = mt.chucnang_temp or ''
+                mt.chucnang = ''
 
     # 2. COMPUTE THIẾT KẾ (Kiểu HTML)
     @api.depends('muctieu_id', 'muctieu_id.thietke', 'thietke_temp', 'coso_id')
@@ -874,34 +871,34 @@ class KeHoach2MucTieu(models.Model):
 
 
     # 3. COMPUTE TIÊU CHÍ CHƯA ĐẠT (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_chuadat', 'tieuchi_chuadat_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_chuadat')
     def _compute_tieuchi_chuadat(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_chuadat) == False):
                 mt.tieuchi_chuadat = mt.muctieu_id.tieuchi_chuadat
             else:
-                mt.tieuchi_chuadat = mt.tieuchi_chuadat_temp or ''
+                mt.tieuchi_chuadat =  ''
 
     # 4. COMPUTE TIÊU CHÍ ĐANG HÌNH THÀNH (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_hinhthanh', 'tieuchi_hinhthanh_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_hinhthanh')
     def _compute_tieuchi_hinhthanh(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_hinhthanh) == False):
                 mt.tieuchi_hinhthanh = mt.muctieu_id.tieuchi_hinhthanh
             else:
-                mt.tieuchi_hinhthanh = mt.tieuchi_hinhthanh_temp or ''
+                mt.tieuchi_hinhthanh =''
 
     # 5. COMPUTE TIÊU CHÍ ĐẠT (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_dat', 'tieuchi_dat_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_dat')
     def _compute_tieuchi_dat(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_dat)==False):
                 mt.tieuchi_dat = mt.muctieu_id.tieuchi_dat
             else:
-                mt.tieuchi_dat = mt.tieuchi_dat_temp or ''
+                mt.tieuchi_dat =''
 
     def action_canthiep(self):
         form_view_id = self.env.ref('ekids_canthiep.kehoach_muctieu_capnhat_ketqua_form').id
@@ -1155,9 +1152,6 @@ class KeHoach2MucTieu(models.Model):
                                 'thietke': self.thietke_temp,
                                 'is_gv_bientap': True
                             }
-                            if string_util._is_html_empty(self.chucnang_temp) == False:
-                                data['chucnang'] = self.chucnang_temp
-
 
 
                             ct_muctieu.write(data)
