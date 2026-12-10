@@ -41,7 +41,7 @@ class KeHoachKetQua2MucTieu(models.Model):
     ], string="Trạng thái",compute="_compute_trangthai",store=True)
 
 
-    desc = fields.Html(string="Mô tả")
+    desc = fields.Char(string="Mô tả")
 
     is_readonly = fields.Boolean(string="Các trạng thái được phép sửa",compute="_compute_is_readonly")
     # 🌟 BỔ SUNG: Trường phân loại mốc ngày phục vụ Widget Giao diện Ma trận
