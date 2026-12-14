@@ -734,10 +734,9 @@
                                 <td class="text-bold"><span t-field="o.gv_canthiep_ids"/></td>
                             </tr>
                             <tr>
-                                <td class="col-lbl-left"><i class="fa fa-heart text-danger" style="margin-right: 4px;"/>Tâm lý - Hành vi:</td>
+                                <td class="col-lbl-left"><i class="fa fa-heart text-danger" style="margin-right: 4px;"/>Đặc điểm chú ý về trẻ</td>
                                 <td colspan="3">
-- Điều trẻ thích: .........................................................................................<br/>
-- Điều trẻ sợ: ............................................................................................
+                                    <span t-field="o.hocsinh_id.desc"/>
                                 </td>
                             </tr>
                             <tr>
