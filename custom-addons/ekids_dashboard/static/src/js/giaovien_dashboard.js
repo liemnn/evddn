@@ -1,8 +1,19 @@
 /** @odoo-module **/
 
-import { Component, useState, onWillStart, markup } from "@odoo/owl";
+import { Component, useState, onWillStart, onMounted, onWillUnmount, markup } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+
+// Bắt sớm sự kiện cài đặt PWA toàn cục ngay khi trang /odoo tải (trước khi OWL component mount)
+window.__ekidsDeferredPwaPrompt = window.__ekidsDeferredPwaPrompt || null;
+if (!window.__ekidsPwaListenerBound) {
+    window.__ekidsPwaListenerBound = true;
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        window.__ekidsDeferredPwaPrompt = e;
+        window.dispatchEvent(new Event("ekids-pwa-ready"));
+    });
+}
 
 export class EkidsGiaovienDashboard extends Component {
     static template = "ekids_dashboard.GiaovienDashboardTemplate";
@@ -18,9 +29,99 @@ export class EkidsGiaovienDashboard extends Component {
             dulieu: null,
         });
 
+        // State quản lý thẻ cài đặt PWA trên điện thoại (giống giao diện Phụ huynh)
+        this.pwaState = useState({
+            hien_thi: false,
+            loai: "", // 'inapp' | 'ios' | 'android'
+            hien_huongdan_phu_android: false,
+        });
+
+        this._onPwaReady = () => {
+            if (this.pwaState.hien_thi && this.pwaState.loai === "android") {
+                this.pwaState.hien_huongdan_phu_android = false;
+            }
+        };
+
+        this._onAppInstalled = () => {
+            this.pwaState.hien_thi = false;
+            window.__ekidsDeferredPwaPrompt = null;
+        };
+
         onWillStart(async () => {
             await this.taiDuLieu();
         });
+
+        onMounted(() => {
+            this._khoiTaoKiemTraPwa();
+            window.addEventListener("ekids-pwa-ready", this._onPwaReady);
+            window.addEventListener("appinstalled", this._onAppInstalled);
+        });
+
+        onWillUnmount(() => {
+            window.removeEventListener("ekids-pwa-ready", this._onPwaReady);
+            window.removeEventListener("appinstalled", this._onAppInstalled);
+        });
+    }
+
+    _khoiTaoKiemTraPwa() {
+        const ua = window.navigator.userAgent;
+        const isStandalone =
+            window.navigator.standalone === true ||
+            window.matchMedia("(display-mode: standalone)").matches;
+
+        // Đã mở từ icon App ngoài màn hình chính hoặc giáo viên đã tắt trong phiên này -> ẩn
+        if (isStandalone || sessionStorage.getItem("gv_pwa_hide") === "1") {
+            return;
+        }
+
+        const isIOS =
+            /iPad|iPhone|iPod/.test(ua) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isAndroid = /Android/i.test(ua);
+
+        // Chỉ hiển thị trên điện thoại / máy tính bảng
+        if (!isIOS && !isAndroid) {
+            return;
+        }
+
+        const isInApp = /Zalo|FBAN|FBAV|Line|Instagram|Messenger/i.test(ua);
+        if (isInApp) {
+            this.pwaState.loai = "inapp";
+            this.pwaState.hien_thi = true;
+            return;
+        }
+
+        if (isIOS) {
+            this.pwaState.loai = "ios";
+            this.pwaState.hien_thi = true;
+            return;
+        }
+
+        if (isAndroid) {
+            // Luôn hiển thị thẻ kèm nút xanh "Cài đặt App eVDDN ngay" giống bên Phụ huynh
+            this.pwaState.loai = "android";
+            this.pwaState.hien_thi = true;
+        }
+    }
+
+    async caiDatPwaAndroid() {
+        const promptEvent = window.__ekidsDeferredPwaPrompt;
+        if (promptEvent) {
+            promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice.outcome === "accepted") {
+                this.pwaState.hien_thi = false;
+            }
+            window.__ekidsDeferredPwaPrompt = null;
+        } else {
+            // Trường hợp trình duyệt chặn popup tự động hoặc đã cài trước đó -> hiện hướng dẫn 2 bước ngay bên dưới nút
+            this.pwaState.hien_huongdan_phu_android = true;
+        }
+    }
+
+    dongBannerPwa() {
+        this.pwaState.hien_thi = false;
+        sessionStorage.setItem("gv_pwa_hide", "1");
     }
 
     async taiDuLieu() {
@@ -142,9 +243,6 @@ export class EkidsGiaovienDashboard extends Component {
         await this.action.doAction(this._chuanHoaActionOdoo18(actionRes, extraContext));
     }
 
-    /**
-     * Mở danh sách kế hoạch cần cập nhật tuần này hoặc mở thẳng kế hoạch chưa chấm đầu tiên
-     */
     async moKeHoachCanCapNhatTuan(moFormDauTien = false) {
         const dl = this.state.dulieu || {};
         const gvId = dl.giaovien?.id;
@@ -154,12 +252,10 @@ export class EkidsGiaovienDashboard extends Component {
         const dsChuaCham = dsDong.filter((r) => r.trangthai === "chua_capnhat" && r.kehoach_id);
         const dsTatCaKhIds = dsDong.filter((r) => r.kehoach_id).map((r) => r.kehoach_id);
 
-        // Nếu bấm nút "Cập nhật ngay >": ưu tiên mở thẳng form kế hoạch chưa chấm đầu tiên
         if (moFormDauTien && dsChuaCham.length > 0) {
             return this.moFormKeHoach(dsChuaCham[0].kehoach_id);
         }
 
-        // Nếu bấm nút "Chưa chấm (X)": mở danh sách đúng các kế hoạch chưa chấm trong tuần
         const dsChuaChamIds = dsChuaCham.map((r) => r.kehoach_id);
         const domain = dsChuaChamIds.length > 0
             ? [["id", "in", dsChuaChamIds]]

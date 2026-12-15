@@ -12,6 +12,51 @@
             </div>
 
             <div class="ek-container" t-if="!state.dang_tai and state.dulieu and state.dulieu.co_giaovien">
+
+                <!-- THẺ THÔNG BÁO CÀI APP PWA LÊN ĐẦU TRANG (ĐỒNG BỘ GIAO DIỆN PHỤ HUYNH) -->
+                <div t-if="pwaState.hien_thi"
+                     style="background: rgba(255, 255, 255, 0.98); border: 1px solid #BFDBFE; border-left: 5px solid #2563EB; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12); color: #1F2937; font-size: 13.5px; line-height: 1.45;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <div style="font-weight: 800; font-size: 15px; color: #1D4ED8; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa fa-mobile" style="font-size: 19px;"/>
+                            <span>Cài App eVDDN-Giáo viên lên điện thoại</span>
+                        </div>
+                        <button type="button"
+                                t-on-click="dongBannerPwa"
+                                style="background: #EFF6FF; border: none; color: #64748B; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- 1. Mở trong Zalo / Messenger -->
+                    <div t-if="pwaState.loai === 'inapp'" style="color: #B45309;">
+                        Thầy/Cô đang mở từ <b>Zalo / Messenger</b> nên chưa cài được App.<br/>
+                        👉 Bấm dấu <span style="display:inline-block; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-weight:800; padding:0 6px; border-radius:5px; font-size:12.5px;">⋯</span> (hoặc <span style="display:inline-block; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-weight:800; padding:0 6px; border-radius:5px; font-size:12.5px;">⋮</span>) góc trên bên phải → chọn <b>Mở bằng Safari / Chrome</b>.
+                    </div>
+
+                    <!-- 2. Android: Luôn hiển thị nút Cài đặt App eVDDN ngay -->
+                    <div t-elif="pwaState.loai === 'android'">
+                        <div>Cài đặt biểu tượng ra màn hình chính để chấm công, lập kế hoạch và theo dõi kết quả nhanh nhất:</div>
+                        <button type="button"
+                                t-on-click="caiDatPwaAndroid"
+                                style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);">
+                            <i class="fa fa-download"/> Cài đặt App eVDDN ngay
+                        </button>
+
+                        <!-- Hướng dẫn bổ sung nếu trình duyệt không hỗ trợ popup tự động -->
+                        <div t-if="pwaState.hien_huongdan_phu_android"
+                             style="margin-top: 10px; padding: 8px 10px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px; font-size: 12.5px; color: #334155;">
+                            Nếu hộp thoại cài đặt chưa tự bật: Thầy/Cô bấm dấu <span style="display:inline-block; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-weight:800; padding:0 6px; border-radius:5px;">⋮</span> ở góc trên bên phải trình duyệt → chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).
+                        </div>
+                    </div>
+
+                    <!-- 3. iPhone / iPad -->
+                    <div t-elif="pwaState.loai === 'ios'">
+                        <b>Bước 1:</b> Bấm nút <b>Chia sẻ</b> <span style="display:inline-block; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-weight:800; padding:0 6px; border-radius:5px; font-size:12.5px;">□↑</span> ở thanh công cụ phía dưới.<br/>
+                        <b>Bước 2:</b> Kéo lên chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.
+                    </div>
+                </div>
+
                 <!-- TOP BAR -->
                 <div class="ek-topbar">
                     <div class="ek-teacher-profile">
