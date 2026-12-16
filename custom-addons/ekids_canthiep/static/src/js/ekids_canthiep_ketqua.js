@@ -369,7 +369,10 @@ export class CanThiepKetQuaWidget extends Component {
         const currentDayNum = day.dayNum;
 
         const commentElem = document.getElementById("matrix_quick_desc");
-        const nextComment = commentElem ? commentElem.value.trim() :null;
+        const trimmedComment = commentElem ? commentElem.value.trim() : "";
+        const nextComment = trimmedComment ? trimmedComment : null;
+
+
 
         const maxTrials = Number(day.solan_thu) > 0 ? Number(day.solan_thu) : 10;
         let solanThuDat = (day.solan_thu_dat !== undefined && day.solan_thu_dat !== null) ? Number(day.solan_thu_dat) : 0;
