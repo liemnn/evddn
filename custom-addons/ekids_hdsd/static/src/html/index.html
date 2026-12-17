@@ -183,7 +183,7 @@
         .workflow-instruction-bar i { color: var(--primary); font-size: 1rem; flex-shrink: 0; }
 
         .workflow-diagram-container {
-            display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 16px; align-items: stretch;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch;
             background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.03);
         }
         .wf-column { border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -214,97 +214,54 @@
 
         /* --- SƠ ĐỒ QUY TRÌNH PHÂN HỆ 02 (TAB 4) --- */
         .process-flow-box {
-            background: #F0FDF4;
-            border: 2px solid #86EFAC;
+            background: #F4FBF7;
+            border: 1.5px solid #A7F3D0;
             border-radius: 16px;
             padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .stage-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #065F46;
+            margin-bottom: 8px;
         }
         .process-top-setup {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 16px;
+            gap: 14px;
         }
-        .process-columns-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            align-items: start;
-        }
-        .p-col {
-            background: #FFFFFF;
-            border: 2px solid #22C55E;
-            border-radius: 14px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-        }
-        .p-col-header {
-            text-align: center;
-            font-size: 0.92rem;
-            font-weight: 800;
-            color: #166534;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #DCFCE7;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .p-card {
-            background: #FEFCE8;
-            border: 2px solid #FACC15;
-            border-radius: 12px;
-            padding: 12px;
-            text-decoration: none;
-            color: #1E293B;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            transition: all 0.25s ease;
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-        }
-        .p-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(37,99,235,0.15);
-            border-color: #2563EB;
-            background: #EFF6FF;
-        }
-        .p-icon-box {
-            width: 34px; height: 34px; border-radius: 9px; background: #FEF08A; color: #854D0E;
-            display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .p-content h4 { font-size: 0.82rem; font-weight: 800; color: #1E293B; margin-bottom: 2px; line-height: 1.25; }
-        .p-content p { font-size: 0.72rem; color: var(--text-sub); line-height: 1.35; }
 
-        /* --- KHỐI MÔ TẢ PHƯƠNG ÁN LẬP KẾ HOẠCH --- */
+        /* Tầng 2: 2 phương án lập kế hoạch */
         .planning-options-box {
             background: #FFFFFF;
-            border: 1px solid #BFDBFE;
-            border-radius: 16px;
-            padding: 20px 24px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.04);
+            border: 1px solid #DBEAFE;
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+        .planning-options-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
         }
         .planning-options-title {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 800;
             color: #1E3A8A;
-            margin-bottom: 8px;
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-        .planning-options-desc {
-            font-size: 0.83rem;
-            color: #334155;
-            line-height: 1.5;
-            margin-bottom: 14px;
         }
         .planning-options-grid {
             display: grid;
@@ -315,40 +272,106 @@
         .plan-option-card {
             background: #F8FAFC;
             border: 1px solid #CBD5E1;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
         .plan-option-card.highlight {
             background: #EFF6FF;
             border-color: #93C5FD;
         }
         .plan-option-card h5 {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 800;
-            color: #1E293B;
-            margin-bottom: 6px;
+            color: #0F172A;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .plan-option-card p {
+        .plan-chain {
             font-size: 0.78rem;
+            font-weight: 600;
+            color: #1E3A8A;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px dashed #BFDBFE;
+            border-radius: 8px;
+            padding: 8px 10px;
+            line-height: 1.45;
+        }
+        .plan-option-card p {
+            font-size: 0.75rem;
             color: #475569;
             line-height: 1.4;
             margin: 0;
         }
         .planning-options-footer {
             font-size: 0.78rem;
-            color: #D97706;
-            background: #FEF3C7;
+            color: #92400E;
+            background: #FFFBEB;
             border: 1px solid #FDE68A;
             padding: 10px 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
+        /* Tầng 3: 3 cột vai trò theo đúng thứ tự bước */
+        .process-columns-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        .p-col {
+            background: #FFFFFF;
+            border: 1.5px solid #86EFAC;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .p-col-header {
+            text-align: center;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #166534;
+            padding-bottom: 8px;
+            border-bottom: 1.5px dashed #DCFCE7;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .p-card {
+            background: #FEFCE8;
+            border: 1.5px solid #FDE047;
+            border-radius: 11px;
+            padding: 11px 12px;
+            text-decoration: none;
+            color: #1E293B;
+            transition: all 0.2s ease;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .p-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37,99,235,0.12);
+            border-color: #2563EB;
+            background: #EFF6FF;
+        }
+        .p-icon-box {
+            width: 32px; height: 32px; border-radius: 8px; background: #FEF08A; color: #854D0E;
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;
+        }
+        .p-content h4 { font-size: 0.81rem; font-weight: 800; color: #0F172A; margin-bottom: 2px; line-height: 1.3; }
+        .p-content p { font-size: 0.72rem; color: var(--text-sub); line-height: 1.35; margin: 0; }
 
         /* --- RESPONSIVE CHO MOBILE (DƯỚI 900PX) --- */
         @media (max-width: 900px) {
@@ -358,17 +381,15 @@
             .tab-menu { padding: 4px; gap: 6px; }
             .tab-btn { padding: 8px 12px; font-size: 0.78rem; }
 
-            /* Chuyển banner tổng quan thành dọc */
             .onboarding-banner { flex-direction: column; padding: 15px; gap: 15px; }
             .onb-right { width: 100%; flex-direction: row; justify-content: space-between; }
             .btn-onb, .btn-onb-outline { flex: 1; padding: 8px 10px; font-size: 0.78rem; text-align: center; }
 
-            /* Chuyển các sơ đồ grid sang 1 cột trên mobile */
             .system-overview-card { grid-template-columns: 1fr; padding: 15px; }
             .workflow-diagram-container { grid-template-columns: 1fr; padding: 15px; }
             .process-top-setup { grid-template-columns: 1fr; }
             .process-columns-grid { grid-template-columns: 1fr; }
-            .process-flow-box { padding: 15px; }
+            .process-flow-box { padding: 14px; }
             .planning-options-grid { grid-template-columns: 1fr; }
 
             .pdf-embed-wrapper { height: 68vh; }
@@ -441,7 +462,7 @@
                             <li>Hồ sơ học sinh, giáo viên</li>
                             <li>Điểm danh, chấm công</li>
                             <li>Tính lương, học phí</li>
-                            <li>Quản lý chi tiêu & Báo cáo lãi lỗ</li>
+                            <li>Quản lý chi tiêu &amp; Báo cáo lãi lỗ</li>
                             <li>Ứng dụng cho phụ huynh</li>
                         </ul>
                     </div>
@@ -449,16 +470,16 @@
                         <h5>PHÂN HỆ 02: LẬP KẾ HOẠCH CAN THIỆP CHO TRẺ</h5>
                         <ul>
                             <li>Kho chương trình can thiệp</li>
-                            <li>Kết luận đánh giá & khung chương trình</li>
-                            <li>Giáo viên lập kế hoạch & kiểm duyệt</li>
-                            <li>Can thiệp hàng ngày & cập nhật kết quả</li>
+                            <li>Kết luận đánh giá &amp; khung chương trình</li>
+                            <li>Giáo viên lập kế hoạch &amp; kiểm duyệt</li>
+                            <li>Can thiệp hàng ngày &amp; cập nhật kết quả</li>
                             <li>Báo cáo cho phụ huynh</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="sys-box-users">
-                    <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 6px;">Dùng Web & Mobile App</p>
+                    <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 6px;">Dùng Web &amp; Mobile App</p>
                     <i class="fas fa-users"></i>
                     <h4 style="margin-top: 4px;">Phụ huynh</h4>
                     <div style="border-top: 1px dashed #CBD5E1; margin: 10px 0;"></div>
@@ -503,15 +524,20 @@
             <div class="workflow-diagram-container">
                 <div class="wf-column wf-col-1">
                     <div class="wf-col-title"><i class="fas fa-archive"></i> Lưu trữ Hồ sơ điện tử</div>
+                    <a href="hocsinh/cauhinh.html" class="wf-node">
+                        <i class="fas fa-sliders-h icon-top" style="color: #10B981;"></i>
+                        <h4>Cấu hình ban đầu</h4>
+                        <p>Thiết lập tham số và cấu hình vận hành ban đầu của trung tâm</p>
+                    </a>
                     <a href="hocsinh/hosohocsinh.html" class="wf-node">
                         <i class="fas fa-user-graduate icon-top" style="color: #10B981;"></i>
                         <h4>Hồ sơ HỌC SINH</h4>
-                        <p>Thông tin cơ bản, bệnh án, phụ huynh</p>
+                        <p>Thông tin cơ bản, bệnh án, phụ huynh; thiết lập khoản thu bán trú, can thiệp &amp; giảm học phí</p>
                     </a>
                     <a href="giaovien/hosogiaovien.html" class="wf-node">
                         <i class="fas fa-chalkboard-teacher icon-top" style="color: #10B981;"></i>
                         <h4>Hồ sơ GIÁO VIÊN</h4>
-                        <p>Hợp đồng, bằng cấp, kinh nghiệm</p>
+                        <p>Hợp đồng, bằng cấp, kinh nghiệm &amp; thiết lập danh mục, cấu trúc lương</p>
                     </a>
                 </div>
 
@@ -549,7 +575,7 @@
                     <a href="giaovien/tinhluong.html" class="wf-node">
                         <i class="fas fa-money-check-alt icon-top" style="color: #F59E0B;"></i>
                         <h4>LƯƠNG</h4>
-                        <p>Tự động tính lương & phụ cấp giáo viên</p>
+                        <p>Tự động tính lương &amp; phụ cấp giáo viên</p>
                     </a>
                     <a href="baocao/loinhuan.html" class="wf-node">
                         <i class="fas fa-chart-pie icon-top" style="color: #F59E0B;"></i>
@@ -564,94 +590,122 @@
         <div id="tab-kehoach" class="tab-pane">
             <div class="workflow-instruction-bar">
                 <i class="fas fa-info-circle"></i>
-                <span><strong>Hướng dẫn:</strong> Sơ đồ quy trình nghiệp vụ hệ thống. Click vào từng khối để xem tài liệu chi tiết.</span>
+                <span><strong>Hướng dẫn:</strong> Click trực tiếp vào từng khối chức năng bên dưới để xem tài liệu hướng dẫn chi tiết.</span>
             </div>
 
             <div class="process-flow-box">
-                <!-- 2 khối thiết lập nền tảng nằm ở phía trên -->
-                <div class="process-top-setup">
-                    <a href="kehoach/taikhoan.html" class="p-card" style="background: #DCFCE7; border-color: #86EFAC;">
-                        <div class="p-icon-box" style="background: #86EFAC; color: #166534;"><i class="fas fa-user-plus"></i></div>
-                        <div class="p-content">
-                            <h4>Cấp tài khoản cho Giáo viên / Phụ huynh</h4>
-                            <p>Tạo lập và phân quyền tài khoản truy cập.</p>
-                        </div>
-                    </a>
+                <!-- TẦNG 1: THIẾT LẬP NỀN TẢNG -->
+                <div>
+                    <div class="stage-label"><i class="fas fa-layer-group"></i> 1. Chuẩn bị nền tảng</div>
+                    <div class="process-top-setup">
+                        <a href="kehoach/taikhoan.html" class="p-card" style="background: #DCFCE7; border-color: #86EFAC;">
+                            <div class="p-icon-box" style="background: #86EFAC; color: #166534;"><i class="fas fa-user-plus"></i></div>
+                            <div class="p-content">
+                                <h4>Cấp tài khoản cho Giáo viên / Phụ huynh</h4>
+                                <p>Tạo tài khoản và phân quyền truy cập hệ thống.</p>
+                            </div>
+                        </a>
 
-                    <a href="kehoach/khodulieu.html" class="p-card" style="background: #DCFCE7; border-color: #86EFAC;">
-                        <div class="p-icon-box" style="background: #86EFAC; color: #166534;"><i class="fas fa-database"></i></div>
-                        <div class="p-content">
-                            <h4>Xây dựng kho chương trình can thiệp</h4>
-                            <p>Quản lý ngân hàng mục tiêu và bài tập chuẩn.</p>
-                        </div>
-                    </a>
+                        <a href="kehoach/khodulieu.html" class="p-card" style="background: #DCFCE7; border-color: #86EFAC;">
+                            <div class="p-icon-box" style="background: #86EFAC; color: #166534;"><i class="fas fa-database"></i></div>
+                            <div class="p-content">
+                                <h4>Xây dựng kho chương trình can thiệp</h4>
+                                <p>Quản lý ngân hàng mục tiêu và bài tập chuẩn.</p>
+                            </div>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- KHỐI MÔ TẢ TÓM TẮT 02 PHƯƠNG ÁN LẬP KẾ HOẠCH -->
+                <!-- TẦNG 2: 02 PHƯƠNG ÁN LẬP KẾ HOẠCH -->
                 <div class="planning-options-box">
-                    <div class="planning-options-title">
-                        <i class="fas fa-lightbulb" style="color: #2563EB;"></i> Tổng quan phương án lập kế hoạch can thiệp
+                    <div class="planning-options-header">
+                        <div class="planning-options-title">
+                            <i class="fas fa-route" style="color: #2563EB;"></i> 2. Chọn phương án lập kế hoạch can thiệp
+                        </div>
                     </div>
-                    <div class="planning-options-desc">
-                        Nhằm đơn giản hóa công tác chuyên môn, phần mềm đã hỗ trợ <strong>02 phương án lập kế hoạch</strong> để các trung tâm tùy chọn theo nhu cầu vận hành:
-                    </div>
+
                     <div class="planning-options-grid">
                         <div class="plan-option-card">
-                            <h5><i class="fas fa-stream" style="color: #2563EB;"></i> Cách 1 (Quy trình cũ):</h5>
-                            <p>GV chuyên môn lập khung Kế hoạch 6 tháng ➔ GV can thiệp dựa vào khung để lập Kế hoạch 1 tháng ➔ Gửi duyệt.</p>
+                            <h5><i class="fas fa-shield-alt" style="color: #2563EB;"></i> Cách 1: Quy trình kiểm soát chuyên môn</h5>
+                            <div class="plan-chain">
+                                Quản lý chuyên môn lập khung 6 tháng &#10140; Giáo viên lập kế hoạch 1 tháng &#10140; Gửi duyệt
+                            </div>
+                            <p>Phù hợp khi trung tâm cần siết chặt định hướng và khung mục tiêu dài hạn trước khi giáo viên lên kế hoạch từng tháng.</p>
                         </div>
+
                         <div class="plan-option-card highlight">
-                            <h5><i class="fas fa-bolt" style="color: #10B981;"></i> Cách 2 (Quy trình mới):</h5>
-                            <p>GV can thiệp chủ động lập kế hoạch ➔ có thể chọn chương trình, lĩnh vực và lập kế hoạch ➔ Gửi duyệt trực tiếp. <em>(Cách này giúp bỏ qua bước làm khung kế hoạch, giảm tải đáng kể cho GV chuyên môn).</em></p>
+                            <h5><i class="fas fa-bolt" style="color: #10B981;"></i> Cách 2: Quy trình đơn giản hóa</h5>
+                            <div class="plan-chain">
+                                Giáo viên can thiệp cấp toàn quyền lập kế hoạch &#10140; khi hoàn thành Gửi Quản lý chuyên môn duyệt
+                            </div>
+                            <p>Bỏ qua bước làm khung kế hoạch 6 tháng, giúp giảm tải cho quản lý chuyên môn và rút ngắn thao tác cho giáo viên.</p>
                         </div>
                     </div>
+
                     <div class="planning-options-footer">
-                        <i class="fas fa-info-circle"></i> Tùy theo quy trình vận hành, các cơ sở có thể chọn phương án phù hợp nhất. Trung tâm nào muốn thay đổi thiết lập vui lòng báo lại để bộ phận phần mềm hỗ trợ cài đặt nhé!
+                        <i class="fas fa-headset"></i>
+                        <span>Mỗi cơ sở có thể vận hành theo phương án phù hợp với trung tâm mình vui lòng báo bộ phận phần mềm để hỗ trợ Thiết lập.</span>
                     </div>
                 </div>
 
-                <!-- Lưới quy trình chi tiết (2 cột: GV Chuyên môn & GV Can thiệp) -->
-                <div class="process-columns-grid">
-                    <!-- CỘT 1: GV CHUYÊN MÔN -->
-                    <div class="p-col">
-                        <div class="p-col-header"><i class="fas fa-user-shield"></i> GV Chuyên môn</div>
+                <!-- TẦNG 3: THỰC THI THEO VAI TRÒ -->
+                <div>
+                    <div class="stage-label"><i class="fas fa-tasks"></i> 3. Luồng thực thi theo vai trò</div>
+                    <div class="process-columns-grid">
+                        <!-- CỘT 1 -->
+                        <div class="p-col">
+                            <div class="p-col-header"><i class="fas fa-user-shield"></i> Quản lý Chuyên môn</div>
 
-                        <a href="kehoach/ketluan.html" class="p-card">
-                            <div class="p-icon-box"><i class="fas fa-user-cog"></i></div>
-                            <div class="p-content">
-                                <h4>Bước 1: Phân công giáo viên lập kế hoạch và kiểm duyệt</h4>
-                                <p>Thiết lập kết luận đánh giá, định hướng và phân công nhiệm vụ.</p>
-                            </div>
-                        </a>
+                            <a href="kehoach/ketluan.html" class="p-card">
+                                <div class="p-icon-box"><i class="fas fa-clipboard-check"></i></div>
+                                <div class="p-content">
+                                    <h4>1. Kết luận đánh giá &amp; phân công</h4>
+                                    <p>Đánh giá, định hướng mục tiêu và phân công giáo viên lập kế hoạch.</p>
+                                </div>
+                            </a>
 
-                        <a href="kehoach/kiemduyet.html" class="p-card">
-                            <div class="p-icon-box"><i class="fas fa-check-double"></i></div>
-                            <div class="p-content">
-                                <h4>Bước 3: Duyệt kế hoạch</h4>
-                                <p>Phê duyệt kế hoạch tháng do giáo viên gửi.</p>
-                            </div>
-                        </a>
-                    </div>
+                            <a href="kehoach/kiemduyet.html" class="p-card">
+                                <div class="p-icon-box"><i class="fas fa-check-double"></i></div>
+                                <div class="p-content">
+                                    <h4>3. Duyệt kế hoạch</h4>
+                                    <p>Rà soát chất lượng và phê duyệt kế hoạch tháng do giáo viên gửi.</p>
+                                </div>
+                            </a>
+                        </div>
 
-                    <!-- CỘT 2: GV CAN THIỆP -->
-                    <div class="p-col">
-                        <div class="p-col-header"><i class="fas fa-chalkboard-teacher"></i> GV Can thiệp</div>
+                        <!-- CỘT 2 -->
+                        <div class="p-col">
+                            <div class="p-col-header"><i class="fas fa-chalkboard-teacher"></i> Giáo viên Can thiệp</div>
 
-                        <a href="kehoach/lapkehoach.html" class="p-card">
-                            <div class="p-icon-box"><i class="fas fa-tasks"></i></div>
-                            <div class="p-content">
-                                <h4>Bước 2: Giáo viên lập kế hoạch</h4>
-                                <p>Có thể chủ động làm kế hoạch khung 6 tháng ➔ Gửi duyệt.</p>
-                            </div>
-                        </a>
+                            <a href="kehoach/lapkehoach.html" class="p-card">
+                                <div class="p-icon-box"><i class="fas fa-edit"></i></div>
+                                <div class="p-content">
+                                    <h4>2. Lập kế hoạch &amp; gửi duyệt</h4>
+                                    <p>Soạn mục tiêu/hoạt động (hoặc chủ động lập khung) và gửi duyệt.</p>
+                                </div>
+                            </a>
 
-                        <a href="kehoach/ketquahangngay.html" class="p-card">
-                            <div class="p-icon-box"><i class="fas fa-calendar-check"></i></div>
-                            <div class="p-content">
-                                <h4>Can thiệp hàng ngày & Đánh giá kết quả</h4>
-                                <p>Thực hiện buổi dạy, ghi nhận tiến bộ & tổng kết chu kỳ.</p>
-                            </div>
-                        </a>
+                            <a href="kehoach/ketquahangngay.html" class="p-card">
+                                <div class="p-icon-box"><i class="fas fa-calendar-check"></i></div>
+                                <div class="p-content">
+                                    <h4>4. Can thiệp hàng ngày &amp; đánh giá kết quả</h4>
+                                    <p>Cập nhật kết quả buổi dạy, ghi nhận tiến bộ và tổng kết chu kỳ.</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- CỘT 3 -->
+                        <div class="p-col">
+                            <div class="p-col-header"><i class="fas fa-users"></i> Phụ huynh</div>
+
+                            <a href="kehoach/chiasephuhuynh.html" class="p-card" style="background: #FFFBEB; border-color: #FDE68A;">
+                                <div class="p-icon-box" style="background: #FEF08A; color: #854D0E;"><i class="fas fa-share-alt"></i></div>
+                                <div class="p-content">
+                                    <h4>5. Chia sẻ &amp; theo dõi kết quả</h4>
+                                    <p>Xem kế hoạch và theo dõi tiến độ can thiệp của trẻ trên Mobile App.</p>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
