@@ -1,0 +1,52 @@
+services:
+  dwh-db:
+    image: postgres:${POSTGRES_IMAGE_TAG:-16-bookworm}
+    container_name: dwh-postgres
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      POSTGRES_DB: ${DWH_DB_NAME}
+      POSTGRES_USER: ${DWH_ADMIN_USER}
+      POSTGRES_PASSWORD: ${DWH_ADMIN_PASSWORD}
+      ETL_WRITER_PASSWORD: ${ETL_WRITER_PASSWORD}
+      API_READER_PASSWORD: ${API_READER_PASSWORD}
+      BI_READER_PASSWORD: ${BI_READER_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - max_connections=150
+      - -c
+      - wal_level=replica
+      - -c
+      - log_min_duration_statement=1000
+    ports:
+      - "${DWH_BIND_PORT:-5433}:5432"
+    volumes:
+      - /data/dwh/pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DWH_ADMIN_USER} -d ${DWH_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    networks:
+      - dwh_net
+
+networks:
+  dwh_net:
+    name: dwh_net
+    driver: bridge

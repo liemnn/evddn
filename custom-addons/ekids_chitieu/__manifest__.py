@@ -28,6 +28,7 @@
 
         'views/ekids_baocao_chi_view.xml',
         'views/baocao/ekids_baocao_chi_template.xml',
+        'views/baocao/ekids_baocao_chi_thang_template.xml',
         'views/baocao/ekids_baocao_action.xml',
 
         'views/ekids_menu.xml',
