@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. User thường (giáo viên, quản lý cơ sở...): chỉ truy cập học sinh thuộc các cơ sở trong user.coso_ids -->
+    <record id="rule_ekids_hocsinh_by_coso_ids" model="ir.rule">
+        <field name="name">Học sinh: chỉ xem/sửa theo cơ sở của tài khoản</field>
+        <field name="model_id" ref="ekids_hocsinh.model_ekids_hocsinh"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('coso_id', 'in', user.coso_ids.ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- 2. Admin hệ thống: toàn quyền trên mọi cơ sở -->
+    <record id="rule_ekids_hocsinh_system_all" model="ir.rule">
+        <field name="name">Học sinh: Admin hệ thống xem tất cả</field>
+        <field name="model_id" ref="ekids_hocsinh.model_ekids_hocsinh"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

@@ -11,6 +11,7 @@
     'data': [
         # 'security/ekids_security.xml',
         'security/ir.model.access.csv',
+        'security/ekids_security.xml',
 
         #'wizard/wizard_copy_salary_view.xml',
         'views/ekids_coso_view.xml',
