@@ -366,7 +366,6 @@
                                                context="{'default_coso_id': context.get('default_coso_id')}"/>
                                         <field name="desc"/>
                                         <field name="loai"
-                                               widget="badge"
                                                decoration-success="loai == '1'"
                                                decoration-danger="loai == '0'"
                                                width="115"/>
@@ -423,7 +422,7 @@
                                                context="{'default_coso_id': context.get('default_coso_id')}"/>
                                         <field name="desc"/>
                                         <field name="loai"
-                                               widget="badge"
+
                                                decoration-success="loai == '1'"
                                                decoration-danger="loai == '0'"
                                                width="115"/>
