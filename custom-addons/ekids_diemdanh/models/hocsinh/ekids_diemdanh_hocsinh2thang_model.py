@@ -1,7 +1,8 @@
 from odoo import models, fields, api, _
 from .ekids_diemdanh_hocsinh2thang_abstractmodel import DiemDanhHocSinh2ThangAbstractModel
 from odoo.exceptions import UserError
-from datetime import datetime,date,timedelta
+import re
+from datetime import date
 
 from odoo.exceptions import ValidationError
 import calendar
@@ -27,6 +28,7 @@ EXPORT_MAP_DIEMDANH = {
     "Nhà trường cho nghỉ": "N",
     "Đi học - Có ca [Học bù /Tăng cường]": "+",
     "Không đăng ký học -Nghỉ": "N",
+    "-1": "",
 }
 
 class DiemDanhHocSinh2Thang(models.Model,DiemDanhHocSinh2ThangAbstractModel):
@@ -101,14 +103,76 @@ class DiemDanhHocSinh2Thang(models.Model,DiemDanhHocSinh2ThangAbstractModel):
     # 🌟 OVERRIDE export_data: Tự động mã hóa thành ký tự ngắn khi xuất file Excel
 
 
+
     @api.model
     def export_data(self, fields_to_export):
         response = super().export_data(fields_to_export)
-        datas = response.get('datas', [])
-        for row in datas:
+        datas = response.get("datas", [])
+        if not datas:
+            return response
+
+        day_col_map = {}
+        for idx, field_path in enumerate(fields_to_export):
+            field_name = field_path.split("/")[0].split(".")[0]
+            match = re.match(r"^d(\d{1,2})$", field_name)
+            if match:
+                day_num = int(match.group(1))
+                if 1 <= day_num <= 31:
+                    day_col_map[idx] = day_num
+
+        record_ids = response.get("ids") or self.ids
+        records = self.browse(record_ids) if record_ids else self
+        hoatdong_cache = {}
+
+        for row_idx, row in enumerate(datas):
+            rec = records[row_idx] if row_idx < len(records) else self.browse()
+            coso = rec.coso_id if rec else self.env["ekids.coso"]
+            hocsinh = rec.hocsinh_id if rec else self.env["ekids.hocsinh"]
+
+            nam = thang = None
+            if rec and rec.diemdanh_id:
+                try:
+                    nam = int(rec.diemdanh_id.nam)
+                    thang = int(rec.diemdanh_id.thang)
+                except (ValueError, TypeError):
+                    nam = thang = None
+
+            max_day = calendar.monthrange(nam, thang)[1] if (nam and thang) else None
+
             for idx, cell_val in enumerate(row):
+                raw_val = cell_val
                 if isinstance(cell_val, str) and cell_val in EXPORT_MAP_DIEMDANH:
                     row[idx] = EXPORT_MAP_DIEMDANH[cell_val]
+
+                if idx not in day_col_map or not (coso and nam and thang):
+                    continue
+
+                day_num = day_col_map[idx]
+                if day_num > max_day:
+                    row[idx] = ""
+                    continue
+
+                ngay = date(nam, thang, day_num)
+                cache_key = (coso.id, ngay)
+                if cache_key not in hoatdong_cache:
+                    hoatdong_cache[cache_key] = bool(
+                        coso_util.func_is_coso_hoatdong(coso, ngay)
+                    )
+
+                # Giữ lại nếu là ca học bù / tăng cường, còn lại ngày cơ sở nghỉ -> trống
+                if raw_val == "Đi học - Có ca [Học bù /Tăng cường]":
+                    continue
+
+                if not hoatdong_cache[cache_key]:
+                    row[idx] = ""
+                    continue
+
+                if hocsinh:
+                    if hocsinh.ngay_nhaphoc and ngay < hocsinh.ngay_nhaphoc:
+                        row[idx] = ""
+                    elif hocsinh.ngay_nghihoc and ngay > hocsinh.ngay_nghihoc:
+                        row[idx] = ""
+
         return response
 
     @api.depends(

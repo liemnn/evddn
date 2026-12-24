@@ -6,10 +6,22 @@
                 <t t-foreach="docs" t-as="o">
                     <div class="page" style="font-size: 13.5px; font-family: 'Times New Roman', Times, serif;">
 
-                        <!-- NÚT IN (Chỉ hiển thị trên giao diện web, ẩn khi xuất file PDF) -->
-                        <div class="text-end mb-2 px-2 print-hide">
-                            <button onclick="window.print();" class="btn btn-secondary btn-sm" style="font-size: 13.5px;">
-                                <i class="fa fa-print"/> In báo cáo
+                        <!-- NÚT IN & XUẤT EXCEL (Chỉ hiển thị trên giao diện web, ẩn khi xuất file PDF) -->
+                        <div class="text-end mb-2 px-2 print-hide" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-family: 'Times New Roman', Times, serif;">
+                            <button type="button"
+                                    onclick="exportHocPhiToExcel(this);"
+                                    t-att-data-filename="'Bang_hoc_phi_thang_' + str(data.get('thang_label', '')) + '_' + str(data.get('nam_label', ''))"
+                                    class="btn btn-sm"
+                                    style="font-size: 13.5px; font-weight: 600; color: #ffffff !important; background-color: #198754 !important; border: 1px solid #157347 !important; border-radius: 4px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px; line-height: 1.4; cursor: pointer;">
+                                <i class="fa fa-file-excel-o" style="color: #ffffff !important;"/>
+                                <span style="color: #ffffff !important;">Xuất Excel</span>
+                            </button>
+                            <button type="button"
+                                    onclick="window.print();"
+                                    class="btn btn-sm"
+                                    style="font-size: 13.5px; font-weight: 600; color: #1e293b !important; background-color: #e2e8f0 !important; border: 1px solid #cbd5e1 !important; border-radius: 4px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px; line-height: 1.4; cursor: pointer;">
+                                <i class="fa fa-print" style="color: #1e293b !important;"/>
+                                <span style="color: #1e293b !important;">In báo cáo</span>
                             </button>
                         </div>
 
@@ -70,8 +82,8 @@
                             <table class="table table-bordered table-sm align-middle report-table" style="border-color: #000; font-size: 13.5px; color: #000;">
                                 <thead>
                                     <tr class="text-center bg-light fw-bold" style="vertical-align: middle;">
-                                        <th rowspan="2" class="fw-bold" style="width: 35px;">TT</th>
-                                        <th rowspan="2" class="fw-bold col-hocsinh">Họ và tên học sinh</th>
+                                        <th class="fw-bold" style="width: 35px;">TT</th>
+                                        <th class="fw-bold col-hocsinh">Họ và tên học sinh</th>
 
                                         <!-- HEADER CỘT ĐỘNG -->
                                         <th t-foreach="data.get('dynamic_columns', [])" t-as="col" class="fw-bold">
@@ -79,12 +91,12 @@
                                         </th>
 
                                         <!-- CỘT KHÁC -->
-                                        <th rowspan="2" class="fw-bold" style="width: 80px;">Khác</th>
+                                        <th class="fw-bold" style="width: 80px;">Khác</th>
 
                                         <!-- HEADER CỐ ĐỊNH -->
-                                        <th rowspan="2" class="fw-bold" style="width: 95px;">Trừ tháng trước</th>
-                                        <th rowspan="2" class="fw-bold" style="width: 95px;">Trừ chính sách</th>
-                                        <th rowspan="2" class="fw-bold" style="width: 110px;">Tổng phải đóng</th>
+                                        <th class="fw-bold" style="width: 95px;">Trừ tháng trước</th>
+                                        <th class="fw-bold" style="width: 95px;">Trừ chính sách</th>
+                                        <th class="fw-bold" style="width: 110px;">Tổng phải đóng</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -142,6 +154,62 @@
                                 </tfoot>
                             </table>
                         </div>
+
+                        <!-- SCRIPT XUẤT EXCEL -->
+                        <script type="text/javascript">
+                            function exportHocPhiToExcel(btn) {
+                                const page = btn.closest('.page');
+                                const table = page.querySelector('.report-table');
+                                if (!table) return;
+
+                                const clone = table.cloneNode(true);
+
+                                // Chuẩn hóa các ô số tiền về số nguyên để Excel tính toán được (SUM...)
+                                clone.querySelectorAll('tbody td.text-end, tfoot td.text-end').forEach(function (td) {
+                                    const rawText = (td.innerText || td.textContent || '').trim();
+                                    const cleaned = rawText.replace(/[.\s,]/g, '');
+                                    if (/^-?\d+$/.test(cleaned)) {
+                                        td.innerHTML = cleaned;
+                                        td.setAttribute('style', (td.getAttribute('style') || '') + '; mso-number-format:"#,##0"; text-align:right;');
+                                    }
+                                });
+
+                                const titleEl = page.querySelector('h3');
+                                const titleText = titleEl ? titleEl.innerText.trim() : 'BẢNG CHI TIẾT HỌC PHÍ';
+                                const cosoEl = page.querySelector('.fst-italic');
+                                const cosoText = cosoEl ? cosoEl.innerText.trim() : '';
+
+                                const html =
+                                    '&lt;html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+                                    'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+                                    'xmlns="http://www.w3.org/TR/REC-html40"&gt;' +
+                                    '&lt;head&gt;&lt;meta charset="utf-8"/&gt;' +
+                                    '&lt;style&gt;' +
+                                    'table { border-collapse: collapse; font-family: "Times New Roman", serif; font-size: 11pt; }' +
+                                    'th, td { border: 1px solid #000000; padding: 5px 8px; vertical-align: middle; }' +
+                                    'th { background-color: #f1f5f9; font-weight: bold; text-align: center; }' +
+                                    'tfoot td { background-color: #f1f5f9; font-weight: bold; }' +
+                                    '&lt;/style&gt;&lt;/head&gt;&lt;body&gt;' +
+                                    '&lt;h3 style="text-align:center;"&gt;' + titleText + '&lt;/h3&gt;' +
+                                    '&lt;p style="text-align:center; font-style:italic;"&gt;' + cosoText + '&lt;/p&gt;' +
+                                    clone.outerHTML +
+                                    '&lt;/body&gt;&lt;/html&gt;';
+
+                                const blob = new Blob(['\uFEFF' + html], {
+                                    type: 'application/vnd.ms-excel;charset=utf-8;'
+                                });
+
+                                const filename = (btn.getAttribute('data-filename') || 'Bang_hoc_phi') + '.xls';
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }
+                        </script>
 
                     </div>
                 </t>

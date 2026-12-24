@@ -94,6 +94,26 @@
         .doc-content ul { padding-left: 20px; margin-bottom: 16px; }
         .doc-content li { margin-bottom: 8px; }
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin: 18px 0 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         /* --- MOCKUP CSS --- */
         .ui-mockup-box { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; margin: 18px 0; overflow-x: auto; }
 
@@ -226,7 +246,7 @@
                     </button>
                 </div>
 
-                <!-- ================= TAB 1 (NỘI DUNG MỚI): KHUNG NHÌN HOẠT ĐỘNG TRUNG TÂM ================= -->
+                <!-- ================= TAB 1: KHUNG NHÌN HOẠT ĐỘNG TRUNG TÂM ================= -->
                 <div id="tab-khungnhin" class="report-tab-pane active">
                     <div class="doc-section">
                         <h2><span class="step-badge">1</span> Chọn cơ sở &amp; kỳ theo dõi</h2>
@@ -303,7 +323,7 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB 2 (TOÀN BỘ HƯỚNG DẪN & MOCKUP CŨ): BÁO CÁO LỖ LÃI HÀNG NĂM ================= -->
+                <!-- ================= TAB 2: BÁO CÁO LỖ LÃI HÀNG NĂM ================= -->
                 <div id="tab-lolai" class="report-tab-pane">
                     <div class="doc-header" style="border-bottom: none; padding-bottom: 0; margin-bottom: 24px;">
                         <h1 style="font-size: 1.65rem;">Hướng dẫn: Xem Báo cáo Lợi nhuận (Lỗ/Lãi) hàng tháng</h1>
@@ -445,16 +465,16 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB 3 (VÍ DỤ & HƯỚNG DẪN): THÔNG TIN HỌC SINH GIÁO VIÊN TỪNG THÁNG ================= -->
+                <!-- ================= TAB 3: THÔNG TIN HỌC SINH GIÁO VIÊN TỪNG THÁNG ================= -->
                 <div id="tab-hsgv" class="report-tab-pane">
                     <div class="doc-section">
                         <h2><span class="step-badge">1</span> Cách đọc bảng Số lượng Học sinh &amp; Giáo viên từng tháng</h2>
                         <div class="doc-content">
-                            <p>Từ bảng điều khiển Báo cáo, chọn <strong>Báo cáo Số lượng [Học sinh/Giáo viên]</strong> để theo dõi sĩ số và đội ngũ theo từng chu kỳ tháng (ví dụ từ <strong>Tháng 2/2026</strong> đến <strong>Tháng 1/2027</strong>)[cite: 6].</p>
+                            <p>Từ bảng điều khiển Báo cáo, chọn <strong>Báo cáo Số lượng [Học sinh/Giáo viên]</strong> để theo dõi sĩ số và đội ngũ theo từng chu kỳ tháng (ví dụ từ <strong>Tháng 2/2026</strong> đến <strong>Tháng 1/2027</strong>).</p>
                             <ul>
-                                <li><strong>[1] Tổng Học sinh</strong> và <strong>[2] Tổng Giáo viên</strong> là số lượng snapshot/đang quản lý tại từng tháng, nên dòng <strong>Tổng</strong> ở cuối bảng không cộng dồn 2 cột này[cite: 6].</li>
-                                <li><strong>Nghỉ trong tháng</strong> và <strong>Mới trong tháng</strong> được cộng dồn theo kỳ báo cáo (ví dụ: tổng nghỉ <code>90</code>, tổng mới <code>78</code>) để đánh giá tỷ lệ giữ chân và tuyển sinh[cite: 6].</li>
-                                <li>Dùng số liệu <strong>[2] Tổng Giáo viên</strong> đối chiếu với bảng tính lương/BHXH cùng tháng để phát hiện chênh lệch nhân sự[cite: 6].</li>
+                                <li><strong>[1] Tổng Học sinh</strong> và <strong>[2] Tổng Giáo viên</strong> là số lượng snapshot/đang quản lý tại từng tháng, nên dòng <strong>Tổng</strong> ở cuối bảng không cộng dồn 2 cột này.</li>
+                                <li><strong>Nghỉ trong tháng</strong> và <strong>Mới trong tháng</strong> được cộng dồn theo kỳ báo cáo (ví dụ: tổng nghỉ <code>90</code>, tổng mới <code>78</code>) để đánh giá tỷ lệ giữ chân và tuyển sinh.</li>
+                                <li>Dùng số liệu <strong>[2] Tổng Giáo viên</strong> đối chiếu với bảng tính lương/BHXH cùng tháng để phát hiện chênh lệch nhân sự.</li>
                             </ul>
                         </div>
                     </div>
@@ -500,10 +520,33 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB 4 (NỘI DUNG MỚI): CÁC BÁO CÁO KHÁC ================= -->
+                <!-- ================= TAB 4: CÁC BÁO CÁO KHÁC ================= -->
                 <div id="tab-khac" class="report-tab-pane">
                     <div class="doc-section">
-                        <h2><span class="step-badge">1</span> Bộ báo cáo chuyên đề &amp; đối soát nhanh</h2>
+                        <h2><span class="step-badge">1</span> Xuất báo cáo lương theo mong muốn</h2>
+                        <div class="doc-content">
+                            <p>Chức năng cho phép tùy chọn kỳ tháng, nhóm giáo viên, các khoản cộng/trừ hoặc phụ cấp cần tổng hợp và xuất báo cáo lương theo đúng nhu cầu đối soát của cơ sở.</p>
+
+                            <div class="video-box">
+                                <div class="video-box-title">
+                                    <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn: Xuất báo cáo lương theo mong muốn
+                                </div>
+                                <div class="video-wrapper">
+                                    <iframe src="https://www.youtube.com/embed/UEY1JdW8HNo"
+                                            title="Video hướng dẫn xuất báo cáo lương theo mong muốn eVDDN"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen>
+                                    </iframe>
+                                </div>
+                                <div class="video-caption">
+                                    Xem video để nắm cách lọc tiêu chí, cấu hình cột dữ liệu và xuất bảng lương tùy chỉnh.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">2</span> Bộ báo cáo chuyên đề &amp; đối soát nhanh</h2>
                         <div class="doc-content">
                             <div class="extra-report-grid">
                                 <div class="extra-report-card">

@@ -1,8 +1,7 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
-from datetime import datetime
+import re
 from datetime import date
-from odoo.exceptions import ValidationError
+
 import calendar
 from .ekids_chamcong_func_abstractmodel import  ChamCongFuncAbstractModel
 
@@ -55,34 +54,94 @@ class ChamCongCongViec2ThangGiaTri(models.Model,ChamCongFuncAbstractModel):
     tong3 = fields.Float(string="Tổng", digits=(10, 3), store=True, default=0)
 
     # 🌟 OVERRIDE export_data: Áp dụng cho cả d1..d31 và các cột tổng (tong, tong1, tong2, tong3)
+
+
     @api.model
     def export_data(self, fields_to_export):
         response = super().export_data(fields_to_export)
-        datas = response.get('datas', [])
+        datas = response.get("datas", [])
+        if not datas:
+            return response
 
-        # Tập hợp tên các field ngày d1..d31 VÀ các field tổng
-        target_fields = {f'd{i}' for i in range(1, 32)} | {'tong', 'tong1', 'tong2', 'tong3'}
+        day_col_map = {}
+        total_indices = set()
+        total_fields = {"tong", "tong1", "tong2", "tong3"}
 
-        # Tìm index của các cột mục tiêu trong danh sách xuất
-        target_indices = [
-            idx for idx, fname in enumerate(fields_to_export)
-            if fname in target_fields
-        ]
+        for idx, field_path in enumerate(fields_to_export):
+            field_name = field_path.split("/")[0].split(".")[0]
+            match = re.match(r"^d(\d{1,2})$", field_name)
+            if match:
+                day_num = int(match.group(1))
+                if 1 <= day_num <= 31:
+                    day_col_map[idx] = day_num
+            elif field_name in total_fields:
+                total_indices.add(idx)
 
-        # Duyệt qua từng dòng và format giá trị hiển thị
-        for row in datas:
-            for idx in target_indices:
-                if idx < len(row):
-                    cell_val = row[idx]
+        record_ids = response.get("ids") or self.ids
+        records = self.browse(record_ids) if record_ids else self
+        hoatdong_cache = {}
+
+        for row_idx, row in enumerate(datas):
+            rec = records[row_idx] if row_idx < len(records) else self.browse()
+            coso = rec.coso_id if rec else self.env["ekids.coso"]
+            giaovien = rec.giaovien_id if rec else self.env["ekids.giaovien"]
+            loai2thang = rec.chamcong_loai2thang_id if rec else False
+
+            nam = thang = None
+            if loai2thang:
+                try:
+                    nam = int(loai2thang.nam)
+                    thang = int(loai2thang.thang)
+                except (ValueError, TypeError, AttributeError):
+                    nam = thang = None
+
+            max_day = calendar.monthrange(nam, thang)[1] if (nam and thang) else None
+
+            for idx, cell_val in enumerate(row):
+                if idx in total_indices:
                     try:
                         val_float = float(cell_val)
-                        if val_float <= 0.0:
-                            row[idx] = ""
-                        else:
-                            # Tự động loại bỏ số 0 thừa ở đuôi (vd: 0.5 thay vì 0.50, 1 thay vì 1.00)
-                            row[idx] = f"{val_float:g}"
+                        row[idx] = "" if val_float <= 0.0 else f"{val_float:g}"
                     except (ValueError, TypeError):
                         pass
+                    continue
+
+                if idx not in day_col_map:
+                    continue
+
+                try:
+                    val_float = float(cell_val)
+                    row[idx] = "" if val_float <= 0.0 else f"{val_float:g}"
+                except (ValueError, TypeError):
+                    if cell_val in (None, False):
+                        row[idx] = ""
+
+                if not (coso and nam and thang):
+                    continue
+
+                day_num = day_col_map[idx]
+                if day_num > max_day:
+                    row[idx] = ""
+                    continue
+
+                ngay = date(nam, thang, day_num)
+                cache_key = (coso.id, ngay)
+                if cache_key not in hoatdong_cache:
+                    hoatdong_cache[cache_key] = bool(
+                        coso_util.func_is_coso_hoatdong(coso, ngay)
+                    )
+
+                if not hoatdong_cache[cache_key]:
+                    row[idx] = ""
+                    continue
+
+                if giaovien:
+                    dilam_tungay = getattr(giaovien, "dilam_tungay", False)
+                    dilam_denngay = getattr(giaovien, "dilam_denngay", False)
+                    if dilam_tungay and ngay < dilam_tungay:
+                        row[idx] = ""
+                    elif dilam_denngay and ngay > dilam_denngay:
+                        row[idx] = ""
 
         return response
 

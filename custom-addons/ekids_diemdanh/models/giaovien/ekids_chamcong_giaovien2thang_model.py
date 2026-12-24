@@ -1,9 +1,9 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+import re
+from datetime import date
 
-from datetime import date,datetime
-from odoo.exceptions import ValidationError
 import calendar
+
 from .ekids_chamcong_giaovien2thang_abstractmodel import  ChamCongGiaoVien2ThangAbstractModel
 from .ekids_chamcong_func_abstractmodel import  ChamCongFuncAbstractModel
 
@@ -81,14 +81,75 @@ class ChamCongGiaoVien2Thang(models.Model,ChamCongGiaoVien2ThangAbstractModel,Ch
 
     field_sua = fields.Char("Các trường do người dùng điều chỉnh", default="")
 
+
+
     @api.model
     def export_data(self, fields_to_export):
         response = super().export_data(fields_to_export)
-        datas = response.get('datas', [])
-        for row in datas:
+        datas = response.get("datas", [])
+        if not datas:
+            return response
+
+        day_col_map = {}
+        for idx, field_path in enumerate(fields_to_export):
+            field_name = field_path.split("/")[0].split(".")[0]
+            match = re.match(r"^d(\d{1,2})$", field_name)
+            if match:
+                day_num = int(match.group(1))
+                if 1 <= day_num <= 31:
+                    day_col_map[idx] = day_num
+
+        record_ids = response.get("ids") or self.ids
+        records = self.browse(record_ids) if record_ids else self
+        hoatdong_cache = {}
+
+        for row_idx, row in enumerate(datas):
+            rec = records[row_idx] if row_idx < len(records) else self.browse()
+            coso = rec.coso_id if rec else self.env["ekids.coso"]
+            giaovien = rec.giaovien_id if rec else self.env["ekids.giaovien"]
+            loai2thang = rec.chamcong_loai2thang_id if rec else False
+
+            nam = thang = None
+            if loai2thang:
+                try:
+                    nam = int(loai2thang.nam)
+                    thang = int(loai2thang.thang)
+                except (ValueError, TypeError, AttributeError):
+                    nam = thang = None
+
+            max_day = calendar.monthrange(nam, thang)[1] if (nam and thang) else None
+
             for idx, cell_val in enumerate(row):
                 if isinstance(cell_val, str) and cell_val in EXPORT_MAP_CHAMCONG:
                     row[idx] = EXPORT_MAP_CHAMCONG[cell_val]
+
+                if idx not in day_col_map or not (coso and nam and thang):
+                    continue
+
+                day_num = day_col_map[idx]
+                if day_num > max_day:
+                    row[idx] = ""
+                    continue
+
+                ngay = date(nam, thang, day_num)
+                cache_key = (coso.id, ngay)
+                if cache_key not in hoatdong_cache:
+                    hoatdong_cache[cache_key] = bool(
+                        coso_util.func_is_coso_hoatdong(coso, ngay)
+                    )
+
+                if not hoatdong_cache[cache_key]:
+                    row[idx] = ""
+                    continue
+
+                if giaovien:
+                    dilam_tungay = getattr(giaovien, "dilam_tungay", False)
+                    dilam_denngay = getattr(giaovien, "dilam_denngay", False)
+                    if dilam_tungay and ngay < dilam_tungay:
+                        row[idx] = ""
+                    elif dilam_denngay and ngay > dilam_denngay:
+                        row[idx] = ""
+
         return response
 
     def _compute_sequence(self):
