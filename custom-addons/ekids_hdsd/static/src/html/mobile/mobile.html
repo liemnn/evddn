@@ -101,13 +101,13 @@
                             <i class="fab fa-apple" style="font-size: 1.05rem;"></i> Iphone(iOS)
                         </div>
                     </div>
-                    <a href="mobile-android.pdf" target="_blank" id="pdf-download" class="download-btn" title="Tải PDF về máy">
+                    <a href="android.pdf" target="_blank" id="pdf-download" class="download-btn" title="Tải PDF về máy">
                         <i class="fas fa-cloud-download-alt"></i> <span>Tải PDF</span>
                     </a>
                 </div>
 
                 <div class="pdf-viewer-container">
-                    <iframe id="pdf-iframe" src="mobile-android.pdf#view=FitH" title="Tài liệu hướng dẫn cài đặt">
+                    <iframe id="pdf-iframe" src="android.pdf#view=FitH" title="Tài liệu hướng dẫn cài đặt">
                         Trình duyệt của bạn không hỗ trợ nhúng file PDF. Vui lòng tải file về máy để xem.
                     </iframe>
                 </div>
@@ -127,14 +127,14 @@
             if (os === 'android') {
                 btnAndroid.classList.add('active');
                 btnIos.classList.remove('active');
-                iframe.src = 'mobile-android.pdf#view=FitH';
-                downloadBtn.href = 'mobile-android.pdf';
+                iframe.src = 'android.pdf#view=FitH';
+                downloadBtn.href = 'android.pdf';
             }
             else if (os === 'ios') {
                 btnIos.classList.add('active');
                 btnAndroid.classList.remove('active');
-                iframe.src = 'mobile-iphone.pdf#view=FitH';
-                downloadBtn.href = 'mobile-iphone.pdf';
+                iframe.src = 'iphone.pdf#view=FitH';
+                downloadBtn.href = 'iphone.pdf';
             }
         }
     </script>

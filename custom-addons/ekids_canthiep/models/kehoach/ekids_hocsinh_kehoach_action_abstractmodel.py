@@ -78,6 +78,7 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
                 'views': [(form_view_id, 'form')],
                 "res_id":ketluan.id,
                 'target': 'current',
+                'flags': {'mode': 'edit'},
                 'domain': [('coso_id', '=', self.id)],
                 'context': {
                     'default_coso_id': self.coso_id.id,
@@ -113,19 +114,44 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
             },
         }
     def action_xem_danhsach_ketluan(self):
-          return {
-            'type': 'ir.actions.act_window',
-            'name': 'KẾT LUẬN',
-            'res_model': 'ekids.kehoach_ketluan',
-            'view_mode': 'kanban,form',
+         coso = self.coso_id
+         if coso:
+             url={}
+             kanban_view_id = self.env.ref('ekids_canthiep.kehoach_ketluan_kanban').id
+             if coso.is_canthiep_ketluan == True:
 
-            'target': 'current',
-            'domain': [('hocsinh_id', '=', self.id)],
-            'context': {
-                'default_coso_id': self.coso_id.id,
-                'default_hocsinh_id': self.id
-            },
-        }
+                 form_view_id = self.env.ref('ekids_canthiep.kehoach_ketluan_form').id
+                 url = {
+                        'type': 'ir.actions.act_window',
+                        'name': 'KẾT LUẬN',
+                        'res_model': 'ekids.kehoach_ketluan',
+                        'view_mode': 'kanban,form',
+                        'views': [(kanban_view_id, 'kanban'),(form_view_id, 'form')],
+                        'target': 'current',
+                        'domain': [('hocsinh_id', '=', self.id)],
+                        'context': {
+                            'default_coso_id': self.coso_id.id,
+                            'default_hocsinh_id': self.id
+                        },
+                    }
+             else:
+                 form_view_id = self.env.ref('ekids_canthiep.kehoach_phancong_form').id
+                 url = {
+                        'type': 'ir.actions.act_window',
+                        'name': 'KẾT LUẬN',
+                        'res_model': 'ekids.kehoach_ketluan',
+                        'view_mode': 'kanban,form',
+                        'views': [(kanban_view_id, 'kanban'),(form_view_id, 'form')],
+                        'target': 'current',
+                        'domain': [('hocsinh_id', '=', self.id)],
+                        'context': {
+                            'default_coso_id': self.coso_id.id,
+                            'default_hocsinh_id': self.id
+                        },
+                    }
+             return url
+
+
 
     def action_lap_kehoach(self):
 
@@ -312,8 +338,9 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
         self.ensure_one()
         today = date.today()
         # Kiểm tra phân quyền lâm sàng nâng cao nếu cần
+
         trangthai = [kehoach_util.KEHOACH_DANG_CANTHIEP]
-        kehoach = kehoach_util.func_get_kehoach_can_canthiep_hocsinh_trangthai_ngay(self, self, trangthai, today)
+        kehoach = kehoach_util.func_get_kehoach_canthiep_hocsinh_trangthai_ngay(self, self, trangthai, today)
         if kehoach:
             return {
                 'type': 'ir.actions.act_window',
@@ -365,7 +392,17 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
 
         # 3. Phân quyền theo Giáo viên (Nếu không phải Admin)
         if not is_admin:
-            gv_lap_domain = [('gv_lapkehoach_id', 'in', giaoviens.ids)]
+            # TH1: Giáo viên trực tiếp là người lập kế hoạch
+            gv_lap_rieng_domain = [('gv_lapkehoach_id', 'in', giaoviens.ids)]
+
+            # TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+            gv_lap_chung_domain = [
+                ('ketluan_id.is_chung_kehoach', '=', True),
+                ('ketluan_id.gv_canthiep_ids', 'in', giaoviens.ids),
+            ]
+
+            # Nhóm quyền lập/can thiệp = TH1 OR TH2
+            gv_lap_domain = expression.OR([gv_lap_rieng_domain, gv_lap_chung_domain])
             gv_duyet_domain = [('ketluan_id.gv_kiemduyet_id', 'in', giaoviens.ids)]
 
             if context_type == "1":
@@ -374,6 +411,7 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
                 domain.extend(gv_duyet_domain)
             elif context_type in ["5"]:  # Type 5 hoặc mặc định (Đang can thiệp)
                 domain = expression.AND([domain, expression.OR([gv_duyet_domain, gv_lap_domain])])
+
 
         # 4. Trả về Window Action
         url= {
@@ -392,7 +430,7 @@ class HocSinhKeHoachActionAbstractModel(models.AbstractModel):
         return url
 
     def action_xem_danhsach_kehoach_can_kiemduyet_ketqua(self):
-        self._compute_tong_kehoach_dang_canthiep()
+
         tong_kehoach_dang_canthiep =  self.tong_kehoach_dang_canthiep
         if tong_kehoach_dang_canthiep >1:
             url =self.action_xem_danhsach_kehoach()

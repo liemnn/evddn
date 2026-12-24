@@ -12,32 +12,29 @@ def func_get_giaovien_tu_user(self):
 
 def func_get_giaoviens_tu_user(self):
     user = self.env.user
-    GiaoVien = self.env['ekids.giaovien']
+    GiaoVien = self.env['ekids.giaovien'].sudo()
 
-    # 1. Tìm giáo viên liên kết với tài khoản đang đăng nhập
-    current_gv = GiaoVien.search([('user_id', '=', user.id)], limit=1)
-    if not current_gv:
-        return GiaoVien.browse()  # Recordset rỗng
+    # 1. Tìm giáo viên gắn với user đang đăng nhập và lấy số điện thoại
+    giaovien = GiaoVien.search([
+        ('user_id', '=', user.id),
+        ('coso_id', 'in', user.coso_ids.ids),
+    ], limit=1)
+    if giaovien:
 
-    # 2. Điều kiện 1: Chính là giáo viên đang đăng nhập
-    self_domain = [('id', '=', current_gv.id)]
+        dienthoai = (giaovien.dienthoai or '').strip()
+        if string_util._is_char_empty(dienthoai):
+            return giaovien
 
-    # 3. Điều kiện 2: Cùng SĐT VÀ thuộc cơ sở mà user quản lý
-    dienthoai = (current_gv.dienthoai or '').strip()
-    if dienthoai and user.coso_ids:
-        same_phone_domain = expression.AND([
-            [('dienthoai', '=', dienthoai)],
-            [('coso_id', 'in', user.coso_ids.ids)]
-        ])
-        # Dùng expression.OR để kết hợp 2 điều kiện
-        final_domain = expression.OR([self_domain, same_phone_domain])
-    else:
-        final_domain = self_domain
-
-    return GiaoVien.search(final_domain)
+        # 2. Tìm tất cả giáo viên có cùng SĐT và thuộc các cơ sở user quản lý
+        giaoviens = GiaoVien.search([
+            ('dienthoai', '=', dienthoai),
+            ('coso_id', 'in', user.coso_ids.ids),
+        ], order='id desc')
+        return giaoviens
 
 
-def func_get_nghipheps_trong_khoang_thoigian(self,coso, giaovien, nghiles, loai,tu_ngay, den_ngay):
+
+def func_get_nghipheps_trong_khoang_thoigian(self,giaovien, loai,is_chuyencan,tu_ngay, den_ngay):
     domain =[
                 ('giaovien_id', '=', giaovien.id),
                 ('tu_ngay', '<=', den_ngay),
@@ -45,6 +42,10 @@ def func_get_nghipheps_trong_khoang_thoigian(self,coso, giaovien, nghiles, loai,
             ]
     if loai:
         domain.append(('loai','=',loai))
+
+    if is_chuyencan is not None:
+        domain.append(('is_chuyencan', '=', is_chuyencan))
+
     nghipheps = self.env['ekids.giaovien_nghiphep'].search(domain)
 
     days = {}
@@ -138,6 +139,7 @@ def func_get_dulieu_chamcong_thucte_giaovien(self
                                              ,nghiles
                                              ,coso_chonghi_truluongs
                                              ,nghipheps
+                                             ,nghipheps_vantinh_chuyencan
                                              ,nam
                                              ,thang):
 
@@ -163,6 +165,8 @@ def func_get_dulieu_chamcong_thucte_giaovien(self
     gv_coso_chonghi_truluongs = func_get_giaovien_coso_nghi_truluong(giaovien, coso_chonghi_truluongs)
 
 
+
+
     duoc_chamcong = len(dilam_cangay)  + (len(dilam_nuabuoi) * 0.5)
 
     #TINH TOAN CHUYEN CAN:
@@ -181,6 +185,7 @@ def func_get_dulieu_chamcong_thucte_giaovien(self
         'gv_dilam_kehoach':gv_dilam_kehoachs,
         'gv_nghiles': gv_nghiles,
         'nghi_vantinh_chuyencan': nghi_vantinh_chuyencan,
+        'nghipheps_vantinh_chuyencan': nghipheps_vantinh_chuyencan,
         'gv_coso_chonghi_truluongs': gv_coso_chonghi_truluongs
 
 

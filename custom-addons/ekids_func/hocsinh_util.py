@@ -83,13 +83,14 @@ def func_get_nghipheps_trong_khoang_thoigian(self,coso, hocsinh, nghiles,nhatruo
             while ngay <= ngay_end:
                 if coso_util.func_is_coso_hoatdong(coso, ngay):
                     key = str(ngay)
-                    if hocsinh.is_ngaydihoc_rieng == True:
-                        week = ngay.weekday() + 2
-                        field_name = "hd_t" + str(week)
-                        is_hoc = getattr(hocsinh, field_name)
-                        if is_hoc == False:
-                            ngay += timedelta(days=1)
-                            continue
+                    #if hocsinh.is_ngaydihoc_rieng == True:
+                     #   week = ngay.weekday() + 2
+                      #  field_name = "hd_t" + str(week)
+                       # is_hoc = getattr(hocsinh, field_name)
+                        #if is_hoc == False:
+                         #   ngay += timedelta(days=1)
+                          #  continue
+
                     if (nghiles
                             and len(nghiles)>0
                             and nghiles.get(key)):
@@ -161,7 +162,7 @@ def func_get_ngay_dihoc_kehoachs_dm_ca(nghiles,hocsinh,dm_ca,tu_ngay, den_ngay):
     ngay = tu_ngay
     days = {}
     while ngay <= den_ngay:
-        is_hoc = dm_ca.func_is_hoc(hocsinh,ngay)
+        is_hoc = dm_ca.func_dm_ca_is_hoc(hocsinh,ngay)
         if is_hoc == True:
             # Co so hoat dong
             if nghiles:
@@ -342,7 +343,17 @@ def func_get_so_hocsinh_trong_thang_tinhluong(self,coso_id,nam,thang):
     else:
         return 0
 
+def func_tong_hocsinh_trongthang(self, coso_id, nam, thang):
+    days = ngay_util.func_get_cacngay_trong_thang(int(nam), int(thang))
+    tu_ngay = days[0]
+    den_ngay = days[len(days) - 1]
+    coso_ids = [coso_id]
 
+    domain =func_get_domain_trong_khoang_thoigian(coso_ids,tu_ngay,den_ngay,None)
+
+    hocsinhs = self.env['ekids.hocsinh'].search_count(domain)
+
+    return hocsinhs
 
 def func_danhsach_hocsinh_trongthang(self, coso_id, nam, thang):
     days = ngay_util.func_get_cacngay_trong_thang(int(nam), int(thang))
@@ -368,37 +379,43 @@ def func_danhsach_hocsinh_khoang_thoigian(self, coso_ids, tu_ngay, den_ngay):
 
 
 
-def func_get_domain_trong_khoang_thoigian(coso_ids, tu_ngay,den_ngay,ngay_15):
-
-    domain_chung= [
+def func_get_domain_trong_khoang_thoigian(coso_ids, tu_ngay, den_ngay, ngay_15):
+    # 1. Điều kiện chung (Bắt buộc)
+    domain_chung = [
         ('coso_id', 'in', coso_ids),
+        ('ngay_nhaphoc', '!=', False),
         ('ngay_nhaphoc', '<=', den_ngay),
     ]
     if ngay_15:
-        domain_chung_15=[('ngay_nhaphoc', '<=', ngay_15)]
-        domain_chung = expression.AND([domain_chung,domain_chung_15])
+        domain_chung = expression.AND([
+            domain_chung,
+            [('ngay_nhaphoc', '<=', ngay_15)]
+        ])
 
-    # Nhóm 1: Học sinh đang theo học
+    # 2. Nhóm 1: Học sinh đang theo học
     domain_theohoc = [
         ('trangthai', '=', '1'),
     ]
 
-    # Nhóm 2: Học sinh đã nghỉ nhưng nghỉ trong tháng tìm kiếm
+    # 3. Nhóm 2: Học sinh đã nghỉ nhưng nghỉ trong hoặc sau khoảng thời gian tìm kiếm
     domain_danghi = [
+
         ('ngay_nghihoc', '!=', False),
         ('ngay_nghihoc', '>=', tu_ngay),
-
     ]
     if ngay_15:
-        domain_danghi_15 = [('ngay_nghihoc', '>=', ngay_15)]
-        domain_danghi = expression.AND([domain_danghi,domain_danghi_15])
+        domain_danghi = expression.AND([
+            domain_danghi,
+            [('ngay_nghihoc', '>=', ngay_15)]
+        ])
+
+    # BẮT BUỘC: Chuẩn hóa (normalize) từng nhánh đa điều kiện trước khi đưa vào expression.OR
+    nhanh_1 = expression.AND([domain_theohoc])
+    nhanh_2 = expression.AND([domain_danghi])
 
     domain = expression.AND([
         domain_chung,
-        expression.OR([
-            domain_theohoc,
-            domain_danghi
-        ])
+        expression.OR([nhanh_1, nhanh_2])
     ])
 
     return domain
@@ -699,18 +716,19 @@ def sum_tong_hocsinh_trong_khoang_thoigian(self, coso_ids,tu_ngay,den_ngay):
     # 1. Điều kiện cơ bản bắt buộc (Cơ sở, học phí và bắt buộc phải có ngày nhập học hợp lệ)
     domain = [
         ('coso_id', 'in', coso_ids),
-        ('hocsinh_id.ngay_nhaphoc', '!=', False),
-        ('hocsinh_id.ngay_nhaphoc', '<=', den_ngay)
+        ('ngay_nhaphoc', '!=', False),
+        ('ngay_nhaphoc', '<=', den_ngay)
     ]
 
     # 2. Định nghĩa 2 trạng thái bằng expression.OR
     # Trạng thái A: Học sinh hiện tại vẫn đang học (Chưa có ngày nghỉ)
-    domain_danghoc = [('hocsinh_id.ngay_nghihoc', '=', False)]
+    domain_danghoc = [('ngay_nghihoc', '=', False)]
 
     # Trạng thái B: Học sinh đã nghỉ nhưng ngày nghỉ nằm trong tháng này (tu_ngay -> den_ngay)
     domain_nghi_trongthang = [
-        ('hocsinh_id.ngay_nghihoc', '!=', False),
-        ('hocsinh_id.ngay_nghihoc', '>=', tu_ngay)
+
+        ('ngay_nghihoc', '!=', False),
+        ('ngay_nghihoc', '>=', tu_ngay)
 
     ]
 
@@ -724,12 +742,8 @@ def sum_tong_hocsinh_trong_khoang_thoigian(self, coso_ids,tu_ngay,den_ngay):
     domain = expression.AND([domain, domain_hoc])
 
     # Tiến hành gom nhóm và đếm dữ liệu theo từng học sinh duy nhất
-    result = self.env['ekids.hocphi'].read_group(
-        domain=domain,
-        fields=['hocsinh_id'],
-        groupby=['hocsinh_id']
-    )
-    return len(result)
+    count = self.env['ekids.hocsinh'].search_count(domain=domain)
+    return count
 
 def sum_tong_hocsinh_nghi_trong_thang(self,coso_ids, nam, thang):
     # 1. Khởi tạo ngày đầu tháng hiện tại

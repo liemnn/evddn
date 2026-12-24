@@ -32,9 +32,15 @@ class ChamCongLoai(models.Model):
         today = date.today()
         if self.dm_chamcong_id.loai =='1':
             #giao nhiem vu kpi thì sang tháng trước:
-            ngay_dauthang = today.replace(day=1)
-            ngay_thangtruoc =last_day_last_month = ngay_dauthang - timedelta(days=1)
-            today = ngay_thangtruoc
+            # Giao nhiệm vụ KPI:
+            # - Trước ngày 28 hàng tháng: lùi về ngày cuối của tháng trước
+            # - Từ ngày 28 trở đi: giữ nguyên tháng hiện tại
+            if today.day < 28:
+                ngay_dauthang = today.replace(day=1)
+                ngay_thangtruoc = ngay_dauthang - timedelta(days=1)
+                today = ngay_thangtruoc
+
+
 
         loai2thang = self.func_tao_macdinh_chamcong_thangnay_loai2thang(today.year, today.month)
         return loai2thang.action_vao_chamcong_theoloai()

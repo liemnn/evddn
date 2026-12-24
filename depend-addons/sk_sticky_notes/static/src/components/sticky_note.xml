@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+   <t t-name="systray_dropdown" owl="1">
+       <Dropdown>
+              <div class="new_icon">
+                  <div class="icon_div">
+                      <div class="toggle-icon" role="button">
+                          <i id="create_order"
+                             class="fa fa-lg fa-sticky-note-o"
+                             role="img" aria-label="Ghi chú nhanh"/>
+                      </div>
+                  </div>
+              </div>
+           <t t-set-slot="content">
+               <DropdownItem onSelected="() => this.openAddNoteModal()">
+                   ➕ Thêm Ghi chú
+               </DropdownItem>
+               <DropdownItem onSelected="() => this.openViewNotesModal()">
+                   📋 Xem Ghi chú
+               </DropdownItem>
+           </t>
+       </Dropdown>
+   </t>
+
+    <!-- === Add Note Modal (Dialog) === -->
+    <t t-name="add_note_modal">
+        <Dialog
+            title="'Thêm mới một ghi chú'"
+            bodyClass="'d-flex flex-column justify-content-start gap-3'"
+            size="'md'"
+        >
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold mb-1">Ngày <span class="text-danger">*</span></label>
+                    <input
+                        type="date"
+                        t-model="state.ngay"
+                        class="form-control"
+                    />
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label fw-bold mb-1">Tiêu đề <span class="text-danger">*</span></label>
+                    <input
+                        type="text"
+                        t-model="state.name"
+                        placeholder="Nhập tiêu đề ghi chú..."
+                        class="form-control"
+                    />
+                </div>
+            </div>
+
+            <div>
+                <label class="form-label fw-bold mb-1">Nội dung</label>
+                <textarea
+                    t-model="state.noteText"
+                    placeholder="Hãy viết nội dung ghi chú của bạn..."
+                    rows="5"
+                    class="form-control"
+                    style="resize: vertical;"
+                ></textarea>
+            </div>
+
+            <t t-set-slot="footer">
+                <div class="d-flex justify-content-end gap-2">
+                    <button
+                        class="btn btn-secondary"
+                        t-on-click="cancel"
+                    >Hủy</button>
+                    <button
+                        class="btn btn-primary"
+                        t-on-click="saveNote"
+                    >Ghi lại</button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+
+    <!-- === View Notes Modal (Dialog) === -->
+    <t t-name="view_notes_modal">
+        <Dialog
+            title="'Ghi chú của bạn'"
+            bodyClass="'d-flex flex-column justify-content-start gap-3'"
+            size="'lg'"
+        >
+            <!-- Ô tìm kiếm nhanh theo ngày, tiêu đề, nội dung -->
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-light">
+                    <i class="fa fa-search text-muted"/>
+                </span>
+                <input
+                    type="text"
+                    t-model="state.searchQuery"
+                    class="form-control"
+                    placeholder="Tìm nhanh theo ngày (dd/mm/yyyy), tiêu đề hoặc nội dung..."
+                />
+            </div>
+
+            <t t-if="filteredNotes.length">
+                <ul class="list-group" style="max-height: 60vh; overflow-y: auto;">
+                    <li
+                        t-foreach="filteredNotes"
+                        t-as="note"
+                        t-key="note.id"
+                        class="list-group-item d-flex justify-content-between align-items-start gap-2"
+                    >
+                        <div class="flex-grow-1">
+                            <!-- Chế độ đang sửa trực tiếp -->
+                            <t t-if="state.editingId === note.id">
+                                <div class="d-flex flex-column gap-2 p-2 bg-light rounded border">
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <input
+                                                type="date"
+                                                t-model="state.editNgay"
+                                                class="form-control form-control-sm"
+                                            />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input
+                                                type="text"
+                                                t-model="state.editName"
+                                                placeholder="Tiêu đề..."
+                                                class="form-control form-control-sm fw-bold"
+                                            />
+                                        </div>
+                                    </div>
+                                    <textarea
+                                        t-model="state.editText"
+                                        class="form-control form-control-sm"
+                                        rows="3"
+                                        t-on-keydown="onKeydownEdit"
+                                        placeholder="Nội dung ghi chú..."
+                                        style="white-space: pre-wrap; word-break: break-word; resize: vertical;"
+                                    />
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button type="button" class="btn btn-sm btn-secondary" t-on-click="cancelEdit">
+                                            Hủy
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-success" t-on-click="saveEdit">
+                                            Lưu lại
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Chế độ xem hiển thị đầy đủ: Ngày + Tiêu đề + Nội dung -->
+                            <t t-else="">
+                                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                    <span t-if="note.ngay" class="badge bg-info text-dark">
+                                        <i class="fa fa-calendar me-1"/>
+                                        <t t-esc="this.formatDate(note.ngay)" />
+                                    </span>
+                                    <strong class="text-dark" style="font-size: 14px;">
+                                        <t t-esc="note.name" />
+                                    </strong>
+                                </div>
+                                <div t-if="note.text" class="text-secondary" style="white-space: pre-wrap; word-break: break-word; font-size: 13.5px;">
+                                    <t t-esc="note.text" />
+                                </div>
+                            </t>
+                        </div>
+
+                        <div t-if="state.editingId !== note.id" class="btn-group btn-group-sm flex-shrink-0">
+                            <button
+                                class="btn btn-outline-primary"
+                                title="Sửa ghi chú"
+                                t-att-data-id="note.id"
+                                t-on-click="startEdit"
+                            >
+                                ✏️
+                            </button>
+                            <button
+                                class="btn btn-outline-danger"
+                                title="Xóa ghi chú"
+                                t-att-data-id="note.id"
+                                t-on-click="deleteNote"
+                            >
+                                🗑️
+                            </button>
+                        </div>
+                    </li>
+                </ul>
+            </t>
+            <t t-else="">
+                <p class="text-muted text-center my-3">Không có ghi chú phù hợp</p>
+            </t>
+
+            <t t-set-slot="footer">
+                <div class="text-end">
+                    <button
+                        class="btn btn-secondary"
+                        t-on-click="cancel"
+                    >Đóng lại</button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -125,3 +125,9 @@ class ChiTieuThang(models.Model):
                                 + ". Bạn không thể xóa bản ghi này!")
             return self.unlink()
 
+    def action_in_chitiet_chi_thang(self):
+        self.ensure_one()
+        return self.env.ref(
+            'ekids_chitieu.action_baocao_chi_thang_view'
+        ).report_action(self)
+

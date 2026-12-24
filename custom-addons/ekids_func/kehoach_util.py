@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta,date
 from odoo import models, fields, api  # 🌟 Bổ sung 'fields' vào đây
 from odoo.osv import expression
+from datetime import date, timedelta
+import calendar
 
 from . import  giaovien_util,coso_util,hocsinh_util
 
@@ -49,6 +51,14 @@ def func_get_ketluan_hocsinh_trangthai(self, hocsinh, trangthais):
         , order="id desc", limit=1)
     return ketluan
 
+def func_count_ketluan_trangthais(self, coso_id, trangthais):
+    count = self.env['ekids.kehoach_ketluan']._read_group([
+        ('coso_id', '=', coso_id),
+        ('trangthai', 'in', trangthais),
+    ]
+        ,groupby=['hocsinh_id'])
+    return len(count)
+
 def func_count_ketluan_hocsinh_trangthai(self, hocsinh, trangthais):
     count = self.env['ekids.kehoach_ketluan'].search_count ([
         ('hocsinh_id', '=', hocsinh.id),
@@ -57,11 +67,41 @@ def func_count_ketluan_hocsinh_trangthai(self, hocsinh, trangthais):
     return count
 
 
-def func_get_kehoach_hocsinh(self, hocsinh):
-    kehoach = self.env['ekids.kehoach'].search([
-        ('hocsinh_id', '=', hocsinh.id),
+
+def func_count_kehoach_trangthais(self, coso_id, songay,trangthais, ngay=None):
+    domain = [
+        ('coso_id', '=', coso_id),
+        ('trangthai', 'in', trangthais),
     ]
-        , order="id desc", limit=1)
+    if songay>0:
+        today =date.today()
+        luive = today - timedelta(days=songay)
+
+        domain += [
+            ('den_ngay', '>=', luive),
+        ]
+    if ngay:
+        thang = ngay.month
+        nam = ngay.year
+        dauthang= date(nam,thang,1)
+        giua_thang = date(nam,thang,20)
+        domain += [
+            ('tu_ngay', '<=', dauthang),
+            ('den_ngay', '>=', giua_thang),
+        ]
+
+    return self.env['ekids.kehoach'].search_count(domain)
+
+def func_get_kehoach_hocsinh(self, hocsinh):
+    action = self.env.context.get("default_context_type", False)
+    domain =[('hocsinh_id', '=', hocsinh.id)]
+    if action =="4":
+        # vào chức năng duyệt kế hoạch
+        domain = [('hocsinh_id', '=', hocsinh.id),
+                  ('trangthai', '=', KEHOACH_DANG_CANTHIEP)
+                  ]
+
+    kehoach = self.env['ekids.kehoach'].search(domain, order="id desc", limit=1)
     return kehoach
 def func_get_kehoach_hocsinh_gannhat(self, hocsinh):
     giaovien =giaovien_util.func_get_giaovien_tu_user(self)
@@ -80,42 +120,77 @@ def func_get_kehoach_hocsinh_trangthai(self, hocsinh, trangthais):
 
 
 
-def func_get_kehoach_hocsinh_trangthai_ngay(self, hocsinh, trangthais,ngay):
-    giaovien =giaovien_util.func_get_giaovien_tu_user(self)
+def func_get_kehoach_hocsinh_trangthai_ngay(self, hocsinh, trangthais, ngay):
+    giaovien = giaovien_util.func_get_giaovien_tu_user(self)
     if giaovien:
-        domain =[ ('hocsinh_id', '=', hocsinh.id),
-                  ('gv_lapkehoach_id', '=', giaovien.id),
-                    ('trangthai', 'in', trangthais)]
-        if ngay:
-            domain.append(("tu_ngay","<=",ngay))
-            domain.append(("den_ngay", ">=", ngay))
+        # 1. Điều kiện cơ bản theo học sinh và trạng thái
+        domain_base = [
+            ('hocsinh_id', '=', hocsinh.id),
+            ('trangthai', 'in', trangthais),
+        ]
 
-        kehoach = self.env['ekids.kehoach'].search(domain
-            , order="id desc", limit=1)
+        # Bổ sung điều kiện theo ngày (nếu có)
+        if ngay:
+            domain_base.extend([
+                ('tu_ngay', '<=', ngay),
+                ('den_ngay', '>=', ngay),
+            ])
+
+        # 2. Điều kiện phân quyền giáo viên (TH1 OR TH2)
+        # TH1: Giáo viên trực tiếp là người lập kế hoạch
+        domain_th1 = [
+            ('gv_lapkehoach_id', '=', giaovien.id)
+        ]
+
+        # TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+        domain_th2 = [
+            ('ketluan_id.is_chung_kehoach', '=', True),
+            ('ketluan_id.gv_canthiep_ids', 'in', [giaovien.id]),
+        ]
+
+        domain_gv = expression.OR([domain_th1, domain_th2])
+        domain = expression.AND([domain_base, domain_gv])
+
+        kehoach = self.env['ekids.kehoach'].search(
+            domain,
+            order="id desc",
+            limit=1
+        )
         return kehoach
     else:
         return None
 
-def func_get_kehoach_can_canthiep_hocsinh_trangthai_ngay(self, hocsinh, trangthais,ngay):
+def func_get_kehoach_canthiep_hocsinh_trangthai_ngay(self, hocsinh, trangthais, ngay):
     user = self.env.user
     is_admin = user.has_group('base.group_system')
-    giaovien =giaovien_util.func_get_giaovien_tu_user(self)
+    giaovien = giaovien_util.func_get_giaovien_tu_user(self)
+
     if giaovien:
-        domain =[ ('hocsinh_id', '=', hocsinh.id),
-                    ('trangthai', 'in', trangthais)]
+        domain = [
+            ('hocsinh_id', '=', hocsinh.id),
+            ('trangthai', 'in', trangthais),
+        ]
 
+        if not is_admin:
+            # TH1: Giáo viên trực tiếp là người lập kế hoạch
+            domain_th1 = [
+                ('gv_lapkehoach_id', '=', giaovien.id)
+            ]
 
-        if giaovien:
-            if is_admin == False:
-                domain_lap = [('gv_lapkehoach_id', '=', giaovien.id)]
-                domain_kiemduyet = [('ketluan_id.gv_kiemduyet_id', '=', giaovien.id)]
-                domain_gv = expression.OR([domain_lap, domain_kiemduyet])
-                domain = expression.AND([domain, domain_gv])
+            # TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+            domain_th2 = [
+                ('ketluan_id.is_chung_kehoach', '=', True),
+                ('ketluan_id.gv_canthiep_ids', 'in', [giaovien.id]),
+            ]
 
+            domain_gv = expression.OR([domain_th1, domain_th2])
+            domain = expression.AND([domain, domain_gv])
 
-
-        kehoach = self.env['ekids.kehoach'].search(domain
-            , order="id desc", limit=1)
+        kehoach = self.env['ekids.kehoach'].search(
+            domain,
+            order="id desc",
+            limit=1
+        )
         return kehoach
     else:
         return None
@@ -145,13 +220,30 @@ def func_get_kehoach_can_kiemduyet_hocsinh_trangthai(self, hocsinh, trangthais):
 
 def func_count_kehoach_hocsinh_trangthai(self, hocsinh, trangthais):
     giaovien = giaovien_util.func_get_giaovien_tu_user(self)
-    if giaovien:
-        count = self.env['ekids.kehoach'].search_count([
-            ('hocsinh_id', '=', hocsinh.id),
-            ('trangthai', 'in', trangthais),
-            ('gv_lapkehoach_id', '=', giaovien.id),
-        ])
-        return count
+    if not giaovien:
+        return 0
+
+    domain_base = [
+        ('hocsinh_id', '=', hocsinh.id),
+        ('trangthai', 'in', trangthais),
+    ]
+
+    # TH1: Kế hoạch do chính giáo viên này lập (áp dụng cho cả kế hoạch riêng và chung)
+    domain_th1 = [
+        ('gv_lapkehoach_id', '=', giaovien.id)
+    ]
+
+    # TH2: Kế hoạch dùng chung (is_chung_kehoach == True) và giáo viên nằm trong danh sách phân công của Kết luận
+    # (Dù đồng nghiệp khác trong nhóm đã lập thì vẫn đếm để khóa không cho lập trùng)
+    domain_th2 = [
+        ('ketluan_id.is_chung_kehoach', '=', True),
+        ('ketluan_id.gv_canthiep_ids', 'in', [giaovien.id]),
+    ]
+
+    domain_gv = expression.OR([domain_th1, domain_th2])
+    domain = expression.AND([domain_base, domain_gv])
+
+    return self.env['ekids.kehoach'].search_count(domain)
 
 
 def func_get_ids_hocsinh_theo_vaitro(self):
@@ -204,30 +296,55 @@ def func_get_ids_hocsinh_theo_vaitro_lap_kehoach(self):
 
 def func_get_ids_hocsinh_theo_vaitro_duyet_kehoach(self):
     giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
-    if giaoviens:
-        # 1. Khai báo các điều kiện độc lập cho rõ ràng
-        domain = [("ketluan_id.gv_kiemduyet_id","in", giaoviens.ids)
-            ,("ketluan_id.trangthai",'in', ['1', '-1'])]
+    if not giaoviens:
+        return []
 
-        # 3. Tìm kiếm
-        kehoachs = self.env['ekids.kehoach'].search(domain)
-        return kehoachs.mapped('hocsinh_id.id') if kehoachs else []
-    return None
+    domain = [
+        ("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids),
+
+    ]
+
+    kehoachs = self.env["ekids.kehoach"].search(domain)
+    return kehoachs.mapped("hocsinh_id").ids
+
+
+def func_get_ids_hocsinh_theo_vaitro_danhgia_kehoach(self):
+    giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+    if not giaoviens:
+        return []
+
+    domain = [("ketluan_id.gv_kiemduyet_id", "in", giaoviens.ids)
+
+    ]
+
+    kehoachs = self.env["ekids.kehoach"].search(domain)
+    return kehoachs.mapped("hocsinh_id").ids
 
 def func_get_ids_hocsinh_theo_vaitro_canthiep_kehoach(self):
-    giaovien =giaovien_util.func_get_giaovien_tu_user(self)
+    giaovien = giaovien_util.func_get_giaovien_tu_user(self)
     if giaovien:
-        #TH1:
-        # 1. Khai báo các điều kiện độc lập cho rõ ràng
-        domain = [('gv_lapkehoach_id', '=', giaovien.id)]
+        # dang can thiep
+        domain_chung = [
+            ("trangthai", "=", "1"),
+        ]
+        # TH1: Giáo viên trực tiếp là người lập kế hoạch
+        domain_th1 = [
+            ('gv_lapkehoach_id', '=', giaovien.id)
+        ]
 
-        # 3. Tìm kiếm
+        # TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+        domain_th2 = [
+            ('ketluan_id.is_chung_kehoach', '=', True),
+            ('ketluan_id.gv_canthiep_ids', 'in', [giaovien.id]),
+        ]
+
+        # Ghép TH1 OR TH2 bằng expression.OR
+        domain = expression.OR([domain_th1, domain_th2])
+        domain = expression.AND([domain_chung, domain])
+
         kehoachs = self.env['ekids.kehoach'].search(domain)
         if kehoachs:
-            hocsinh_ids = []
-            for kh in kehoachs:
-                hocsinh_ids.append(kh.hocsinh_id.id)
-            return hocsinh_ids
+            return kehoachs.mapped('hocsinh_id').ids
     return None
 
 
@@ -244,16 +361,27 @@ def func_kehoach_ketqua2muctieu(self, hocsinh, ngay):
         return "0"
 
     # 3. Kiểm tra ngày học & đăng ký học (Thoát sớm nếu không thỏa mãn)
-    if not hocsinh_util.func_is_hoc(self, hocsinh, d_ngay):
-        return "-1"
-
-    if not hocsinh_util.func_is_dangky_hoc(hocsinh, d_ngay):
+    is_hoc = hocsinh_util.func_is_hocsinh_dihoc(hocsinh, d_ngay)
+    if is_hoc == False:
         return "-1"
 
     # 4. Lấy dữ liệu điểm danh thực tế
     hoc = hocsinh_util.func_get_dihoc_diemdanh(self, hocsinh, d_ngay)
     if not hoc:
         return "1"  # Mặc định coi như đi học nếu chưa ghi nhận điểm danh vắng
+
+    if hoc in ["-1","10","2","3","4"]:
+        return "-1"
+
+    #options = [("-1", "Nghỉ không phép"),
+              # ("0", "Học nửa buổi"),
+               #('1', "Đi học"),
+              # ('11', "Đi học - Có ca [Học bù /Tăng cường]"),
+              # ('10', "Không đăng ký học -Nghỉ"),
+               #('2', "Nghỉ lễ"),
+               #('3', "Nhà trường cho nghỉ"),
+               #('4', "Học sinh nghỉ có phép")]
+
 
     # Quy ước: Nửa buổi ('0') được tính là đi học ('1') để tránh trùng mã '0' (ngày tương lai)
     return "1" if str(hoc) == "0" else str(hoc)

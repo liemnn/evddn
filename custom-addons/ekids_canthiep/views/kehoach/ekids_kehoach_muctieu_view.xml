@@ -200,299 +200,594 @@
                 </form>
             </field>
       </record>
-
     <record id="ekids_canthiep.kehoach_muctieu_kiemduyet_ketqua_form" model="ir.ui.view">
         <field name="name">ekids.kehoach_muctieu.kiemduyet.form</field>
         <field name="model">ekids.kehoach_muctieu</field>
         <field name="priority" eval="100"/>
         <field name="arch" type="xml">
-            <form string="Xác nhận kết quả can thiệp" class="o_compact_popup_form">
+            <form string="Xác nhận kết quả can thiệp" class="o_kd_modern_popup">
 
                 <style>
-                    /* Bố cục khung ngoài Popup */
-                    .o_compact_popup_form {
-                        padding: 16px !important;
-                        background-color: #F8FAFC !important;
+                    /* KHUNG TỔNG THỂ POPUP */
+                    .o_kd_modern_popup {
+                        padding: 16px 20px !important;
+                        background-color: #F4F6F9 !important;
                         display: flex;
                         flex-direction: column;
-                        gap: 14px;
+                        gap: 12px;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                     }
 
-                    /* 1. Tiêu đề mục tiêu */
-                    .kh-compact-header-row {
+                    /* 1. THẺ MỤC TIÊU VÀ 2 CHỈ SỐ ĐỐI CHIẾU */
+                    .kd-hero-card {
+                        background: #FFFFFF;
+                        border: 1px solid #E2E8F0;
+                        border-top: 3.5px solid #2563EB;
+                        border-radius: 12px;
+                        padding: 14px 16px;
+                        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+                    }
+                    .kd-goal-header {
+                        display: flex;
+                        align-items: flex-start;
+                        gap: 12px;
+                        margin-bottom: 12px;
+                    }
+                    .kd-goal-icon {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 10px;
+                        background-color: #EFF6FF;
+                        color: #2563EB;
                         display: flex;
                         align-items: center;
-                        justify-content: space-between;
-                        width: 100%;
-                        padding-bottom: 8px;
-                        border-bottom: 1px solid #E2E8F0;
+                        justify-content: center;
+                        font-size: 16px;
+                        flex-shrink: 0;
+                        margin-top: 1px;
                     }
-                    .kh-compact-target-title {
-                        font-size: 14px;
-                        color: #0F172A;
+                    .kd-goal-title {
+                        font-size: 16.5px !important;
                         font-weight: 700;
+                        color: #0F172A;
                         line-height: 1.4;
                     }
 
-                    /* 2. Khung chứa 3 nút chọn kết luận to ở trên cùng */
-                    .kh-big-actions-container {
-                        background: #FFFFFF;
-                        border: 1px solid #E2E8F0;
-                        border-radius: 10px;
-                        padding: 12px 14px;
+                    /* Lưới 2 thẻ chỉ số đối chiếu thanh thoát */
+                    .kd-metrics-grid {
+                        display: grid;
+                        grid-template-columns: repeat(2, 1fr);
+                        gap: 10px;
+                        padding-top: 10px;
+                        border-top: 1px dashed #E2E8F0;
+                    }
+                    .kd-metric-box {
+                        border-radius: 8px;
+                        padding: 8px 12px;
                         display: flex;
-                        flex-direction: column;
+                        align-items: center;
+                        justify-content: space-between;
                         gap: 8px;
                     }
-                    .kh-big-actions-title {
-                        font-size: 11px;
-                        font-weight: 800;
-                        color: #475569;
+                    .kd-metric-box.box-baseline {
+                        background-color: #F0FDFA;
+                        border: 1px solid #CCFBF1;
+                    }
+                    .kd-metric-box.box-teacher {
+                        background-color: #F8FAFC;
+                        border: 1px solid #E2E8F0;
+                    }
+                    .kd-m-label {
+                        font-size: 12px;
+                        font-weight: 600;
                         text-transform: uppercase;
-                        letter-spacing: 0.5px;
-                    }
-                    .custom_ketqua_3btns {
-                        display: flex !important;
+                        letter-spacing: 0.2px;
+                        display: flex;
                         align-items: center;
-                        gap: 10px;
-                        width: 100%;
+                        gap: 6px;
+                        white-space: nowrap;
                     }
-                    .custom_ketqua_3btns .o_selection_badge {
-                        flex: 1 !important;
-                        margin: 0 !important;
-                        border-radius: 8px !important;
-                        padding: 12px 14px !important;
-                        font-size: 14px !important;
-                        font-weight: 800 !important;
-                        border: 1.5px solid #CBD5E1 !important;
-                        background-color: #F8FAFC !important;
-                        color: #475569 !important;
+                    .kd-m-val-group {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .kd-m-number {
+                        font-size: 17px;
+                        font-weight: 800;
+                        line-height: 1;
+                    }
+                    .kd-status-chip {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
+                        padding: 3px 8px;
+                        border-radius: 6px;
+                        font-size: 11px;
+                        font-weight: 700;
+                        white-space: nowrap;
+                    }
+                    .chip-dat { background-color: #DCFCE7; color: #166534; }
+                    .chip-hinhthanh { background-color: #FEF3C7; color: #92400E; }
+                    .chip-chuadat { background-color: #FEE2E2; color: #991B1B; }
+
+                    /* 2. HƯỚNG DẪN THU GỌN NHẸ NHÀNG */
+                    .kd-guide-details {
+                        background-color: #FFFFFF;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 10px;
+                        padding: 9px 14px;
+                        font-size: 13px;
+                        color: #475569;
+                    }
+                    .kd-guide-details summary {
+                        font-weight: 600;
                         cursor: pointer;
-                        text-align: center;
-                        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+                        list-style: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        color: #2563EB;
                     }
-                    /* Ẩn trạng thái 0 (Chờ duyệt) */
-                    .custom_ketqua_3btns span.o_selection_badge[value='"0"'] {
-                        display: none !important;
-                    }
-                    /* Nút 1: Đạt (+) */
-                    .custom_ketqua_3btns span.o_selection_badge[value='"1"']:hover,
-                    .custom_ketqua_3btns span.o_selection_badge[value='"1"'].active {
-                        background-color: #DCFCE7 !important;
-                        border-color: #16A34A !important;
-                        color: #15803D !important;
-                        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15) !important;
-                    }
-                    /* Nút -1: Chuyển (-) */
-                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"']:hover,
-                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"'].active {
-                        background-color: #FEF3C7 !important;
-                        border-color: #D97706 !important;
-                        color: #B45309 !important;
-                        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15) !important;
-                    }
-                    /* Nút -2: Dừng (-) */
-                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"']:hover,
-                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"'].active {
-                        background-color: #FEE2E2 !important;
-                        border-color: #DC2626 !important;
-                        color: #B91C1C !important;
-                        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15) !important;
+                    .kd-guide-details summary::-webkit-details-marker { display: none; }
+                    .kd-guide-body {
+                        margin-top: 8px;
+                        padding-top: 8px;
+                        border-top: 1px dashed #E2E8F0;
+                        line-height: 1.55;
+                        color: #334155;
                     }
 
-                    /* Khối ghi chú cảnh báo đỏ khi Chuyển / Dừng */
-                    .note-alert-red {
-                        background-color: #FEF2F2;
-                        border: 1px solid #FCA5A5;
-                        color: #B91C1C;
-                        border-radius: 6px;
-                        padding: 7px 12px;
-                        font-size: 12px;
+                    /* 3. KHỐI CHẤM ĐIỂM DỰ GIỜ */
+                    .kd-score-card {
+                        background: #FFFFFF;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 12px;
+                        padding: 14px 16px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                    }
+                    .kd-section-hdr {
+                        font-size: 13px !important;
                         font-weight: 700;
+                        color: #1E293B;
+                        text-transform: uppercase;
+                        letter-spacing: 0.3px;
+                        margin-bottom: 8px;
                         display: flex;
                         align-items: center;
                         gap: 6px;
                     }
 
-                    /* 3. Khung Score Counter Card nổi bật */
-                    .kh-score-highlight-panel {
-                        background: #FFFFFF;
-                        border: 1px solid #CBD5E1;
-                        border-radius: 12px;
-                        padding: 14px 18px;
+                    /* Bộ nút cộng trừ tinh tế */
+                    .ekids-kd-stepper {
+                        display: inline-flex;
+                        align-items: center;
+                        height: 38px;
+                        border: 1.5px solid #22C55E;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        background-color: #FFFFFF;
+                    }
+                    .ekids-kd-step-btn {
+                        width: 34px;
+                        height: 100%;
+                        border: none;
+                        background-color: #F0FDF4;
+                        color: #15803D;
+                        font-size: 17px;
+                        font-weight: 700;
+                        cursor: pointer;
                         display: flex;
                         align-items: center;
-                        justify-content: space-between;
-                        gap: 16px;
-                        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+                        justify-content: center;
+                        transition: background-color 0.12s;
                     }
-                    .score-input-wrapper {
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                        background: #F8FAFC;
-                        border: 1.5px solid #E2E8F0;
-                        border-radius: 10px;
-                        padding: 6px 14px;
-                        transition: all 0.2s ease;
-                    }
-                    .score-input-wrapper:focus-within {
-                        background: #FFFFFF;
-                        border-color: #2563EB;
-                        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-                    }
-                    .score-input-wrapper input.o_input {
-                        width: 65px !important;
-                        height: 42px !important;
-                        font-size: 24px !important;
+                    .ekids-kd-step-btn:hover:not(:disabled) { background-color: #DCFCE7; }
+                    .ekids-kd-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+                    .ekids-kd-step-input {
+                        width: 50px !important;
+                        height: 100% !important;
+                        border: none !important;
+                        border-left: 1px solid #DCFCE7 !important;
+                        border-right: 1px solid #DCFCE7 !important;
+                        border-radius: 0 !important;
+                        font-size: 17px !important;
                         font-weight: 800 !important;
-                        color: #16A34A !important;
+                        color: #15803D !important;
+                        background-color: #FFFFFF !important;
                         text-align: center !important;
-                        background: #FFFFFF !important;
-                        border: 1.5px solid #CBD5E1 !important;
-                        border-radius: 8px !important;
-                        padding: 2px !important;
+                        padding: 0 !important;
                         outline: none !important;
                     }
-                    .score-input-wrapper input.o_input:focus {
-                        border-color: #16A34A !important;
-                        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15) !important;
+                    .ekids-kd-step-input::-webkit-outer-spin-button,
+                    .ekids-kd-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+                    .ekids-kd-step-input[type=number] { -moz-appearance: textfield; }
+
+                    .kd-denom-pill {
+                        height: 38px;
+                        display: inline-flex;
+                        align-items: center;
+                        padding: 0 12px;
+                        background-color: #F8FAFC;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #334155;
                     }
-                    .score-denominator-text {
-                        font-size: 15px;
+                    .kd-rate-display {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        background: #F8FAFC;
+                        border: 1px solid #E2E8F0;
+                        padding: 8px 14px;
+                        border-radius: 10px;
+                    }
+                    .kd-rate-pill {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                        padding: 5px 12px;
+                        border-radius: 8px;
+                        font-size: 13px;
                         font-weight: 700;
-                        color: #475569;
-                        white-space: nowrap;
                     }
-                    .score-panel-divider {
-                        width: 1px;
-                        height: 52px;
-                        background-color: #E2E8F0;
+                    .rate-pill-green { background-color: #DCFCE7; color: #166534; }
+                    .rate-pill-amber { background-color: #FEF3C7; color: #92400E; }
+                    .rate-pill-red   { background-color: #FEE2E2; color: #991B1B; }
+
+                    /* 4. KHỐI 3 NÚT QUYẾT ĐỊNH: ÉP CỨNG 1 HÀNG NGANG 3 CỘT BẰNG NHAU */
+                    .kd-decision-card {
+                        background: #FFFFFF;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 12px;
+                        padding: 14px 16px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                    }
+                    .custom_ketqua_3btns {
+                        width: 100% !important;
+                        display: block !important;
+                    }
+                    /* Nhắm tới cả wrapper ngoài lẫn thẻ div.d-flex.flex-wrap bên trong widget Odoo 18 */
+                    .custom_ketqua_3btns .o_field_selection_badge,
+                    .custom_ketqua_3btns .o_field_selection_badge .d-flex {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        flex-wrap: nowrap !important;
+                        align-items: stretch !important;
+                        justify-content: space-between !important;
+                        gap: 10px !important;
+                        width: 100% !important;
+                    }
+                    .custom_ketqua_3btns .o_selection_badge {
+                        flex: 1 1 0 !important;
+                        min-width: 0 !important;
+                        width: 33.33% !important;
+                        margin: 0 !important;
+                        border-radius: 10px !important;
+                        padding: 11px 8px !important;
+                        font-size: 15px !important;
+                        font-weight: 800 !important;
+                        letter-spacing: 0.3px;
+                        border: 1.5px solid #E2E8F0 !important;
+                        background-color: #F8FAFC !important;
+                        color: #475569 !important;
+                        cursor: pointer;
+                        text-align: center;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        gap: 3px;
+                        line-height: 1.3 !important;
+                        transition: all 0.16s ease !important;
+                    }
+                    .custom_ketqua_3btns .o_selection_badge::after {
+                        font-size: 12px !important;
+                        font-weight: 400 !important;
+                        color: #64748B;
+                        line-height: 1.35;
+                        white-space: normal;
                     }
 
-                    /* 4. Nhãn tiêu đề các ô nhập text */
-                    .kh-section-label {
-                        font-size: 11px;
-                        font-weight: 700;
-                        color: #475569;
-                        text-transform: uppercase;
-                        margin-bottom: 4px;
+                    .custom_ketqua_3btns span.o_selection_badge[value='"0"'] {
+                        display: none !important;
+                    }
+
+                    /* NÚT 1: ĐẠT (Pastel Xanh ngọc) */
+                    .custom_ketqua_3btns span.o_selection_badge[value='"1"']::after {
+                        content: "Trẻ đạt từ 80% trở lên";
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"1"']:hover,
+                    .custom_ketqua_3btns span.o_selection_badge[value='"1"'].active {
+                        background-color: #ECFDF5 !important;
+                        border: 2px solid #16A34A !important;
+                        color: #15803D !important;
+                        box-shadow: 0 3px 10px rgba(22, 163, 74, 0.12) !important;
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"1"'].active::after {
+                        color: #166534 !important;
+                        font-weight: 600 !important;
+                    }
+
+                    /* NÚT -1: CHUYỂN (Pastel Vàng kem dịu mắt) */
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"']::after {
+                        content: "Dưới 80%, chuyển tháng sau";
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"']:hover,
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"'].active {
+                        background-color: #FFFBEB !important;
+                        border: 2px solid #D97706 !important;
+                        color: #B45309 !important;
+                        box-shadow: 0 3px 10px rgba(217, 119, 6, 0.12) !important;
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-1"'].active::after {
+                        color: #92400E !important;
+                        font-weight: 600 !important;
+                    }
+
+                    /* NÚT -2: DỪNG (Pastel Đỏ hồng dịu) */
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"']::after {
+                        content: "Dưới 80%, dừng mục tiêu này";
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"']:hover,
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"'].active {
+                        background-color: #FEF2F2 !important;
+                        border: 2px solid #DC2626 !important;
+                        color: #B91C1C !important;
+                        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.12) !important;
+                    }
+                    .custom_ketqua_3btns span.o_selection_badge[value='"-2"'].active::after {
+                        color: #991B1B !important;
+                        font-weight: 600 !important;
+                    }
+
+                    /* BANNER THÔNG BÁO ĐỘNG NHẸ NHÀNG */
+                    .kd-status-banner {
+                        border-radius: 8px;
+                        padding: 8px 12px;
+                        font-size: 13px !important;
+                        font-weight: 600;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .banner-amber { background-color: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+                    .banner-red   { background-color: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+
+                    /* 5. LƯỚI 2 CỘT GHI CHÚ VÀ ĐỊNH HƯỚNG ĐỒNG BỘ */
+                    .kd-notes-grid {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 12px;
+                        width: 100%;
+                    }
+                    .kd-note-card {
+                        background: #FFFFFF;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 12px;
+                        padding: 12px 14px;
+                        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+                    }
+                    .kd-note-card textarea.o_input,
+                    .kd-note-card .o_field_html .note-editable {
+                        border: 1px solid #CBD5E1 !important;
+                        border-radius: 8px !important;
+                        padding: 8px 10px !important;
+                        font-size: 13.5px !important;
+                        line-height: 1.45 !important;
+                        min-height: 76px !important;
+                        background-color: #F8FAFC !important;
+                    }
+                    .kd-note-card textarea.o_input:focus,
+                    .kd-note-card .o_field_html .note-editable:focus {
+                        background-color: #FFFFFF !important;
+                        border-color: #2563EB !important;
+                    }
+                    .kd-note-card .o-we-toolbar,
+                    .kd-note-card .note-toolbar,
+                    .kd-note-card .o_field_html .oe-toolbar {
+                        display: none !important;
+                    }
+
+                    @media (max-width: 768px) {
+                        .o_kd_modern_popup { padding: 10px 12px !important; }
+                        .kd-metrics-grid { grid-template-columns: 1fr !important; }
+                        .custom_ketqua_3btns .o_field_selection_badge,
+                        .custom_ketqua_3btns .o_field_selection_badge .d-flex {
+                            flex-wrap: wrap !important;
+                        }
+                        .custom_ketqua_3btns .o_selection_badge {
+                            flex: 1 1 100% !important;
+                            width: 100% !important;
+                        }
+                        .kd-notes-grid { grid-template-columns: 1fr !important; }
+                        .kd-score-card { flex-direction: column; align-items: stretch; }
+                        .kd-rate-display { justify-content: space-between; }
                     }
                 </style>
 
-                <!-- ================= 1. HEADER: TÊN MỤC TIÊU ================= -->
-                <div class="kh-compact-header-row">
-                    <div class="kh-compact-target-title">
-                        <i class="fa fa-bullseye text-primary me-1.5"/>
-                        <span>Mục tiêu: </span>
-                        <field name="name" readonly="1" class="text-primary fw-bold"/>
+                <!-- 1. THÔNG TIN MỤC TIÊU VÀ 2 CHỈ SỐ ĐỐI CHIẾU -->
+                <div class="kd-hero-card">
+                    <div class="kd-goal-header">
+                        <div class="kd-goal-icon">
+                            <i class="fa fa-bullseye"/>
+                        </div>
+                        <div class="kd-goal-title">
+                            <span style="color: #64748B; font-weight: 600; font-size: 11.5px; display: block; text-transform: uppercase; letter-spacing: 0.4px;">Mục tiêu can thiệp</span>
+                            <field name="name" readonly="1" class="text-dark"/>
+                        </div>
+                    </div>
+
+                    <div class="kd-metrics-grid">
+                        <!-- Cột 1: Dữ liệu đầu vào -->
+                        <div class="kd-metric-box box-baseline">
+                            <div class="kd-m-label" style="color: #0F766E;">
+                                <i class="fa fa-crosshairs"/>
+                                <span>Dữ liệu đầu vào</span>
+                            </div>
+                            <div class="kd-m-val-group">
+                                <span class="kd-m-number" style="color: #0F766E;">
+                                    <field name="tyle_thu" readonly="1"/>%
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Cột 2: Giáo viên đánh giá -->
+                        <div class="kd-metric-box box-teacher">
+                            <div class="kd-m-label" style="color: #334155;">
+                                <i class="fa fa-user text-primary"/>
+                                <span>Giáo viên can thiệp</span>
+                            </div>
+                            <div class="kd-m-val-group">
+                                <span class="kd-m-number" style="color: #0F172A;">
+                                    <field name="tyle_canthiep" readonly="1"/>%
+                                </span>
+
+                                <span invisible="tyle_canthiep &lt; 80" class="kd-status-chip chip-dat">
+                                    <i class="fa fa-check-circle"/> Đạt
+                                </span>
+
+                                <span invisible="tyle_canthiep &lt;= 0 or tyle_ketqua &gt;= 80" class="kd-status-chip chip-hinhthanh">
+                                    <i class="fa fa-adjust"/> Đang hình thành
+                                </span>
+
+                                <span invisible="tyle_canthiep &gt; 0" class="kd-status-chip chip-chuadat">
+                                    <i class="fa fa-times-circle"/> Chưa đạt
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- ================= 2. KHỐI 3 NÚT TO RÕ RÀNG TRÊN CÙNG ================= -->
-                <div class="kh-big-actions-container shadow-sm">
-                    <div class="kh-big-actions-title">Kết luận [kiểm Duyệt] cuối cùng:</div>
+                <!-- 2. HƯỚNG DẪN NGHIỆP VỤ (THU GỌN NHẸ NHÀNG) -->
+                <details class="kd-guide-details">
+                    <summary>
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="fa fa-info-circle"/>
+                            <span>Hướng dẫn Quản lý chuyên môn đánh giá lại kết quả can thiệp của trẻ (cuối kế hoạch)</span>
+                        </span>
+                        <i class="fa fa-chevron-down"/>
+                    </summary>
+                    <div class="kd-guide-body">
+                        <div>• <strong>Tỷ lệ kiểm tra thực tế ≥ 80%:</strong> Chọn <strong>ĐẠT</strong> (Trẻ hoàn thành mục tiêu trong tháng).</div>
+                        <div>• <strong>Tỷ lệ dưới 80%:</strong> Chọn <strong>CHUYỂN</strong> (tiếp tục can thiệp tháng sau) hoặc <strong>DỪNG</strong> (ngừng mục tiêu nếu quá sức với trẻ).</div>
+                        <div class="mt-1 text-warning fw-semibold">
+                            <i class="fa fa-exclamation-triangle me-1"/>Nếu Quản lý chuyên môn không đánh giá, hệ thống tự động lấy theo kết quả can thiệp của giáo viên là kết quả cuôi cùng.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 3. CHẤM ĐIỂM THỰC TẾ DỰ GIỜ -->
+                <div class="kd-score-card">
+                    <div>
+                        <div class="kd-section-hdr">
+                            <i class="fa fa-check-square-o text-primary"/>
+                            <span>1. Xác nhận số lần trẻ hoàn thành/ số lần thử </span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="solan_kiemduyet_dat" widget="ekids_trial_stepper" nolabel="1"/>
+                            <span class="text-muted fw-bold" style="font-size: 16px;">/</span>
+                            <div class="kd-denom-pill">
+                                <field name="solan_thu" readonly="1" class="me-1"/> Lần thử
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kd-rate-display">
+                        <div>
+                            <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Tỷ lệ thực tế</div>
+                            <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                                <field name="tyle_kiemduyet" readonly="1"/>%
+                            </div>
+                        </div>
+
+                        <div>
+                            <span invisible="tyle_kiemduyet &lt; 80" class="kd-rate-pill rate-pill-green">
+                                <i class="fa fa-check-circle"/> Đủ chuẩn Đạt (≥ 80%)
+                            </span>
+
+                            <span invisible="tyle_kiemduyet &gt; 0" class="kd-rate-pill rate-pill-red">
+                                <i class="fa fa-times-circle"/> Chưa đạt (0%)
+                            </span>
+
+                            <span invisible="tyle_kiemduyet &lt;= 0 or tyle_kiemduyet &gt;= 80" class="kd-rate-pill rate-pill-amber">
+                                <i class="fa fa-adjust"/> Đang hình thành (dưới 80%)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. QUYẾT ĐỊNH KIỂM DUYỆT -->
+                <div class="kd-decision-card">
+                    <div class="kd-section-hdr">
+                        <i class="fa fa-gavel text-primary"/>
+                        <span>2. Xác nhận kết quả can thiệp của [Mục tiêu] đối với trẻ</span>
+                    </div>
+
                     <div class="custom_ketqua_3btns">
                         <field name="trangthai_kiemduyet" widget="selection_badge" nolabel="1"/>
                     </div>
 
-                    <!-- GHI CHÚ ĐỎ KHI CHỌN CHUYỂN (-) -->
-                    <div invisible="trangthai_kiemduyet != '-1'" class="note-alert-red mt-1">
-                        <i class="fa fa-arrow-right-arrow-left me-1"/>
-                        <span>Mục tiêu sẽ được chuyển sang tháng sau tiếp tục can thiệp.</span>
+                    <div invisible="trangthai_kiemduyet != '1' or tyle_kiemduyet &gt;= 80" class="kd-status-banner banner-amber">
+                        <i class="fa fa-exclamation-triangle text-warning" style="font-size: 15px;"/>
+                        <span>Lưu ý: Tỷ lệ kiểm tra hiện tại đang dưới 80%, vui lòng kiểm tra lại số lần đạt trước khi chốt ĐẠT.</span>
                     </div>
 
-                    <!-- GHI CHÚ ĐỎ KHI CHỌN DỪNG (-) -->
-                    <div invisible="trangthai_kiemduyet != '-2'" class="note-alert-red mt-1">
-                        <i class="fa fa-ban me-1"/>
-                        <span>Mục tiêu sẽ dừng lại không tiếp tục tiến hành can thiệp trong các tháng tiếp.</span>
-                    </div>
-                </div>
-
-                <!-- ================= 3. KHỐI NHẬP SỐ LẦN ĐẠT & TỶ LỆ HOÀN THÀNH ================= -->
-                <div class="kh-score-highlight-panel">
-                    <!-- Cột trái: Ô nhập số lần đạt nổi bật -->
-                    <div class="d-flex flex-column gap-1.5">
-                        <div class="text-muted fw-bold small text-uppercase d-flex align-items-center gap-1.5" style="font-size: 11px; letter-spacing: 0.4px;">
-                            <i class="fa fa-pen-to-square text-primary"/>
-                            <span>Số lần kiểm tra đạt (+)/ lần thử:</span>
-                        </div>
-
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="score-input-wrapper">
-                                <field name="solan_kiemduyet_dat" nolabel="1"/>
-                                <div class="score-denominator-text">
-                                    / <span class="fw-bolder text-dark fs-5"><field name="solan_thu" readonly="1"/></span> lần thử
-                                </div>
-                            </div>
-                        </div>
-
-                        <div invisible="trangthai_kiemduyet != '1'" class="text-success fw-bold d-flex align-items-center gap-1 mt-0.5" style="font-size: 11px;">
-                            <i class="fa fa-circle-check"/>
-                            <span>Yêu cầu đạt chuẩn: từ 8/10 (≥ 80%)</span>
-                        </div>
+                    <div invisible="trangthai_kiemduyet != '-1'" class="kd-status-banner banner-amber">
+                        <i class="fa fa-arrow-circle-right text-warning" style="font-size: 15px;"/>
+                        <span>Mục tiêu sẽ được chuyển sang kế hoạch tháng tiếp theo để tiếp tục can thiệp.</span>
                     </div>
 
-                    <!-- Đường vạch kẻ phân cách giữa 2 cột -->
-                    <div class="score-panel-divider d-none d-sm-block"/>
-
-                    <!-- Cột phải: Tỷ lệ % và Badge phân loại -->
-                    <div class="d-flex flex-column align-items-end justify-content-center gap-1">
-                        <div class="text-muted fw-bold small text-uppercase" style="font-size: 11px; letter-spacing: 0.4px;">
-                            Tỷ lệ đạt(+):
-                        </div>
-
-                        <div class="d-flex align-items-center gap-2.5">
-                            <span class="fw-bolder" style="font-size: 26px; color: #0F172A; line-height: 1;">
-                                <field name="tyle_kiemduyet" readonly="1"/>%
-                            </span>
-
-                            <span invisible="tyle_kiemduyet &lt; 80"
-                                  class="badge bg-success text-white px-3 py-2 fw-bold"
-                                  style="font-size: 11.5px; border-radius: 8px;">
-                                <i class="fa fa-check me-1"/>Đạt( cần đảm bảo ≥ 80%)
-                            </span>
-
-                            <span invisible="tyle_kiemduyet &gt;= 80"
-                                  class="badge text-white px-3 py-2 fw-bold"
-                                  style="background-color: #F59E0B; font-size: 11.5px; border-radius: 8px;">
-                                <i class="fa fa-clock-rotate-left me-1"/>Chưa đạt (&lt; 80%) trẻ mới đang hình thành
-                            </span>
-                        </div>
+                    <div invisible="trangthai_kiemduyet != '-2'" class="kd-status-banner banner-red">
+                        <i class="fa fa-ban text-danger" style="font-size: 15px;"/>
+                        <span>Mục tiêu sẽ dừng lại, không tiến hành can thiệp ở tháng tiếp theo nữa.</span>
                     </div>
                 </div>
 
-                <!-- ================= 4. KHU VỰC MÔ TẢ TIẾN TRÌNH ================= -->
-                <div class="w-100 d-flex flex-column mt-1">
-                    <div class="kh-section-label">Ghi chú lại nội dung kiểm tra lại</div>
-                    <field name="ghichu_kiemduyet"
-                           nolabel="1"
-                           placeholder="Nhập ghi chú hoặc biểu hiện lâm sàng cụ thể của trẻ trong tháng..."
-                           style="width: 100%; min-height: 80px;"/>
+                <!-- 5. GHI CHÚ VÀ ĐỊNH HƯỚNG -->
+                <div class="kd-notes-grid">
+                    <div class="kd-note-card">
+                        <div class="kd-section-hdr">
+                            <i class="fa fa-pencil-square-o text-primary"/>
+                            <span>3. Ghi chú Quản lý chuyên môn</span>
+                        </div>
+                        <field name="ghichu_kiemduyet"
+                               nolabel="1"
+                               placeholder="Nhập biểu hiện thực tế của trẻ trong buổi dự giờ..."
+                               style="width: 100%;"/>
+                    </div>
+
+                    <div class="kd-note-card">
+                        <div class="kd-section-hdr">
+                            <i class="fa fa-compass text-success"/>
+                            <span>4. Ý kiến / Định hướng tháng sau với mục tiêu này</span>
+                        </div>
+                        <field name="dinhhuong_kiemduyet"
+                               nolabel="1"
+                               placeholder="Ví dụ: Khái quát hóa tại gia đình, duy trì sang tháng sau..."
+                               style="width: 100%;"/>
+                    </div>
                 </div>
 
-                <!-- ================= 5. KHU VỰC Ý KIẾN / ĐỊNH HƯỚNG ================= -->
-                <div class="w-100 d-flex flex-column mt-1">
-                    <div class="kh-section-label">Ý kiến / Định hướng can thiệp:</div>
-                    <field name="dinhhuong_kiemduyet"
-                           nolabel="1"
-                           placeholder="Gợi ý định hướng: Khái quát hóa tại gia đình, tiếp tục duy trì sang tháng sau, thay đổi phương pháp can thiệp..."
-                           style="width: 100%; min-height: 80px;"/>
-                </div>
-
-                <!-- ================= FOOTER NÚT LƯU & ĐÓNG ================= -->
-                <footer class="mt-2 pt-2 border-top d-flex justify-content-end gap-2">
-                    <button string="Lưu &amp; Đóng" special="save" class="btn btn-primary fw-bold px-3"/>
-                    <button string="Đóng" class="btn btn-secondary px-3" special="cancel"/>
+                <!-- FOOTER -->
+                <footer class="pt-2 border-top d-flex justify-content-end gap-2">
+                    <button string="Lưu kết quả" special="save" class="btn btn-primary fw-bold px-4" style="font-size: 14px; height: 38px; border-radius: 8px;"/>
+                    <button string="Đóng" class="btn btn-light border px-4" special="cancel" style="font-size: 14px; height: 38px; border-radius: 8px;"/>
                 </footer>
 
             </form>
         </field>
     </record>
-
-
-
-
     <record model="ir.ui.view" id="ekids_canthiep.kehoach_muctieu_gv_tu_taomoi_form">
         <field name="name">ekids.kehoach_muctieu.form.super.compact</field>
         <field name="model">ekids.kehoach_muctieu</field>
@@ -966,43 +1261,105 @@
         </field>
     </record>
 
+
     <record id="ekids_canthiep.kehoach_muctieu_bientap_tyle_thu_form" model="ir.ui.view">
         <field name="name">ekids.kehoach_muctieu.capnhat_tyle.form</field>
         <field name="model">ekids.kehoach_muctieu</field>
         <field name="priority">999</field>
         <field name="arch" type="xml">
             <form string="Kết quả thử nghiệm" class="o_micro_trial_dialog">
-                <sheet class="p-2 p-md-3 bg-white">
+                <sheet class="p-3 bg-white">
                     <style>
-                        /* 🌟 1. ÉP MODAL KHÔNG BỊ TOÀN MÀN HÌNH TRÊN MOBILE */
+                        /* 1. CONTAINER MODAL CHUẨN GỌN TRÊN MỌI THIẾT BỊ */
                         .modal-dialog:has(.o_micro_trial_dialog),
                         .o_dialog:has(.o_micro_trial_dialog),
                         .o_dialog_container:has(.o_micro_trial_dialog) .modal-dialog {
-                            max-width: 360px !important;
-                            margin: 12vh auto auto auto !important;
+                            max-width: 440px !important;
+                            margin: 10vh auto auto auto !important;
                             height: auto !important;
-                            min-height: auto !important;
                         }
 
-                        /* Ép nội dung modal content ôm khít, không dãn 100vh */
                         .modal-dialog:has(.o_micro_trial_dialog) .modal-content,
                         .o_dialog:has(.o_micro_trial_dialog) .modal-content {
-                            height: auto !important;
-                            min-height: auto !important;
-                            border-radius: 14px !important;
+                            border-radius: 16px !important;
+                            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1) !important;
                             overflow: hidden !important;
-                            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+                            border: 1px solid #E2E8F0 !important;
                         }
 
                         .modal-dialog:has(.o_micro_trial_dialog) .modal-body,
                         .o_dialog:has(.o_micro_trial_dialog) .modal-body {
-                            padding: 0.5rem !important;
-                            height: auto !important;
-                            min-height: auto !important;
-                            flex: none !important;
+                            padding: 1.1rem !important;
                         }
 
-                        /* Tắt mũi tên tăng giảm số mặc định */
+                        /* 2. THÔNG BÁO BAN ĐẦU - PHONG CÁCH SOFT BANNER */
+                        .soft-notice-card {
+                            background: #FFFFFF !important;
+                            border: 1.5px solid #F59E0B !important;
+                            border-radius: 12px !important;
+                            padding: 10px 12px !important;
+                            margin-bottom: 14px !important;
+                            display: flex !important;
+                            gap: 10px !important;
+                            align-items: flex-start !important;
+                        }
+
+                        .soft-icon-badge {
+                            background-color: #FEF3C7 !important;
+                            color: #D97706 !important;
+                            width: 36px !important;
+                            height: 36px !important;
+                            min-width: 36px !important;
+                            border-radius: 9px !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            font-size: 16px !important;
+                        }
+
+                        .notice-content {
+                            flex: 1 !important;
+                        }
+
+                        .notice-title {
+                            font-size: 13px !important;
+                            font-weight: 800 !important;
+                            color: #9A3412 !important;
+                            text-transform: uppercase !important;
+                            letter-spacing: 0.2px !important;
+                            margin-bottom: 2px !important;
+                            line-height: 1.3 !important;
+                        }
+
+                        .notice-desc {
+                            font-size: 12px !important;
+                            line-height: 1.4 !important;
+                            color: #4B5563 !important;
+                        }
+
+                        /* 🌟 3. KHỐI CARD BAO TOÀN BỘ PHẦN NHẬP LIỆU BÊN DƯỚI (ẤN TƯỢNG  RÕ RÀNG) */
+                        .input-zone-card {
+                            background: #F8FAFC !important;
+                            border: 1px solid #E2E8F0 !important;
+                            border-radius: 12px !important;
+                            padding: 12px 14px 14px 14px !important;
+                            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+                        }
+
+                        .zone-badge-label {
+                            font-size: 11px !important;
+                            font-weight: 700 !important;
+                            color: #64748B !important;
+                            text-transform: uppercase !important;
+                            letter-spacing: 0.4px !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            gap: 5px !important;
+                            margin-bottom: 10px !important;
+                        }
+
+                        /* Tắt nút spin mặc định của thẻ number */
                         .o_micro_trial_dialog input::-webkit-outer-spin-button,
                         .o_micro_trial_dialog input::-webkit-inner-spin-button {
                             -webkit-appearance: none;
@@ -1012,117 +1369,157 @@
                             -moz-appearance: textfield;
                         }
 
-                        /* 🌟 2. THU GỌN KÍCH THƯỚC Ô NHẬP ĐỂ VỪA VẶN MÀN HÌNH ĐIỆN THOẠI */
+                        /* Ô NHẬP LIỆU: BÓNG MỜ  VIỀN SẮC NÉT */
                         .box-trial-green input {
-                            font-size: 22px !important;
+                            font-size: 24px !important;
                             font-weight: 800 !important;
                             text-align: center !important;
-                            width: 72px !important;
-                            height: 44px !important;
-                            color: #16A34A !important;
-                            background: #F0FDF4 !important;
-                            border: 1.5px solid #86EFAC !important;
-                            border-radius: 8px !important;
+                            width: 76px !important;
+                            height: 48px !important;
+                            color: #15803D !important;
+                            background: #FFFFFF !important;
+                            border: 2px solid #86EFAC !important;
+                            border-radius: 10px !important;
+                            box-shadow: 0 2px 4px rgba(22, 163, 74, 0.08) !important;
+                            transition: all 0.2s ease !important;
                             padding: 0 !important;
+                        }
+                        .box-trial-green input:focus {
+                            border-color: #22C55E !important;
+                            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2) !important;
                         }
 
                         .box-trial-gray input {
-                            font-size: 22px !important;
+                            font-size: 24px !important;
                             font-weight: 800 !important;
                             text-align: center !important;
-                            width: 72px !important;
-                            height: 44px !important;
+                            width: 76px !important;
+                            height: 48px !important;
                             color: #1E293B !important;
                             background: #FFFFFF !important;
-                            border: 1.5px solid #CBD5E1 !important;
-                            border-radius: 8px !important;
+                            border: 2px solid #CBD5E1 !important;
+                            border-radius: 10px !important;
+                            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04) !important;
+                            transition: all 0.2s ease !important;
                             padding: 0 !important;
                         }
+                        .box-trial-gray input:focus {
+                            border-color: #64748B !important;
+                            box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.2) !important;
+                        }
 
-                        /* Huy hiệu tỷ lệ % */
+                        /* HUY HIỆU TỶ LỆ DẠNG CAPSULE */
                         .badge-pill-capsule .o_field_widget {
                             display: inline-flex !important;
                             align-items: center !important;
                             justify-content: center !important;
                             font-size: 16px !important;
                             font-weight: 800 !important;
-                            min-width: 62px !important;
-                            height: 40px !important;
-                            border-radius: 20px !important;
+                            min-width: 66px !important;
+                            height: 46px !important;
+                            border-radius: 23px !important;
                             border: none !important;
                             margin: 0 !important;
-                            padding: 0 6px !important;
+                            padding: 0 8px !important;
+                            box-shadow: 0 2px 5px rgba(0,0,0,0.06) !important;
                         }
 
                         .badge-pill-capsule .o_field_widget::after {
                             content: "%";
-                            font-size: 13px;
-                            font-weight: 700;
-                            margin-left: 1px;
+                            font-size: 12px;
+                            font-weight: 800;
+                            margin-left: 2px;
                         }
 
-                        /* CSS riêng cho mobile để modal nằm gọn giữa màn hình */
                         @media (max-width: 576px) {
                             .modal-dialog:has(.o_micro_trial_dialog) {
-                                max-width: 92% !important;
-                                margin: 15vh auto !important;
+                                max-width: 95% !important;
+                                margin: 8vh auto auto auto !important;
+                            }
+
+                            .box-trial-green input,
+                            .box-trial-gray input {
+                                width: 68px !important;
+                                height: 44px !important;
+                                font-size: 20px !important;
                             }
                         }
                     </style>
 
-                    <!-- DÒNG NHẬP LIỆU CHÍNH CĂN GIỮA VỪA KHÍT MOBILE -->
-                    <div class="d-flex align-items-center justify-content-center pt-2 pb-1" style="gap: 8px;">
+                    <!-- KHỐI 1: THÔNG BÁO MỀM MẠI -->
+                    <div class="soft-notice-card w-100">
+                        <div class="soft-icon-badge">
+                            <i class="fa fa-bullhorn"/>
+                        </div>
+                        <div class="notice-content">
+                            <div class="notice-title">
+                                XÁC ĐỊNH MỨC ĐỘ BAN ĐẦU CỦA TRẺ VỚI MỤC TIÊU NÀY
+                            </div>
+                            <div class="notice-desc">
+                                Giáo viên nhập <strong>số lần đạt/số lần thử với mục tiêu này</strong> nhằm xác định mức độ ban đầu của trẻ. Nếu không thử mặc định mức độ ban đầu của trẻ là <strong style="red">0%</strong> (tức <strong>chưa đạt được lần nào</strong> trên <strong>10 lần thử)</strong>.
+                            </div>
+                        </div>
+                    </div>
 
-                        <!-- Cột 1: SỐ LẦN ĐẠT (+) -->
-                        <div class="d-flex flex-column align-items-center" style="width: 76px;">
-                            <span class="fw-bold text-success text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px;">
-                                Số lần đạt(+)
-                            </span>
-                            <field name="solan_thu_dat" nolabel="1" class="box-trial-green"/>
+                    <!-- 🌟 KHỐI 2: VÙNG CARD NHẬP LIỆU GOM CỤM CHUYÊN NGHIỆP -->
+                    <div class="input-zone-card w-100">
+                        <div class="zone-badge-label">
+                            <i class="fa fa-sliders text-primary"/>
+                            <span>MỨC ĐỘ BAN ĐẦU VỚI MỤC TIÊU NÀY CỦA TRẺ</span>
                         </div>
 
-                        <!-- Dấu gạch chéo / -->
-                        <div class="text-secondary fw-light d-flex align-items-center justify-content-center"
-                             style="font-size: 26px; height: 44px; margin-top: 15px; user-select: none; color: #94A3B8 !important;">
-                            /
-                        </div>
+                        <div class="d-flex align-items-center justify-content-center gap-2 w-100">
+                            <!-- Cột 1: SỐ LẦN ĐẠT (+) -->
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="fw-bold text-success text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px;">
+                                    Số lần thử đạt
+                                </span>
+                                <field name="solan_thu_dat" nolabel="1" class="box-trial-green"/>
+                            </div>
 
-                        <!-- Cột 2: SỐ LẦN THỬ -->
-                        <div class="d-flex flex-column align-items-center" style="width: 76px;">
-                            <span class="fw-bold text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px; color: #475569 !important;">
-                                Số lần thử
-                            </span>
-                            <field name="solan_thu" nolabel="1" class="box-trial-gray"/>
-                        </div>
+                            <!-- Dấu gạch chéo / -->
+                            <div class="text-secondary fw-bold d-flex align-items-center justify-content-center"
+                                 style="font-size: 26px; height: 48px; margin-top: 15px; user-select: none; color: #94A3B8 !important;">
+                                /
+                            </div>
 
-                        <!-- Mũi tên -> -->
-                        <div class="d-flex align-items-center justify-content-center"
-                             style="font-size: 15px; height: 44px; margin-top: 15px;">
-                            <i class="fa fa-arrow-right" style="color: #64748B !important;"/>
-                        </div>
+                            <!-- Cột 2: SỐ LẦN THỬ -->
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="fw-bold text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px; color: #475569 !important;">
+                                    Số lần thử
+                                </span>
+                                <field name="solan_thu" nolabel="1" class="box-trial-gray"/>
+                            </div>
 
-                        <!-- Cột 3: TỶ LỆ -->
-                        <div class="d-flex flex-column align-items-center badge-pill-capsule" style="width: 66px;">
-                            <span class="fw-bold text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px; color: #475569 !important;">
-                                Đạt tỷ lệ
-                            </span>
-                            <div class="d-flex align-items-center justify-content-center" style="height: 44px;">
-                                <field name="tyle_thu"
-                                       nolabel="1"
-                                       readonly="1"
-                                       widget="badge"
-                                       decoration-success="tyle_thu &gt;= 80"
-                                       decoration-warning="tyle_thu &gt; 0 and tyle_thu &lt; 80"
-                                       decoration-danger="tyle_thu == 0"/>
+                            <!-- Mũi tên -> -->
+                            <div class="d-flex align-items-center justify-content-center"
+                                 style="font-size: 16px; height: 48px; margin-top: 15px;">
+                                <i class="fa fa-arrow-right" style="color: #64748B !important;"/>
+                            </div>
+
+                            <!-- Cột 3: TỶ LỆ ĐẠT -->
+                            <div class="d-flex flex-column align-items-center badge-pill-capsule">
+                                <span class="fw-bold text-uppercase mb-1 text-nowrap" style="font-size: 10px; letter-spacing: 0.2px; color: #475569 !important;">
+                                    MỨC ĐỘ BAN ĐẦU
+                                </span>
+                                <div class="d-flex align-items-center justify-content-center" style="height: 48px;">
+                                    <field name="tyle_thu"
+                                           nolabel="1"
+                                           readonly="1"
+                                           widget="badge"
+                                           decoration-success="tyle_thu &gt;= 80"
+                                           decoration-warning="tyle_thu &gt; 0 and tyle_thu &lt; 80"
+                                           decoration-danger="tyle_thu == 0"/>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </sheet>
 
-                <!-- FOOTER NẰM NGAY DƯỚI KHUNG NHẬP LIỆU -->
+                <!-- FOOTER NÚT BẤM HIỆN ĐẠI -->
                 <footer class="d-flex justify-content-center gap-2 pb-3 pt-2 border-0 bg-white">
-                    <button string="Lưu" type="object" name="write" class="btn btn-primary fw-bold px-4 py-1.5 shadow-sm" special="save" style="min-width: 90px;"/>
-                    <button string="Đóng" class="btn btn-light border px-3 py-1.5" special="cancel" style="min-width: 80px;"/>
+                    <button string="Lưu kết quả" type="object" name="write" class="btn btn-primary fw-bold px-4 py-1.5 shadow-sm" special="save" style="min-width: 110px; border-radius: 8px; font-size: 13.5px;"/>
+                    <button string="Đóng" class="btn btn-light border px-3 py-1.5" special="cancel" style="min-width: 80px; border-radius: 8px; font-size: 13.5px; color: #64748B;"/>
                 </footer>
             </form>
         </field>

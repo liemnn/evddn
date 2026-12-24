@@ -18,6 +18,8 @@
     'data': [
         # 'security/ekids_security.xml',
         'security/ir.model.access.csv',
+        'security/ekids_security.xml',
+
         'wizard/chitieu_report.xml',
         'wizard/chitieu_thang.xml',
         'views/ekids_coso_view.xml',
@@ -28,6 +30,7 @@
 
         'views/ekids_baocao_chi_view.xml',
         'views/baocao/ekids_baocao_chi_template.xml',
+        'views/baocao/ekids_baocao_chi_thang_template.xml',
         'views/baocao/ekids_baocao_action.xml',
 
         'views/ekids_menu.xml',

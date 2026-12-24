@@ -103,8 +103,21 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
                                 compute="_compute_hocphi")
 
     tyle_giamhocphi = fields.Integer(string=" % Giảm",default=0)
-    dm_chinhsach_giam_id = fields.Many2one("ekids.hocphi_dm_chinhsach_giam",
-                                           string="Học sinh thuộc chính sách giảm học phí (nếu có)")
+    sotien_giamhocphi = fields.Float(string="Số tiền giảm", default=0)
+
+    ten_giamhocphi = fields.Html(string="Thông tin giảm", compute="_compute_ten_giamhocphi")
+
+
+    dm_chinhsach_giam_ids = fields.Many2many(
+        "ekids.hocphi_dm_chinhsach_giam",
+        "ekids_hocphi_chinhsach_rel",  # Đổi nhẹ tên bảng để tránh vướng khóa ngoại cũ còn sót
+        "hocphi_id",  # Cột 1: trỏ về ekids.hocsinh (id)
+        "chinhsach_id",  # Cột 2: trỏ về ekids.hocphi_dm_chinhsach_giam (id)
+        string="Các chính sách giảm học phí (nếu có)",
+    )
+
+
+
     is_giamhocphi_dacthu = fields.Boolean(string="Giảm học phí theo đặc thù",default=False)
 
     tyle_giamhocphi_bantru = fields.Integer(string=" % Giảm bán trú", default=0)
@@ -122,7 +135,13 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
                           store=True,compute="_compute_hocphi_phaidong")
 
     # làm access token  để chia sẻ
-    access_token = fields.Char(string="Thẻ truy cập nhanh")
+
+    access_token = fields.Char(
+        string="Thẻ truy cập nhanh",
+        readonly=True,
+        copy=False,
+        default=lambda self: str(uuid.uuid4())
+    )
     share_url = fields.Char("Chi sẻ phiếu thu Học phí(URL)", compute="_compute_share_url",store=True)
 
     is_dong_hocphi_theoky = fields.Boolean(compute="_compute_is_dong_hocphi_theoky")
@@ -142,6 +161,54 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
     qr_code_image = fields.Binary("QR Code Chuyển Khoản", compute="_compute_qr_code")
 
 
+    def func_tinhtoan_tyle_giamhocphi(self):
+        tyle_giamhocphi =0
+        dm_chinhsach_giam_ids = self.dm_chinhsach_giam_ids
+        if dm_chinhsach_giam_ids:
+            for cs in dm_chinhsach_giam_ids:
+                if cs.is_giam_theo_tyle == True:
+                    tyle_giamhocphi += cs.tyle_giam
+        return tyle_giamhocphi
+
+
+    def func_tinhtoan_sotien_giamhocphi(self):
+        sotien_giamhocphi =0
+        dm_chinhsach_giam_ids = self.dm_chinhsach_giam_ids
+        if dm_chinhsach_giam_ids:
+            for cs in dm_chinhsach_giam_ids:
+                if cs.is_giam_theo_tyle == False:
+                    sotien_giamhocphi += cs.tien
+        return sotien_giamhocphi
+
+    @api.depends(
+        'dm_chinhsach_giam_ids',
+        'dm_chinhsach_giam_ids.name',
+        'dm_chinhsach_giam_ids.is_giam_theo_tyle',
+        'dm_chinhsach_giam_ids.tyle_giam',
+        'dm_chinhsach_giam_ids.tien'
+    )
+    def _compute_ten_giamhocphi(self):
+        for rec in self:
+            if not rec.dm_chinhsach_giam_ids:
+                rec.ten_giamhocphi = "<span style='color: #94a3b8; font-style: italic; font-weight: normal;'>Không có chính sách miễn giảm</span>"
+                continue
+
+            items = []
+            for cs in rec.dm_chinhsach_giam_ids:
+                if cs.is_giam_theo_tyle:
+                    muc_giam = f"<span style='color: #dc2626; font-weight: normal;'>(-{cs.tyle_giam}%)</span>"
+                else:
+                    tien_str = f"{int(cs.tien):,}".replace(",", ".")
+                    muc_giam = f"<span style='color: #dc2626; font-weight: normal;'>(-{tien_str} vnđ)</span>"
+
+                # Dòng chữ thanh mảnh, giãn cách thoáng nhẹ
+                items.append(
+                    f"<div style='margin-bottom: 2px; line-height: 1.5; font-weight: normal; color: #475569;'>"
+                    f"• {cs.name} {muc_giam}"
+                    f"</div>"
+                )
+
+            rec.ten_giamhocphi = "".join(items)
     def _compute_ngay_nhaphoc(self):
         for rec in self:
             rec.ngay_nhaphoc = rec.hocsinh_id.ngay_nhaphoc
@@ -302,7 +369,9 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
     def _compute_share_url(self):
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         for rec in self:
-            rec.access_token = str(uuid.uuid4())
+            if not rec.access_token:
+                rec.access_token = str(uuid.uuid4())
+
             rec.share_url = rec.access_token and f"{base_url}/hocphi/{rec.access_token}" or False
 
 
@@ -336,7 +405,7 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
                 ('thang_id', '=', record.thang_id.id)
             ])
             if count >0:
-                raise ValidationError("Học sinh đã được tạo học phí tại tháng này. Vui lòng kiểm tra lại.")
+                raise ValidationError("Học sinh đã được tạo học phí tại tháng này. Vui lòng kiểm tra lại["+record.hocsinh_id.name+"]")
 
 
 
@@ -386,7 +455,7 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
             hp.hocphi_phaidong = hp.hocphi - hp.hocphi_giam
 
 
-    @api.depends("hocphi_bantru_ids", "hocphi_ca_ids", "hocphi_duoctru_ids","tyle_giamhocphi","is_giamhocphi_dacthu","tyle_giamhocphi_bantru","tyle_giamhocphi_ca")
+    @api.depends("hocphi_bantru_ids", "hocphi_ca_ids", "hocphi_duoctru_ids","tyle_giamhocphi","sotien_giamhocphi","is_giamhocphi_dacthu","tyle_giamhocphi_bantru","tyle_giamhocphi_ca")
     def _compute_hocphi_giam(self):
         for hp in self:
 
@@ -408,14 +477,19 @@ class HocPhi(models.Model,HocPhiThangAbstractModel):
                 hp._compute_hocphi()
             else:
                 # Giam theo tong khong chia tung khoan rieng
+
                 bantru = hp.func_hocphi_giam_bantru()
                 # tong giảm ca can thiệp
                 ca = hp.func_hocphi_giam_ca()
                 #tien_duoctru = hp.tien_duoctru
 
                 sotien_giam = ((bantru + ca) / 100) * hp.tyle_giamhocphi
+                # co giam so tien nua
+                sotien_giam = sotien_giam + hp.sotien_giamhocphi
                 hp.hocphi_giam = sotien_giam
                 hp._compute_hocphi()
+
+
 
 
 

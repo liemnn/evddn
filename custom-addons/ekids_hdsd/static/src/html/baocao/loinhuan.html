@@ -18,99 +18,192 @@
         body { background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; height: 100vh; display: flex; flex-direction: column; }
 
         /* --- TOP BAR --- */
-        .top-bar { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; flex-shrink: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.02);}
+        .top-bar { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; flex-shrink: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
         .top-left { display: flex; align-items: center; gap: 20px; }
-        .back-btn { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; color: var(--primary); text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: 0.2s; background: #EFF6FF; border: 1px solid #BFDBFE;}
-        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary);}
-        .header-title-right { font-weight: 700; font-size: 1rem; color: var(--primary); letter-spacing: 0.2px;}
+        .back-btn { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; color: var(--primary); text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: 0.2s; background: #EFF6FF; border: 1px solid #BFDBFE; }
+        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .top-right { display: flex; align-items: center; }
+        .header-title-right { font-weight: 700; font-size: 1rem; color: var(--primary); letter-spacing: 0.2px; }
 
         /* --- LAYOUT CHÍNH --- */
         .main-layout { display: flex; flex: 1; overflow: hidden; justify-content: center; }
-        .content-area { flex: 1; overflow-y: auto; padding: 40px; background-color: var(--bg-body); scroll-behavior: smooth; width: 100%;}
-        .doc-container { max-width: 1000px; margin: 0 auto; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color);}
+        .content-area { flex: 1; overflow-y: auto; padding: 32px 24px; background-color: var(--bg-body); scroll-behavior: smooth; width: 100%; }
+        .doc-container { max-width: 1080px; margin: 0 auto 40px; background: white; padding: 36px 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
 
-        .breadcrumb { font-size: 0.85rem; color: var(--text-sub); font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
-        .breadcrumb i { font-size: 0.7rem; } .breadcrumb span { color: var(--primary); }
+        .breadcrumb { font-size: 0.85rem; color: var(--text-sub); font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .breadcrumb i { font-size: 0.7rem; }
+        .breadcrumb span { color: var(--primary); }
 
-        .doc-header { margin-bottom: 30px; border-bottom: 2px solid #F1F5F9; padding-bottom: 20px; }
-        .doc-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;}
-        .doc-header p { font-size: 1.05rem; color: var(--text-sub); line-height: 1.6;}
+        .doc-header { margin-bottom: 22px; border-bottom: 2px solid #F1F5F9; padding-bottom: 18px; }
+        .doc-header h1 { font-size: 1.9rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px; letter-spacing: -0.5px; line-height: 1.3; }
+        .doc-header p { font-size: 1rem; color: var(--text-sub); line-height: 1.6; }
 
-        .doc-section { margin-bottom: 40px; }
-        .doc-section h2 { font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-        .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0;}
+        /* --- 4 TABS NỘI BỘ (KHÔNG SCROLL, XUỐNG DÒNG GỌN) --- */
+        .report-tab-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            background: #F1F5F9;
+            padding: 8px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            border: 1px solid var(--border-color);
+            overflow-x: visible;
+        }
+        .report-tab-btn {
+            width: 100%;
+            min-width: 0;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            padding: 11px 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            text-align: left;
+            line-height: 1.3;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            transition: all 0.2s ease;
+        }
+        .report-tab-btn i { flex-shrink: 0; font-size: 0.95rem; }
+        .report-tab-btn:hover { color: var(--primary); border-color: #93C5FD; background: #EFF6FF; }
+        .report-tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+        }
 
-        .doc-content { font-size: 1rem; color: #334155; line-height: 1.7; }
+        .report-tab-pane { display: none; animation: fadeIn 0.25s ease; }
+        .report-tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .doc-section { margin-bottom: 36px; }
+        .doc-section:last-child { margin-bottom: 0; }
+        .doc-section h2 { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 0.95rem; flex-shrink: 0; }
+
+        .doc-content { font-size: 0.98rem; color: #334155; line-height: 1.7; }
         .doc-content p { margin-bottom: 12px; }
         .doc-content ul { padding-left: 20px; margin-bottom: 16px; }
         .doc-content li { margin-bottom: 8px; }
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin: 18px 0 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         /* --- MOCKUP CSS --- */
-        .ui-mockup-box { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto;}
+        .ui-mockup-box { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; margin: 18px 0; overflow-x: auto; }
 
-        /* Dashboard Card */
-        .report-dash-card { width: 380px; background: white; border-radius: 16px; padding: 30px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin: 0 auto; max-width: 100%; text-align: center; border: 1px solid var(--border-color);}
-        .report-dash-card h3 { font-size: 1.4rem; color: #1E3A8A; margin-bottom: 5px; font-weight: 800;}
-        .report-dash-card p.subtitle { font-size: 0.95rem; color: var(--text-sub); margin-bottom: 25px;}
-        .report-dash-card p.desc { font-size: 0.85rem; color: #94A3B8; font-style: italic; margin-bottom: 20px;}
+        .report-dash-card { width: 380px; background: white; border-radius: 16px; padding: 30px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin: 0 auto; max-width: 100%; text-align: center; border: 1px solid var(--border-color); }
+        .report-dash-card h3 { font-size: 1.4rem; color: #1E3A8A; margin-bottom: 5px; font-weight: 800; }
+        .report-dash-card p.subtitle { font-size: 0.95rem; color: var(--text-sub); margin-bottom: 18px; }
+        .report-dash-card p.desc { font-size: 0.85rem; color: #94A3B8; font-style: italic; margin-bottom: 20px; }
 
-        .btn-large-blue { display: flex; align-items: center; justify-content: center; gap: 10px; background: #4F46E5; color: white; border-radius: 12px; padding: 15px; font-weight: 800; font-size: 1rem; margin-bottom: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); transition: 0.2s;}
-        .btn-large-blue:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4); }
-        .btn-large-outline { display: flex; align-items: center; justify-content: center; gap: 10px; background: #F8FAFC; color: #1E293B; border: 1px solid #CBD5E1; border-radius: 12px; padding: 15px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s;}
+        .btn-large-blue { display: flex; align-items: center; justify-content: center; gap: 10px; background: #4F46E5; color: white; border-radius: 12px; padding: 14px; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25); transition: 0.2s; }
+        .btn-large-blue:hover { transform: translateY(-2px); }
+        .btn-large-outline { display: flex; align-items: center; justify-content: center; gap: 10px; background: #F8FAFC; color: #1E293B; border: 1px solid #CBD5E1; border-radius: 12px; padding: 13px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
 
-        /* Modal Popup Chọn Thời Gian */
-        .mock-modal { background: white; width: 100%; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid var(--border-color); margin: 0 auto; max-width: 800px;}
-        .mock-modal-header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.1rem; color: var(--text-main); border-bottom: 1px solid var(--border-color);}
-        .mock-modal-body { padding: 30px; }
-        .mock-modal-footer { padding: 15px 20px; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; gap: 10px;}
+        .pulse-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+        .pulse-card { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; }
+        .pulse-card small { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-sub); display: block; }
+        .pulse-card strong { font-size: 1.25rem; font-weight: 800; color: #1E3A8A; display: block; margin: 6px 0 4px; }
+        .pulse-card span { font-size: 0.78rem; color: var(--c-green); font-weight: 600; }
+
+        .checklist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+        .checklist-item { background: #FFFFFF; border: 1px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: 10px; padding: 14px 16px; }
+        .checklist-item h4 { font-size: 0.95rem; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
+        .checklist-item p { font-size: 0.86rem; color: var(--text-sub); margin: 0; }
+
+        .mock-modal { background: white; width: 100%; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid var(--border-color); margin: 0 auto; max-width: 820px; }
+        .mock-modal-header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.1rem; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+        .mock-modal-body { padding: 28px; }
+        .mock-modal-footer { padding: 15px 20px; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; gap: 10px; }
 
         .time-filter-row { display: flex; gap: 40px; margin-top: 15px; }
         .time-filter-group { flex: 1; }
-        .time-filter-label { font-weight: 800; font-size: 0.85rem; color: var(--text-main); margin-bottom: 10px; display: block; text-transform: uppercase;}
-        .time-input-wrap { display: flex; align-items: flex-end; gap: 10px; font-size: 1.2rem; font-weight: 500; color: var(--text-main);}
-        .time-input { border: none; border-bottom: 1px solid #CBD5E1; font-size: 1.1rem; padding: 5px; outline: none; width: 100%; color: var(--text-main);}
-        .time-input:focus { border-color: var(--primary); }
+        .time-filter-label { font-weight: 800; font-size: 0.85rem; color: var(--text-main); margin-bottom: 10px; display: block; text-transform: uppercase; }
+        .time-input-wrap { display: flex; align-items: flex-end; gap: 10px; font-size: 1.2rem; font-weight: 500; color: var(--text-main); }
+        .time-input { border: none; border-bottom: 1px solid #CBD5E1; font-size: 1.1rem; padding: 5px; outline: none; width: 100%; color: var(--text-main); }
 
         .mock-btn { padding: 8px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; border: none; cursor: pointer; }
         .btn-save { background: #64748B; color: white; }
         .btn-cancel { background: #E2E8F0; color: var(--text-main); }
 
-        /* Bảng Báo cáo Lợi Nhuận (Giống file Excel/In ấn) */
-        .report-print-container { background: white; padding: 40px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 1px solid var(--border-color); min-width: 900px;}
-        .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;}
-        .report-header h3 { font-size: 1rem; font-weight: 800; color: black; line-height: 1.4; text-transform: uppercase;}
-        .report-header .print-icon { font-size: 1.5rem; color: #475569; cursor: pointer; border: 1px solid #CBD5E1; padding: 8px 12px; border-radius: 6px; transition: 0.2s;}
-        .report-header .print-icon:hover { background: #F1F5F9; color: black;}
+        .report-print-container { background: white; padding: 36px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 1px solid var(--border-color); min-width: 900px; }
+        .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+        .report-header h3 { font-size: 1rem; font-weight: 800; color: black; line-height: 1.4; text-transform: uppercase; }
+        .report-header .print-icon { font-size: 1.45rem; color: #475569; cursor: pointer; border: 1px solid #CBD5E1; padding: 8px 12px; border-radius: 6px; }
 
-        .report-title-center { text-align: center; margin-bottom: 20px;}
-        .report-title-center h2 { font-size: 1.4rem; font-weight: 800; color: black; text-transform: uppercase; margin-bottom: 5px;}
-        .report-title-center p { font-size: 0.85rem; color: #475569; font-style: italic;}
+        .report-title-center { text-align: center; margin-bottom: 20px; }
+        .report-title-center h2 { font-size: 1.4rem; font-weight: 800; color: black; text-transform: uppercase; margin-bottom: 5px; }
+        .report-title-center p { font-size: 0.85rem; color: #475569; font-style: italic; }
 
-        .table-wrapper { overflow-x: auto; width: 100%; border: 1px solid #94A3B8; }
-        .report-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        .report-table th { padding: 12px 10px; background: #F8FAFC; border: 1px solid #94A3B8; text-align: center; font-weight: 700; color: black; vertical-align: middle;}
-        .report-table td { padding: 10px; border: 1px solid #94A3B8; color: #1E293B; text-align: right; vertical-align: middle;}
-        .report-table td:nth-child(1), .report-table td:nth-child(2) { text-align: center; } /* Tháng, Năm căn giữa */
-        .report-table tr:hover td { background: #F1F5F9; }
-        .report-table .row-total td { background: #E2E8F0; font-weight: 800; color: black;}
+        .table-wrapper { overflow-x: auto; width: 100%; border: 1px solid #94A3B8; border-radius: 6px; }
+        .report-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #FFFFFF; min-width: 720px; }
+        .report-table th { padding: 11px 10px; background: #F8FAFC; border: 1px solid #94A3B8; text-align: center; font-weight: 700; color: black; vertical-align: middle; }
+        .report-table td { padding: 10px; border: 1px solid #94A3B8; color: #1E293B; text-align: right; vertical-align: middle; }
+        .report-table td.center, .report-table th.center { text-align: center; }
+        .report-table td.left, .report-table th.left { text-align: left; }
+        .report-table .row-total td { background: #E2E8F0; font-weight: 800; color: black; }
 
-        .alert-box { display: flex; gap: 15px; padding: 16px; border-radius: 12px; margin: 20px 0; background: var(--c-blue-light); border: 1px solid #BFDBFE; align-items: flex-start;}
-        .alert-box i { font-size: 1.4rem; color: var(--primary); margin-top: 2px; }
+        .extra-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+        .extra-report-card { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; }
+        .extra-report-card h4 { font-size: 0.98rem; font-weight: 800; color: #1E3A8A; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .extra-report-card p { font-size: 0.88rem; color: #475569; margin: 0; }
+
+        .alert-box { display: flex; gap: 15px; padding: 16px; border-radius: 12px; margin: 20px 0; background: var(--c-blue-light); border: 1px solid #BFDBFE; align-items: flex-start; }
+        .alert-box i { font-size: 1.4rem; color: var(--primary); margin-top: 2px; flex-shrink: 0; }
         .alert-box div h4 { font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
         .alert-box div p { font-size: 0.9rem; color: #334155; margin: 0; }
 
-        /* --- TỐI ƯU HIỂN THỊ ĐIỆN THOẠI --- */
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1120px) {
+            .pulse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 1024px) {
+            .report-tab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
         @media (max-width: 768px) {
             .top-bar { padding: 0 15px; }
-            .header-title-right { font-size: 0.85rem; max-width: 150px; text-align: right; line-height: 1.2;}
+            .header-title-right { font-size: 0.85rem; max-width: 150px; text-align: right; line-height: 1.2; }
             .content-area { padding: 15px; }
             .doc-container { padding: 20px; border-radius: 12px; }
             .doc-header h1 { font-size: 1.5rem; }
+            .time-filter-row, .checklist-grid, .extra-report-grid { grid-template-columns: 1fr; flex-direction: column; gap: 16px; }
+            .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .report-print-container { padding: 18px; }
+            .report-header { flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+        }
 
-            .time-filter-row { flex-direction: column; gap: 20px; }
-            .report-print-container { padding: 20px; }
-            .report-header { flex-direction: column; gap: 15px; align-items: center; text-align: center;}
-            .report-header .print-icon { align-self: center; }
+        @media (max-width: 560px) {
+            .report-tab-nav { grid-template-columns: 1fr; }
+            .pulse-grid { grid-template-columns: 1fr; }
+            .report-tab-btn { font-size: 0.85rem; padding: 10px 12px; }
         }
     </style>
 </head>
@@ -119,7 +212,6 @@
     <div class="top-bar">
         <div class="top-left">
             <a href="../index.html#phanhe" class="back-btn" title="Về trang chủ hướng dẫn"><i class="fas fa-home"></i> Về trang chủ</a>
-
         </div>
         <div class="top-right">
             <div class="header-title-right">Hướng dẫn sử dụng phần mềm eVDDN</div>
@@ -131,145 +223,350 @@
             <div class="doc-container">
 
                 <div class="breadcrumb">
-                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần D. Tài chính & Kế toán <i class="fas fa-chevron-right"></i> <span>Báo cáo Lợi nhuận</span>
+                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần D. Tài chính &amp; Kế toán <i class="fas fa-chevron-right"></i> <span>Báo cáo Lợi nhuận</span>
                 </div>
 
                 <div class="doc-header">
-                    <h1>Hướng dẫn: Xem Báo cáo Lợi nhuận (Lỗ/Lãi) hàng tháng</h1>
-                    <p>Mục tiêu của chức năng này là tự động tổng hợp toàn bộ số liệu từ Học phí (Thu), Chi tiêu nội bộ, Lương giáo viên và Quỹ BHXH để ban quản lý có cái nhìn tổng quan về tình hình hoạt động tài chính (Lỗ/Lãi) của trung tâm theo từng tháng hoặc cả năm tài chính.</p>
+                    <h1>Trung tâm Báo cáo &amp; Tổng hợp Vận hành</h1>
+                    <p>Khung nhìn hoạt động can thiệp (Tab 1), hướng dẫn chi tiết Báo cáo Lỗ/Lãi hàng năm (Tab 2), biến động học sinh/giáo viên từng tháng (Tab 3) và các báo cáo chuyên đề (Tab 4).</p>
                 </div>
 
-                <div class="doc-section">
-                    <h2><span class="step-badge">1</span> Truy cập Báo cáo thu chi hàng tháng</h2>
-                    <div class="doc-content">
-                        <p>Từ bảng điều khiển (Dashboard) của phân hệ Báo cáo, bạn click chọn nút <strong>Báo cáo [Thu/Chi] hàng tháng</strong>.</p>
+                <div class="report-tab-nav" role="tablist">
+                    <button type="button" class="report-tab-btn active" onclick="switchReportTab(event, 'tab-khungnhin')">
+                        <i class="fas fa-tachometer-alt"></i> <span>1. Khung nhìn hoạt động trung tâm</span>
+                    </button>
+                    <button type="button" class="report-tab-btn" onclick="switchReportTab(event, 'tab-lolai')">
+                        <i class="fas fa-chart-line"></i> <span>2. Báo cáo lỗ lãi hàng năm</span>
+                    </button>
+                    <button type="button" class="report-tab-btn" onclick="switchReportTab(event, 'tab-hsgv')">
+                        <i class="fas fa-users"></i> <span>3. Thông tin học sinh giáo viên từng tháng</span>
+                    </button>
+                    <button type="button" class="report-tab-btn" onclick="switchReportTab(event, 'tab-khac')">
+                        <i class="fas fa-folder-open"></i> <span>4. Các báo cáo khác</span>
+                    </button>
+                </div>
 
-                        <div class="ui-mockup-box" style="display: flex; justify-content: center; background: #F8FAFC;">
-                            <div class="report-dash-card">
-                                <div style="width: 80px; height: 80px; background: white; border-radius: 20px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); font-size: 2.5rem; color: #CBD5E1;">
-                                    <i class="fas fa-camera"></i>
+                <!-- ================= TAB 1: KHUNG NHÌN HOẠT ĐỘNG TRUNG TÂM ================= -->
+                <div id="tab-khungnhin" class="report-tab-pane active">
+                    <div class="doc-section">
+                        <h2><span class="step-badge">1</span> Chọn cơ sở &amp; kỳ theo dõi</h2>
+                        <div class="doc-content">
+                            <p>Tại thanh trên cùng của khung nhìn <strong>Hoạt động can thiệp của trẻ</strong>, chọn đúng chi nhánh (ví dụ: <em>Chuyên biệt từ sơn - Chi nhánh Hạp Lĩnh</em>) và kỳ tháng (ví dụ: <em>Tháng 12/2026</em>) để đồng bộ toàn bộ thẻ KPI, biểu đồ và bảng theo dõi.</p>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">2</span> Đọc 5 thẻ chỉ số tổng quan</h2>
+                        <div class="doc-content">
+                            <div class="pulse-grid">
+                                <div class="pulse-card">
+                                    <small>Học sinh đang theo học</small>
+                                    <strong>19 trẻ</strong>
+                                    <span>Hồ sơ Học sinh &gt;</span>
                                 </div>
-                                <h3>Trường Ví dụ</h3>
-                                <p class="subtitle">Slogan 1</p>
-                                <p class="desc">(Xem báo cáo lợi nhuận [Lỗ lãi] từng tháng và cả Năm tài chính)</p>
-
-                                <div class="btn-large-blue"><i class="fas fa-chart-bar"></i> Báo cáo [Thu/Chi] hàng tháng</div>
-                                <div class="btn-large-outline"><i class="fas fa-pie-chart"></i> Báo cáo Số lượng [Học sinh/Giáo viên]</div>
+                                <div class="pulse-card">
+                                    <small>Có kế hoạch khung (6 tháng)</small>
+                                    <strong>17 / 19</strong>
+                                    <span>Bao phủ 89.5% (90%)</span>
+                                </div>
+                                <div class="pulse-card">
+                                    <small>Số kế hoạch đã được duyệt</small>
+                                    <strong>55</strong>
+                                    <span>Tất cả Kế hoạch &gt;</span>
+                                </div>
+                                <div class="pulse-card">
+                                    <small>Kế hoạch chu kỳ tháng</small>
+                                    <strong>17 / 19</strong>
+                                    <span>Bao phủ 84.2% (84%)</span>
+                                </div>
+                                <div class="pulse-card">
+                                    <small>Kế hoạch đang can thiệp</small>
+                                    <strong>16</strong>
+                                    <span>Đánh giá &gt;</span>
+                                </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">3</span> Đối chiếu biểu đồ &amp; xử lý hồ sơ tồn đọng</h2>
+                        <div class="doc-content">
+                            <div class="checklist-grid">
+                                <div class="checklist-item">
+                                    <h4>So sánh HS &amp; Kế hoạch (T1–T12)</h4>
+                                    <p>So cột xanh (số lượng học sinh) với đường đỏ (kế hoạch đã lập) để phát hiện nhanh tháng bị hụt kế hoạch.</p>
+                                </div>
+                                <div class="checklist-item">
+                                    <h4>Kế hoạch đang lập &amp; đợi duyệt</h4>
+                                    <p>Dùng <em>Vào lập Kế hoạch</em> cho hồ sơ đang soạn (ví dụ: 2) và <em>Kiểm duyệt</em> cho hồ sơ chờ duyệt.</p>
+                                </div>
+                                <div class="checklist-item">
+                                    <h4>Sắp hết hạn</h4>
+                                    <p>Rà soát các kế hoạch sắp kết thúc chu kỳ (ví dụ: 10 hồ sơ) để gia hạn kịp thời.</p>
+                                </div>
+                                <div class="checklist-item">
+                                    <h4>Chưa có kế hoạch</h4>
+                                    <p>Bấm <em>Lập Kế hoạch ngay</em> cho trẻ chưa có kế hoạch tháng (ví dụ: 3) để không gián đoạn can thiệp.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">4</span> Giám sát giáo viên cập nhật kết quả tuần này</h2>
+                        <div class="doc-content">
+                            <ul>
+                                <li>Dùng 3 bộ lọc nhanh: <strong>Tất cả</strong>, <strong>Chưa cập nhật trong tuần này</strong>, <strong>Đã cập nhật trong tuần này</strong> để khoanh vùng hồ sơ cần nhắc.</li>
+                                <li>Cột <strong>Cập nhật trong tuần này</strong> có dấu <strong>X</strong> nghĩa là đã ghi nhận; các dòng trống (hoặc tên giáo viên nổi bật đỏ) cần kiểm tra lại, đặc biệt với trẻ có nhiều kế hoạch hoặc gộp tháng.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <div class="doc-section">
-                    <h2><span class="step-badge">2</span> Chọn khoảng thời gian xem báo cáo</h2>
-                    <div class="doc-content">
-                        <p>Hệ thống sẽ hiển thị một cửa sổ yêu cầu chọn thời gian. Mặc định phần mềm sẽ chọn từ đầu năm tài chính đến hiện tại. Bạn hoàn toàn có thể tùy chỉnh xem từ tháng nào đến tháng nào tùy ý, sau đó bấm <strong>Xem báo cáo</strong>.</p>
+                <!-- ================= TAB 2: BÁO CÁO LỖ LÃI HÀNG NĂM ================= -->
+                <div id="tab-lolai" class="report-tab-pane">
+                    <div class="doc-header" style="border-bottom: none; padding-bottom: 0; margin-bottom: 24px;">
+                        <h1 style="font-size: 1.65rem;">Hướng dẫn: Xem Báo cáo Lợi nhuận (Lỗ/Lãi) hàng tháng</h1>
+                        <p>Mục tiêu của chức năng này là tự động tổng hợp toàn bộ số liệu từ Học phí (Thu), Chi tiêu nội bộ, Lương giáo viên và Quỹ BHXH để ban quản lý có cái nhìn tổng quan về tình hình hoạt động tài chính (Lỗ/Lãi) của trung tâm theo từng tháng hoặc cả năm tài chính.</p>
+                    </div>
 
-                        <div class="ui-mockup-box" style="padding: 0; background: transparent; border: none;">
-                            <div class="mock-modal">
-                                <div class="mock-modal-header">
-                                    báo cáo lợi nhuận <i class="fas fa-times" style="color: #94A3B8; cursor: pointer;"></i>
+                    <div class="doc-section">
+                        <h2><span class="step-badge">1</span> Truy cập Báo cáo thu chi hàng tháng</h2>
+                        <div class="doc-content">
+                            <p>Từ bảng điều khiển (Dashboard) của phân hệ Báo cáo, bạn click chọn nút <strong>Báo cáo [Thu/Chi] hàng tháng</strong>.</p>
+
+                            <div class="ui-mockup-box" style="display: flex; justify-content: center; background: #F8FAFC;">
+                                <div class="report-dash-card">
+                                    <div style="width: 80px; height: 80px; background: white; border-radius: 20px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); font-size: 2.5rem; color: #CBD5E1;">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                    <h3>Trường Ví dụ</h3>
+                                    <p class="subtitle">Slogan 1</p>
+                                    <p class="desc">(Xem báo cáo lợi nhuận [Lỗ lãi] từng tháng và cả Năm tài chính)</p>
+
+                                    <div class="btn-large-blue"><i class="fas fa-chart-bar"></i> Báo cáo [Thu/Chi] hàng tháng</div>
+                                    <div class="btn-large-outline"><i class="fas fa-pie-chart"></i> Báo cáo Số lượng [Học sinh/Giáo viên]</div>
                                 </div>
-                                <div class="mock-modal-body">
-                                    <div style="font-size: 1.1rem; color: #475569; font-weight: 600; margin-bottom: 20px;">Chuyên biệt Từ Sơn - Trụ sở chính</div>
+                            </div>
+                        </div>
+                    </div>
 
-                                    <div class="time-filter-row">
-                                        <div class="time-filter-group">
-                                            <span class="time-filter-label">THỜI GIAN TỪ</span>
-                                            <div class="time-input-wrap">
-                                                <input type="text" class="time-input" value="Tháng 2" readonly> / <input type="text" class="time-input" value="2026" readonly>
+                    <div class="doc-section">
+                        <h2><span class="step-badge">2</span> Chọn khoảng thời gian xem báo cáo</h2>
+                        <div class="doc-content">
+                            <p>Hệ thống sẽ hiển thị một cửa sổ yêu cầu chọn thời gian. Mặc định phần mềm sẽ chọn từ đầu năm tài chính đến hiện tại. Bạn hoàn toàn có thể tùy chỉnh xem từ tháng nào đến tháng nào tùy ý, sau đó bấm <strong>Xem báo cáo</strong>.</p>
+
+                            <div class="ui-mockup-box" style="padding: 0; background: transparent; border: none;">
+                                <div class="mock-modal">
+                                    <div class="mock-modal-header">
+                                        báo cáo lợi nhuận <i class="fas fa-times" style="color: #94A3B8; cursor: pointer;"></i>
+                                    </div>
+                                    <div class="mock-modal-body">
+                                        <div style="font-size: 1.1rem; color: #475569; font-weight: 600; margin-bottom: 20px;">Chuyên biệt Từ Sơn - Trụ sở chính</div>
+
+                                        <div class="time-filter-row">
+                                            <div class="time-filter-group">
+                                                <span class="time-filter-label">THỜI GIAN TỪ</span>
+                                                <div class="time-input-wrap">
+                                                    <input type="text" class="time-input" value="Tháng 2" readonly> / <input type="text" class="time-input" value="2026" readonly>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="time-filter-group">
-                                            <span class="time-filter-label">THỜI GIAN ĐẾN</span>
-                                            <div class="time-input-wrap">
-                                                <input type="text" class="time-input" value="Tháng 1" readonly> / <input type="text" class="time-input" value="2027" readonly>
+                                            <div class="time-filter-group">
+                                                <span class="time-filter-label">THỜI GIAN ĐẾN</span>
+                                                <div class="time-input-wrap">
+                                                    <input type="text" class="time-input" value="Tháng 1" readonly> / <input type="text" class="time-input" value="2027" readonly>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="mock-modal-footer">
-                                    <button class="mock-btn btn-save">Xem báo cáo</button>
-                                    <button class="mock-btn btn-cancel">Đóng lại</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="doc-section">
-                    <h2><span class="step-badge">3</span> Xem kết quả & In Báo cáo</h2>
-                    <div class="doc-content">
-                        <p>Bảng báo cáo chi tiết sẽ xuất hiện với đầy đủ các trường dữ liệu quan trọng. Cột cuối cùng (Lợi nhuận) chính là bức tranh toàn cảnh về sức khỏe tài chính của trung tâm trong tháng đó.</p>
-                        <ul>
-                            <li><strong>Tổng Nguồn Thu =</strong> [1] Học phí thu được + [2] Nguồn thu khác.</li>
-                            <li><strong>Tổng Nguồn Chi =</strong> [3] Chi Lương + [4] Chi BHXH + [5] Các chi tiêu khác (nhà, điện nước...).</li>
-                            <li><strong>Lợi Nhuận =</strong> Tổng Thu - Tổng Chi. <em>(Dấu âm thể hiện tháng đó trung tâm đang chi vượt thu / bị lỗ).</em></li>
-                        </ul>
-
-                        <div class="ui-mockup-box" style="padding: 0; background: transparent; border: none; overflow-x: auto;">
-                            <div class="report-print-container">
-                                <div class="report-header">
-                                    <h3>HỆ THỐNG GIÁO DỤC CHUYÊN BIỆT TỪ SƠN</h3>
-                                    <div style="text-align: center;">
-                                        <h3>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
-                                        <p style="text-decoration: underline; font-weight: 600;">Độc lập - Tự do - Hạnh phúc</p>
+                                    <div class="mock-modal-footer">
+                                        <button type="button" class="mock-btn btn-save">Xem báo cáo</button>
+                                        <button type="button" class="mock-btn btn-cancel">Đóng lại</button>
                                     </div>
-                                    <div class="print-icon" title="In báo cáo"><i class="fas fa-print"></i></div>
-                                </div>
-
-                                <div class="report-title-center">
-                                    <h2>BÁO CÁO THU CHI - LỢI NHUẬN NĂM 2026</h2>
-                                    <p>Vào hồi 17:42 ngày 05/05/2026</p>
-                                </div>
-
-                                <div class="table-wrapper">
-                                    <table class="report-table">
-                                        <tr>
-                                            <th style="width: 8%;">Tháng</th>
-                                            <th style="width: 8%;">Năm</th>
-                                            <th style="width: 14%;">[1] Học phí</th>
-                                            <th style="width: 14%;">[2] Nguồn thu khác</th>
-                                            <th style="width: 18%;">[3] Chi lương<br><span style="font-weight: 400; font-size: 0.75rem;">(Lương + BHXH nhà trường đóng cho GV)</span></th>
-                                            <th style="width: 12%;">[4] Chi BHXH<br><span style="font-weight: 400; font-size: 0.75rem;">(Giáo viên phải đóng)</span></th>
-                                            <th style="width: 12%;">[5] Chi/Tiêu khác</th>
-                                            <th style="width: 14%;">Lợi nhuận =<br>[1]+[2]-[3]-[4]-[5]</th>
-                                        </tr>
-                                        <tr>
-                                            <td>Tháng:2</td><td>2026</td><td>287,532,517</td><td>4,000,000</td><td>204,838,921</td><td>8,014,125</td><td>90,776,474</td><td style="color: var(--c-red);">-12,097,003</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Tháng:3</td><td>2026</td><td>394,407,235</td><td>34,500,000</td><td>229,674,019</td><td>7,007,280</td><td>126,559,292</td><td style="color: var(--c-green);">65,666,644</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Tháng:4</td><td>2026</td><td>394,374,072</td><td>0</td><td>234,045,001</td><td>7,503,930</td><td>50,920,640</td><td style="color: var(--c-green);">101,904,501</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Tháng:5</td><td>2026</td><td>397,047,467</td><td>0</td><td>0</td><td>0</td><td>0</td><td style="color: var(--c-green);">397,047,467</td>
-                                        </tr>
-                                        <tr class="row-total">
-                                            <td colspan="2">TỔNG THEO NĂM TÀI CHÍNH</td>
-                                            <td>1,473,361,291</td>
-                                            <td>38,500,000</td>
-                                            <td>668,557,941</td>
-                                            <td>22,525,335</td>
-                                            <td>268,256,406</td>
-                                            <td style="color: var(--c-green);">552,521,609</td>
-                                        </tr>
-                                    </table>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <p>Để xuất dữ liệu hoặc in báo cáo nộp cho cấp trên, bạn chỉ cần bấm vào biểu tượng <strong>Máy in <i class="fas fa-print"></i></strong> nằm ở góc trên cùng bên phải màn hình.</p>
+                    <div class="doc-section">
+                        <h2><span class="step-badge">3</span> Xem kết quả &amp; In Báo cáo</h2>
+                        <div class="doc-content">
+                            <p>Bảng báo cáo chi tiết sẽ xuất hiện với đầy đủ các trường dữ liệu quan trọng. Cột cuối cùng (Lợi nhuận) chính là bức tranh toàn cảnh về sức khỏe tài chính của trung tâm trong tháng đó.</p>
+                            <ul>
+                                <li><strong>Tổng Nguồn Thu =</strong> [1] Học phí thu được + [2] Nguồn thu khác.</li>
+                                <li><strong>Tổng Nguồn Chi =</strong> [3] Chi Lương + [4] Chi BHXH + [5] Các chi tiêu khác (nhà, điện nước...).</li>
+                                <li><strong>Lợi Nhuận =</strong> Tổng Thu - Tổng Chi. <em>(Dấu âm thể hiện tháng đó trung tâm đang chi vượt thu / bị lỗ).</em></li>
+                            </ul>
+
+                            <div class="ui-mockup-box" style="padding: 0; background: transparent; border: none; overflow-x: auto;">
+                                <div class="report-print-container">
+                                    <div class="report-header">
+                                        <h3>HỆ THỐNG GIÁO DỤC CHUYÊN BIỆT TỪ SƠN</h3>
+                                        <div style="text-align: center;">
+                                            <h3>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
+                                            <p style="text-decoration: underline; font-weight: 600;">Độc lập - Tự do - Hạnh phúc</p>
+                                        </div>
+                                        <div class="print-icon" title="In báo cáo"><i class="fas fa-print"></i></div>
+                                    </div>
+
+                                    <div class="report-title-center">
+                                        <h2>BÁO CÁO THU CHI - LỢI NHUẬN NĂM 2026</h2>
+                                        <p>Vào hồi 17:42 ngày 05/05/2026</p>
+                                    </div>
+
+                                    <div class="table-wrapper">
+                                        <table class="report-table">
+                                            <tr>
+                                                <th style="width: 8%;">Tháng</th>
+                                                <th style="width: 8%;">Năm</th>
+                                                <th style="width: 14%;">[1] Học phí</th>
+                                                <th style="width: 14%;">[2] Nguồn thu khác</th>
+                                                <th style="width: 18%;">[3] Chi lương<br><span style="font-weight: 400; font-size: 0.75rem;">(Lương + BHXH nhà trường đóng cho GV)</span></th>
+                                                <th style="width: 12%;">[4] Chi BHXH<br><span style="font-weight: 400; font-size: 0.75rem;">(Giáo viên phải đóng)</span></th>
+                                                <th style="width: 12%;">[5] Chi/Tiêu khác</th>
+                                                <th style="width: 14%;">Lợi nhuận =<br>[1]+[2]-[3]-[4]-[5]</th>
+                                            </tr>
+                                            <tr>
+                                                <td class="center">Tháng:2</td><td class="center">2026</td><td>287,532,517</td><td>4,000,000</td><td>204,838,921</td><td>8,014,125</td><td>90,776,474</td><td style="color: var(--c-red);">-12,097,003</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="center">Tháng:3</td><td class="center">2026</td><td>394,407,235</td><td>34,500,000</td><td>229,674,019</td><td>7,007,280</td><td>126,559,292</td><td style="color: var(--c-green);">65,666,644</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="center">Tháng:4</td><td class="center">2026</td><td>394,374,072</td><td>0</td><td>234,045,001</td><td>7,503,930</td><td>50,920,640</td><td style="color: var(--c-green);">101,904,501</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="center">Tháng:5</td><td class="center">2026</td><td>397,047,467</td><td>0</td><td>0</td><td>0</td><td>0</td><td style="color: var(--c-green);">397,047,467</td>
+                                            </tr>
+                                            <tr class="row-total">
+                                                <td class="center" colspan="2">TỔNG THEO NĂM TÀI CHÍNH</td>
+                                                <td>1,473,361,291</td>
+                                                <td>38,500,000</td>
+                                                <td>668,557,941</td>
+                                                <td>22,525,335</td>
+                                                <td>268,256,406</td>
+                                                <td style="color: var(--c-green);">552,521,609</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p>Để xuất dữ liệu hoặc in báo cáo nộp cho cấp trên, bạn chỉ cần bấm vào biểu tượng <strong>Máy in <i class="fas fa-print"></i></strong> nằm ở góc trên cùng bên phải màn hình.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-box">
+                        <i class="fas fa-check-double"></i>
+                        <div>
+                            <h4>Chốt sổ đồng bộ</h4>
+                            <p>Lưu ý rằng để báo cáo Lợi nhuận phản ánh chính xác nhất, bạn cần đảm bảo rằng các nghiệp vụ: Điểm danh, Đánh giá KPI, và Ghi nhận Thu/Chi nội bộ trong tháng đó đều đã được thực hiện và chốt sổ đầy đủ trước khi xem báo cáo này.</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="alert-box">
-                    <i class="fas fa-check-double"></i>
-                    <div>
-                        <h4>Chốt sổ đồng bộ</h4>
-                        <p>Lưu ý rằng để báo cáo Lợi nhuận phản ánh chính xác nhất, bạn cần đảm bảo rằng các nghiệp vụ: Điểm danh, Đánh giá KPI, và Ghi nhận Thu/Chi nội bộ trong tháng đó đều đã được thực hiện và chốt sổ đầy đủ trước khi xem báo cáo này.</p>
+                <!-- ================= TAB 3: THÔNG TIN HỌC SINH GIÁO VIÊN TỪNG THÁNG ================= -->
+                <div id="tab-hsgv" class="report-tab-pane">
+                    <div class="doc-section">
+                        <h2><span class="step-badge">1</span> Cách đọc bảng Số lượng Học sinh &amp; Giáo viên từng tháng</h2>
+                        <div class="doc-content">
+                            <p>Từ bảng điều khiển Báo cáo, chọn <strong>Báo cáo Số lượng [Học sinh/Giáo viên]</strong> để theo dõi sĩ số và đội ngũ theo từng chu kỳ tháng (ví dụ từ <strong>Tháng 2/2026</strong> đến <strong>Tháng 1/2027</strong>).</p>
+                            <ul>
+                                <li><strong>[1] Tổng Học sinh</strong> và <strong>[2] Tổng Giáo viên</strong> là số lượng snapshot/đang quản lý tại từng tháng, nên dòng <strong>Tổng</strong> ở cuối bảng không cộng dồn 2 cột này.</li>
+                                <li><strong>Nghỉ trong tháng</strong> và <strong>Mới trong tháng</strong> được cộng dồn theo kỳ báo cáo (ví dụ: tổng nghỉ <code>90</code>, tổng mới <code>78</code>) để đánh giá tỷ lệ giữ chân và tuyển sinh.</li>
+                                <li>Dùng số liệu <strong>[2] Tổng Giáo viên</strong> đối chiếu với bảng tính lương/BHXH cùng tháng để phát hiện chênh lệch nhân sự.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">2</span> Bảng ví dụ minh họa</h2>
+                        <div class="doc-content">
+                            <div class="table-wrapper">
+                                <table class="report-table">
+                                    <tr>
+                                        <th class="center">TT</th>
+                                        <th class="center">Tháng</th>
+                                        <th class="center">Năm</th>
+                                        <th>[1] Tổng Học sinh</th>
+                                        <th>Nghỉ trong tháng</th>
+                                        <th>Mới trong tháng</th>
+                                        <th>[2] Tổng Giáo viên</th>
+                                    </tr>
+                                    <tr><td class="center">1</td><td class="left">Tháng 2</td><td class="center">2026</td><td>97</td><td>10</td><td>0</td><td>26</td></tr>
+                                    <tr><td class="center">2</td><td class="left">Tháng 3</td><td class="center">2026</td><td>103</td><td>3</td><td>9</td><td>24</td></tr>
+                                    <tr><td class="center">3</td><td class="left">Tháng 4</td><td class="center">2026</td><td>102</td><td>10</td><td>9</td><td>24</td></tr>
+                                    <tr><td class="center">4</td><td class="left">Tháng 5</td><td class="center">2026</td><td>106</td><td>6</td><td>10</td><td>24</td></tr>
+                                    <tr><td class="center">5</td><td class="left">Tháng 6</td><td class="center">2026</td><td>110</td><td>5</td><td>9</td><td>24</td></tr>
+                                    <tr><td class="center">6</td><td class="left">Tháng 7</td><td class="center">2026</td><td>108</td><td>7</td><td>5</td><td>24</td></tr>
+                                    <tr><td class="center">7</td><td class="left">Tháng 8</td><td class="center">2026</td><td>104</td><td>16</td><td>12</td><td>23</td></tr>
+                                    <tr><td class="center">8</td><td class="left">Tháng 9</td><td class="center">2026</td><td>103</td><td>10</td><td>9</td><td>22</td></tr>
+                                    <tr><td class="center">9</td><td class="left">Tháng 10</td><td class="center">2026</td><td>96</td><td>11</td><td>4</td><td>22</td></tr>
+                                    <tr><td class="center">10</td><td class="left">Tháng 11</td><td class="center">2026</td><td>96</td><td>5</td><td>5</td><td>20</td></tr>
+                                    <tr><td class="center">11</td><td class="left">Tháng 12</td><td class="center">2026</td><td>96</td><td>6</td><td>6</td><td>20</td></tr>
+                                    <tr><td class="center">12</td><td class="left">Tháng 1</td><td class="center">2027</td><td>95</td><td>1</td><td>0</td><td>20</td></tr>
+                                    <tr class="row-total">
+                                        <td class="center"></td>
+                                        <td class="left">Tổng</td>
+                                        <td class="center"></td>
+                                        <td>175</td>
+                                        <td>90</td>
+                                        <td>78</td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB 4: CÁC BÁO CÁO KHÁC ================= -->
+                <div id="tab-khac" class="report-tab-pane">
+                    <div class="doc-section">
+                        <h2><span class="step-badge">1</span> Xuất báo cáo lương theo mong muốn</h2>
+                        <div class="doc-content">
+                            <p>Chức năng cho phép tùy chọn kỳ tháng, nhóm giáo viên, các khoản cộng/trừ hoặc phụ cấp cần tổng hợp và xuất báo cáo lương theo đúng nhu cầu đối soát của cơ sở.</p>
+
+                            <div class="video-box">
+                                <div class="video-box-title">
+                                    <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn: Xuất báo cáo lương theo mong muốn
+                                </div>
+                                <div class="video-wrapper">
+                                    <iframe src="https://www.youtube.com/embed/UEY1JdW8HNo"
+                                            title="Video hướng dẫn xuất báo cáo lương theo mong muốn eVDDN"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen>
+                                    </iframe>
+                                </div>
+                                <div class="video-caption">
+                                    Xem video để nắm cách lọc tiêu chí, cấu hình cột dữ liệu và xuất bảng lương tùy chỉnh.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-section">
+                        <h2><span class="step-badge">2</span> Bộ báo cáo chuyên đề &amp; đối soát nhanh</h2>
+                        <div class="doc-content">
+                            <div class="extra-report-grid">
+                                <div class="extra-report-card">
+                                    <h4><i class="fas fa-file-invoice-dollar"></i> Đối soát công nợ học phí</h4>
+                                    <p>Phân nhóm học sinh đã đóng tiền mặt, chuyển khoản, đã kiểm tra hoặc còn tồn đọng cuối tháng.</p>
+                                </div>
+                                <div class="extra-report-card">
+                                    <h4><i class="fas fa-shield-alt"></i> Tổng hợp BHXH &amp; công đoàn</h4>
+                                    <p>Tách riêng phần trích nộp của nhà trường và phần khấu trừ của giáo viên để tiện kê khai.</p>
+                                </div>
+                                <div class="extra-report-card">
+                                    <h4><i class="fas fa-receipt"></i> Cơ cấu chi phí &amp; thu khác</h4>
+                                    <p>So sánh tỷ trọng thuê mặt bằng, điện nước, tiền ăn, sửa chữa và thu đánh giá/tư vấn.</p>
+                                </div>
+                                <div class="extra-report-card">
+                                    <h4><i class="fas fa-clipboard-check"></i> Báo cáo can thiệp &amp; phụ huynh</h4>
+                                    <p>Tổng hợp số ca thực hiện, lịch bù và mức độ tương tác kế hoạch trên ứng dụng phụ huynh.</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -277,5 +574,18 @@
         </div>
     </div>
 
+    <script>
+        function switchReportTab(evt, tabId) {
+            const panes = document.querySelectorAll('.report-tab-pane');
+            const btns = document.querySelectorAll('.report-tab-btn');
+
+            panes.forEach(pane => pane.classList.remove('active'));
+            btns.forEach(btn => btn.classList.remove('active'));
+
+            const target = document.getElementById(tabId);
+            if (target) target.classList.add('active');
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+        }
+    </script>
 </body>
 </html>

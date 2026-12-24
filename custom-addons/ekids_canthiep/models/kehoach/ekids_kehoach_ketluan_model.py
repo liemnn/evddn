@@ -91,13 +91,15 @@ class KetLuan(models.Model):
 
 
     gv_kiemduyet_id = fields.Many2one('ekids.giaovien'
-                                      , string="Giáo viên [Kiểm duyệt chuyên môn]", required=True)
+                                      , string="Giáo viên [Kiểm duyệt chuyên môn]"
+                                      , required=False)
 
     gv_canthiep_ids = fields.Many2many(comodel_name="ekids.giaovien"
                                        , relation="ekids_kehoach_giaovien2ketluan_rel"
                                        , column1="ketluan_id"
                                        , column2="giaovien_id"
                                        , string="Phân công [Lập kế hoạch/Can thiệp]")
+    is_chung_kehoach = fields.Boolean(string="Cùng chung kế hoạch", default=False)
 
     is_readonly = fields.Boolean(compute="_compute_is_readonly")
     is_phancong_lai = fields.Boolean(compute="_compute_is_phancong_lai")
@@ -126,7 +128,25 @@ class KetLuan(models.Model):
     chuongtrinh = fields.Char(string="Tên chương trình", compute="_compute_chuongtrinh")
 
     is_xoa = fields.Boolean(compute="_compute_is_xoa")
+    is_quytrinh_kiemduyet = fields.Boolean(string="Quản lý chuyên môn sẽ kiểm duyệt [Kế hoạch]",default=True)
+    is_danhgia_ketqua_canthiep = fields.Boolean(string="Quản lý chuyên môn sẽ Đánh giá lại kết quả [Can thệp] của [Giáo viên]",default=True)
 
+    # 2. Tự động reset dữ liệu trên giao diện khi tắt kiểm duyệt
+    @api.onchange('is_quytrinh_kiemduyet')
+    def _onchange_is_quytrinh_kiemduyet(self):
+        if not self.is_quytrinh_kiemduyet:
+            self.gv_kiemduyet_id = False
+            self.is_danhgia_ketqua_canthiep = False
+
+    # 3. Chốt chặn kiểm tra dữ liệu phía Server trước khi lưu
+    @api.constrains('is_quytrinh_kiemduyet', 'gv_kiemduyet_id')
+    def _check_quytrinh_kiemduyet(self):
+        for rec in self:
+            if rec.is_quytrinh_kiemduyet and not rec.gv_kiemduyet_id:
+                raise ValidationError(
+                    "Bạn đang bật chế độ [Quản lý chuyên môn sẽ kiểm duyệt Kế hoạch]. "
+                    "Vui lòng chọn Giáo viên kiểm duyệt chuyên môn!"
+                )
 
 
     @api.onchange('chon_chuongtrinh_id')
@@ -136,6 +156,39 @@ class KetLuan(models.Model):
 
     def action_them_linhvuc_nhanh(self):
         self.ensure_one()
+        self.func_them_linhvuc_nhanh()
+        return True
+
+    def action_them_linhvuc_nhanh_kehoach_6thang(self):
+        self.ensure_one()
+        self.func_them_linhvuc_nhanh()
+
+        form_view_id = self.env.ref('ekids_canthiep.kehoach_ketluan_kehoach_6thang_form').id
+
+        return {
+            'name': 'Thêm lĩnh vực can thiệp',
+            'type': 'ir.actions.act_window',
+            'res_model': 'ekids.kehoach_ketluan',
+            'view_mode': 'form',
+            'views': [(form_view_id, 'form')],
+            'res_id': self.id,
+            'target': 'new',
+            'flags': {
+                'initial_mode': 'edit',  # 🌟 CHUẨN ODOO: Bắt buộc mở thẳng vào chế độ EDIT
+            },
+            'context': {
+                'default_ketluan_id': self.id,
+                'form_view_initial_mode': 'edit',  # Bổ sung cho các bản Odoo cũ/mới tương thích
+                'create': True,
+                'edit': True,
+            }
+        }
+
+
+
+
+
+    def func_them_linhvuc_nhanh(self):
         if not self.chon_chuongtrinh_id:
             raise UserError("Vui lòng chọn Chương trình can thiệp trước!")
         if not self.chon_linhvuc_ids:
@@ -165,8 +218,38 @@ class KetLuan(models.Model):
             'linhvuc_ids': commands,
             'chon_linhvuc_ids': [Command.clear()],
         })
-        return True
 
+    def action_luu_kehoach_6thang(self):
+        self.ensure_one()
+
+        linhvuc_ids =self.linhvuc_ids
+        if linhvuc_ids:
+            for lv in linhvuc_ids:
+                if not lv.linhvuc_id:
+                    raise UserError("Bạn cần lựa chọn [Lĩnh vực] cho chương trình trong kế hoạch khung!")
+                if not lv.tuoi_id:
+                    raise UserError("Bạn cần lựa chọn [Độ tuổi] cho chương trình trong kế hoạch khung!")
+
+
+        context = self.env.context
+        kehoach_id = context.get("default_kehoach_id",False)
+        if kehoach_id:
+            kehoach = self.env['ekids.kehoach'].browse(kehoach_id)
+            if kehoach:
+                hocsinh = kehoach.hocsinh_id
+
+
+                if not hocsinh:
+                    raise UserError("Không tìm thấy thông tin Học sinh để khởi tạo lại kế hoạch!")
+
+                # BƯỚC 2: Xóa kế hoạch cũ
+                kehoach.unlink()
+
+                # Ép Odoo xóa hoàn toàn bản ghi xuống DB ngay lập tức để làm sạch bộ nhớ Cache
+                self.env.flush_all()
+
+                url = hocsinh.action_lap_kehoach()
+                return url
 
     def _compute_is_xoa(self):
         for record in self:
@@ -238,13 +321,16 @@ class KetLuan(models.Model):
         is_role_ketluan = user.has_group('ekids_core.ketluan')
 
         for record in self:
-            if record.trangthai not in ['0']:
-                record.is_readonly = True
-            else:
-                if is_admin or is_role_ketluan:
-                    record.is_readonly = False
-                else:
+            if record.coso_id.is_canthiep_ketluan == True:
+                if record.trangthai not in ['0']:
                     record.is_readonly = True
+                else:
+                    if is_admin or is_role_ketluan:
+                        record.is_readonly = False
+                    else:
+                        record.is_readonly = True
+            else:
+                record.is_readonly = False
 
     def _compute_is_phancong_lai(self):
 
@@ -348,7 +434,7 @@ class KetLuan(models.Model):
                             if is_admin == False:
                                 if rec.kehoach_ids:  # Thay bằng tên trường kế hoạch chính xác trên model của bạn
                                     raise UserError(
-                                        "Đã tồn tại [Kế hoạch] gắn với kết luận này, không thể chuyển ngược về trạng thái [Đang lập]!"
+                                        "Đã tồn tại [Kế hoạch] gắn với kết luận này, không thể chuyển ngược về trạng thái [Đang lập]!.Nêu nhất định phải chuyển về bản phải xóa toàn bộ [Kế hoạch] của kết luận này đi !"
                                     )
 
                     # TH2: Phiếu đã [Hết hiệu lực] -> Cấm tuyệt đối không cho bẻ lái sang trạng thái khác
@@ -493,17 +579,11 @@ class KetLuan(models.Model):
 
     def action_xoa_kehoach_cua_ketluan(self):
         # day la quyet dinh nguy hiem
-        giaovien = giaovien_util.func_get_giaovien_tu_user(self)
         kehoach_ids =self.kehoach_ids
-        is_admin=self.env.is_admin()
-        trangthais=[kehoach_util.KEHOACH_DANG_LAP
-            ,kehoach_util.KEHOACH_DANG_PHEDUYET
-            ,kehoach_util.KEHOACH_DANG_CANTHIEP]
+
         if kehoach_ids:
             for kehoach_id in kehoach_ids:
-                if (kehoach_id.trangthai in trangthais
-                    and (is_admin == True or giaovien.id == kehoach_id.ketluan_id.gv_kiemduyet_id.id)):
-                    kehoach_id.unlink()
+                    kehoach_id.sudo().unlink()
 
 
     def func_tao_macdinh_kehoach_ketluan_phancong_lai_wizard_form(self):
@@ -535,3 +615,26 @@ class KetLuan(models.Model):
 
         wizard = self.env['ekids.kehoach_ketluan_phancong_lai_wizard'].create(data)
         return wizard
+
+    def action_xem_chuongtrinh_cothe_sudung(self):
+        kanban_view_id = self.env.ref('ekids_canthiep.ct_chuongtrinh_chiase_kanban').id
+
+
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'CHƯƠNG TRÌNH TRUNG TÂM KHÁC CHIA SẺ',
+            'res_model': 'ekids.ct_chuongtrinh',
+            'views': [(kanban_view_id, 'kanban')],
+            'view_mode': 'kanban',
+
+            'target': 'new',
+
+            'context': {
+                'default_coso_id': self.id,
+                'default_chuongtrinh_sohuu': False,
+                'create': False,
+                'edit': False,
+                'delete': False,
+            },
+        }

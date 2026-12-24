@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 2. Giao diện bảng in QWeb -->
+    <template id="ekids_chitieu.baocao_chi_thang_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+
+                    <div class="page" style="font-family: Arial, sans-serif; color: #333; padding: 20px;">
+
+                        <!-- Nút icon in báo cáo (tự ẩn khi in ra giấy) -->
+                       <div  style="text-align:right; margin-bottom: 20px;">
+
+                            <button onclick="window.print()"
+                                    style="width:30px; height:auto; border:0px; background:transparent; cursor:pointer;"
+                                    title="In báo cáo" type="button">
+                                <i class="fa fa-print" style="font-size: 20px; color: #555;"/>
+                            </button>
+                        </div>
+
+                        <!-- Quốc hiệu & Tên cơ sở -->
+                        <table style="width: 100%; margin-bottom: 30px; border: none;">
+                            <tr>
+                                <td style="width: 40%; text-align: center; vertical-align: top; border: none;">
+                                    <h5 style="text-transform: uppercase; font-weight: bold; font-size: 16px; margin-bottom: 0;">
+                                        <t t-if="o.coso_id">
+                                            <span t-field="o.coso_id"/>
+                                        </t>
+                                    </h5>
+                                </td>
+                                <td style="width: 60%; text-align: center; vertical-align: top; border: none;">
+                                    <h5 style="font-weight: bold; font-size: 16px; margin-bottom: 5px;">
+                                        CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+                                    </h5>
+                                    <h6 style="font-weight: bold; font-size: 15px; text-decoration: underline; margin-top: 0;">
+                                        Độc lập - Tự do - Hạnh phúc
+                                    </h6>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Tiêu đề báo cáo -->
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3 style="font-weight: bold; text-transform: uppercase; font-size: 22px; margin-bottom: 5px;">
+                                BẢNG KÊ CHI TIẾT CÁC KHOẢN CHI
+                            </h3>
+                            <p style="font-style: italic; font-size: 14px; color: #555; margin-bottom: 0;">
+                                Kỳ chi tiêu: <span t-field="o.name"/>
+                            </p>
+                        </div>
+
+                        <!-- Tổng hợp tiền mặt / chuyển khoản -->
+                        <table style="width: 100%; margin-bottom: 12px; border: none; font-size: 14px;">
+                            <tr>
+                                <td style="width: 50%; text-align: left; border: none; padding: 0;">
+                                    <strong>Tổng chi Tiền mặt:</strong>
+                                    <span t-out="'{:,.0f}'.format(o.tong_chi_tm or 0).replace(',', '.')"/> vnđ
+                                </td>
+                                <td style="width: 50%; text-align: right; border: none; padding: 0;">
+                                    <strong>Tổng chi Chuyển khoản:</strong>
+                                    <span t-out="'{:,.0f}'.format(o.tong_chi_ck or 0).replace(',', '.')"/> vnđ
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Bảng chi tiết các khoản chi -->
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 45px;">STT</th>
+                                    <th style="width: 105px;">Ngày chi</th>
+                                    <th style="width: 160px;">Loại chi</th>
+                                    <th>Diễn giải</th>
+                                    <th style="width: 115px;">Hình thức</th>
+                                    <th style="width: 130px;">Số tiền (vnđ)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="tong_tien" t-value="0"/>
+                                <t t-foreach="o.chi_ids.sorted(key=lambda r: r.ngaychi or '')" t-as="line">
+                                    <t t-set="tong_tien" t-value="tong_tien + (line.tien or 0)"/>
+                                    <tr>
+                                        <td style="text-align: center;"><t t-out="line_index + 1"/></td>
+                                        <td style="text-align: center;"><span t-field="line.ngaychi"/></td>
+                                        <td style="text-align: left;"><span t-field="line.dm_loaichi_id"/></td>
+                                        <td style="text-align: left;"><span t-field="line.desc"/></td>
+                                        <td style="text-align: center;"><span t-field="line.loai"/></td>
+                                        <td style="text-align: right;">
+                                            <span t-out="'{:,.0f}'.format(line.tien or 0).replace(',', '.')"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr>
+                                    <td colspan="5" style="text-align: right;">TỔNG CỘNG</td>
+                                    <td style="text-align: right;">
+                                        <span t-out="'{:,.0f}'.format(tong_tien).replace(',', '.')"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Chữ ký -->
+                        <table style="width: 100%; margin-top: 25px; border: none; font-size: 14px;">
+                            <tr>
+                                <td style="width: 50%; text-align: center; border: none;">
+                                    <strong>Người lập biểu</strong>
+                                </td>
+                                <td style="width: 50%; text-align: center; border: none;">
+                                    <strong>Quản lý cơ sở</strong>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                    <style>
+                        @page {
+                            size: A4 landscape;
+                            margin: 10mm 10mm 10mm 10mm !important;
+                        }
+
+                        /* Chỉ ép Arial cho những thẻ chứa văn bản */
+                        .page, table, th, td, h3, h5, h6, p, span {
+                            font-family: Arial, sans-serif;
+                        }
+
+                        /* Giữ nguyên font cho FontAwesome */
+                        .fa {
+                            font-family: "FontAwesome" !important;
+                        }
+
+                        @media print {
+                            .d-print-none {
+                                display: none !important;
+                            }
+                            body, .page {
+                                margin-top: 0px !important;
+                                padding-top: 0px !important;
+                            }
+                        }
+
+                        .data-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 14px;
+                            margin-bottom: 30px;
+                        }
+                        .data-table th, .data-table td {
+                            border: 1px solid #444;
+                            padding: 8px 5px;
+                        }
+                        .data-table th {
+                            background-color: #e9ecef;
+                            color: #212529;
+                            font-weight: bold;
+                            text-align: center;
+                            vertical-align: middle;
+                            white-space: pre-line;
+                        }
+                        .data-table tr:nth-child(even) {
+                            background-color: #f8f9fa;
+                        }
+                        .data-table tbody tr:last-child {
+                            font-weight: bold;
+                            background-color: #d6d8db;
+                            font-size: 15px;
+                        }
+                    </style>
+
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

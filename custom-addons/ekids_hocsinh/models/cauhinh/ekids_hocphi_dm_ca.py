@@ -157,9 +157,7 @@ class DanhMucCa(models.Model):
         else:
             return  self.tien
 
-
-
-    def func_is_hoc(self,hocsinh,ngay):
+    def func_dm_ca_is_hoc(self, hocsinh, ngay):
         week = ngay.weekday() + 2
         field_name_ca = "t" + str(week)
         field_name_hs_cs = "hd_t" + str(week)

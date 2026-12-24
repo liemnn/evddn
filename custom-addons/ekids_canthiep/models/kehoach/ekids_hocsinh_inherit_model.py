@@ -48,7 +48,7 @@ class HocSinhInherit(models.Model
         , string="Trạng thái")
 
     trangthai_kehoach = fields.Selection([
-        (kehoach_util.HOCSINH_CHUA_CO_KEHOACH, "Chưa có"),
+        (kehoach_util.HOCSINH_CHUA_CO_KEHOACH, "Chưa có kế hoạch mới"),
         (kehoach_util.HOCSINH_DANG_LAP_KEHOACH, "Đang lập"),
         (kehoach_util.HOCSINH_DANG_CANTHIEP, "Đang can thiệp"),
         (kehoach_util.HOCSINH_HET_HIEULUC, "Hết hiệu lực"),
@@ -99,6 +99,8 @@ class HocSinhInherit(models.Model
     kehoach_thangtruoc = fields.Char(compute="_compute_kehoach_thang", string="Có kế hoạch tháng trước")
     kehoach_thangsau = fields.Char(compute="_compute_kehoach_thang", string="Có kế hoạch tháng sau")
 
+
+
     access_token = fields.Char(
         string="Thẻ truy cập nhanh",
         readonly=True,
@@ -120,7 +122,21 @@ class HocSinhInherit(models.Model
         compute='_compute_giaovien_tu_ketluan',
 
     )
+    is_chung_kehoach = fields.Boolean(compute="_compute_quytrinh")
+    is_quytrinh_kiemduyet = fields.Boolean(compute="_compute_quytrinh")
+    is_danhgia_ketqua_canthiep = fields.Boolean(compute="_compute_quytrinh")
 
+    def _compute_quytrinh(self):
+        for hs in self:
+            ketluan = kehoach_util.func_get_ketluan_hocsinh(self, hs)
+            if ketluan:
+                hs.is_chung_kehoach = ketluan.is_chung_kehoach
+                hs.is_quytrinh_kiemduyet = ketluan.is_quytrinh_kiemduyet
+                hs.is_danhgia_ketqua_canthiep = ketluan.is_danhgia_ketqua_canthiep
+            else:
+                hs.is_chung_kehoach = False
+                hs.is_quytrinh_kiemduyet = True
+                hs.is_danhgia_ketqua_canthiep = True
 
     def _compute_giaovien_tu_ketluan(self):
         for hs in self:
@@ -140,7 +156,11 @@ class HocSinhInherit(models.Model
     def _compute_urls(self):
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         for rec in self:
-            token = rec.access_token or str(uuid.uuid4())
+            token = rec.access_token
+            if not token:
+                token =str(uuid.uuid4())
+                rec.access_token = token
+
             rec.share_url = f"{base_url}/hocsinh/hosocanthiep/{token}"
 
 

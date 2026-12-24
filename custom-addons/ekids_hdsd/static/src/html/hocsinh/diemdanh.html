@@ -42,6 +42,26 @@
         .doc-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;}
         .doc-header p { font-size: 1.05rem; color: var(--text-sub); line-height: 1.6;}
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         .doc-section { margin-bottom: 40px; }
         .doc-section h2 { font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
         .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0;}
@@ -127,7 +147,6 @@
     <div class="top-bar">
         <div class="top-left">
             <a href="../index.html#phanhe" class="back-btn"><i class="fas fa-home"></i> Về trang chủ</a>
-
         </div>
         <div class="top-right">
             <div class="header-title-right">Hướng dẫn sử dụng phần mềm eVDDN</div>
@@ -138,12 +157,29 @@
         <div class="content-area">
             <div class="doc-container">
                 <div class="breadcrumb">
-                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ & Học phí <i class="fas fa-chevron-right"></i> <span>Điểm danh & Xếp ca</span>
+                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ &amp; Học phí <i class="fas fa-chevron-right"></i> <span>Điểm danh &amp; Xếp ca</span>
                 </div>
 
                 <div class="doc-header">
                     <h1>Hướng dẫn: Điểm danh học sinh tự động</h1>
                     <p>Phần mềm được thiết kế với cơ chế "Điểm danh tự động". Hệ thống mặc định tất cả học sinh đều đi học theo lịch đã phân. Giáo viên chỉ cần thao tác đối với những học sinh NGHỈ HỌC, giúp tiết kiệm tối đa thời gian.</p>
+                </div>
+
+                <!-- KHUNG NHÚNG VIDEO YOUTUBE -->
+                <div class="video-box">
+                    <div class="video-box-title">
+                        <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn thao tác Điểm danh hoc sinh
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/oz_7EOaitqs"
+                                title="Video hướng dẫn điểm danh và xếp ca eVDDN"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-caption">
+                        Xem video để nắm nhanh cách điểm danh tự động, xử lý nghỉ học và xếp ca học bù trên hệ thống.
+                    </div>
                 </div>
 
                 <div class="doc-section">

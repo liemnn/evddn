@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 from datetime import  timedelta,date
+from odoo import Command
 import uuid
 
 from odoo.exceptions import UserError, AccessError
@@ -36,6 +37,8 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
     hocsinh_id = fields.Many2one('ekids.hocsinh', string="Họ và tên", required=True)  # [cite: 2]
 
     name = fields.Char(string="Tên",compute="_compute_name")
+    ten = fields.Char(string="Tên")
+
     kehoach_linhvuc_ids = fields.One2many("ekids.kehoach_linhvuc",
                                           inverse_name="kehoach_id",
                                           string="Lĩnh vực và độ tuổi thuộc kết luận")
@@ -108,12 +111,16 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
     desc = fields.Html(string="Ý kiến phê duyệt")
 
     is_gui_pheduyet = fields.Boolean(compute="_compute_is_gui_pheduyet")
+    is_chuyen_canthiep = fields.Boolean(compute="_compute_is_chuyen_canthiep")
     is_pheduyet = fields.Boolean(compute="_compute_is_pheduyet")
     is_kiemduyet = fields.Boolean(compute="_compute_is_kiemduyet")
+    is_ketthuc = fields.Boolean(compute="_compute_is_ketthuc")
+
     is_readonly = fields.Boolean(compute="_compute_is_readonly")
     is_header_open = fields.Boolean(compute="_compute_is_header_open")
     is_show_wiget_canthiep = fields.Boolean(compute="_compute_is_show_wiget_canthiep")
     is_xoa = fields.Boolean(compute="_compute_is_xoa")
+    is_chuyen_trangthai = fields.Boolean(compute="_compute_is_chuyen_trangthai")
 
     ngay_conlai_kehoach = fields.Integer(compute="_compute_ngay_conlai_kehoach", string="Ngày còn lại [Kế hoạch]")
 
@@ -135,11 +142,19 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
     tyle_dat_canthiep = fields.Integer(compute="_compute_tong_ketqua_canthiep")
     tyle_dat_kiemduyet = fields.Integer(compute="_compute_tong_ketqua_canthiep")
 
+    nhanxet_gv = fields.Html(string="Nhận xét cuối tháng")
     nhanxet = fields.Html(string="Nhận xét cuối tháng")
     dinhhuong = fields.Html(string="Định hướng tháng tới")
 
     is_canthiep_ketluan = fields.Boolean( compute="_compute_is_canthiep_ketluan")
+    is_nhanxet_gv = fields.Boolean(compute="_compute_is_nhanxet_gv")
 
+    def _compute_is_nhanxet_gv(self):
+        for kh in self:
+            is_nhanxet_gv = False
+            if kh.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
+               is_nhanxet_gv = True
+            kh.is_nhanxet_gv =is_nhanxet_gv
     def _compute_is_canthiep_ketluan(self):
         for kh in self:
             is_canthiep_ketluan = True
@@ -153,15 +168,33 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         'kehoach_linhvuc_ids.kehoach_muctieu_ids.trangthai',
         'kehoach_linhvuc_ids.kehoach_muctieu_ids.trangthai_kiemduyet'
     )
+
     def _compute_tong_ketqua_canthiep(self):
         for kh in self:
             muctieus = kh.kehoach_linhvuc_ids.kehoach_muctieu_ids
             tong_mt = len(muctieus)
 
             if tong_mt > 0:
-                # Đếm nhanh trên RAM, không gọi re-compute thủ công
-                dat_ct = sum(1 for m in muctieus if m.trangthai == '1')
-                dat_kd = sum(1 for m in muctieus if m.trangthai_kiemduyet == '1')
+                dat_ct = 0
+                dat_kd = 0
+
+                # Duyệt 1 vòng duy nhất trên RAM để đếm cả 2 chỉ số
+                for m in muctieus:
+                    # 1. Đếm đạt can thiệp thực tế
+                    is_dat_canthiep = (m.trangthai == '1')
+                    if is_dat_canthiep:
+                        dat_ct += 1
+
+                    # 2. Đếm đạt kiểm duyệt:
+                    # Nếu đã kiểm duyệt (khác '0') -> lấy theo kết quả kiểm duyệt ('1')
+                    # Nếu chưa kiểm duyệt ('0')     -> fallback lấy theo kết quả can thiệp
+
+                    if m.trangthai_kiemduyet == '1':
+                        dat_kd += 1
+                    elif m.trangthai_kiemduyet == '0':
+                        if (is_dat_canthiep
+                                and kh.trangthai == kehoach_util.KEHOACH_HET_HIEULUC):
+                            dat_kd += 1
 
                 kh.tong_muctieu = tong_mt
                 kh.tong_dat_canthiep = dat_ct
@@ -250,9 +283,29 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
 
             record.is_readonly = is_readonly
 
+    def _compute_is_chuyen_trangthai(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+        giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+        for record in self:
+
+            is_chuyen_trangthai= False
+            if is_admin:
+                is_chuyen_trangthai = True
+            else:
+
+                giaovien = self.ketluan_id.gv_kiemduyet_id
+                if giaovien.id in giaoviens.ids:
+                    is_chuyen_trangthai= True
+
+            record.is_chuyen_trangthai = is_chuyen_trangthai
+
     @api.depends("tu_ngay")
     def _compute_name(self):
         for record in self:
+            if string_util._is_char_empty(record.ten) == False:
+                record.name = record.ten
+                continue
             if not record.tu_ngay:
                 record.name = ""
                 continue
@@ -293,32 +346,69 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         for record in self:
             record.gv_kiemduyet_id = record.ketluan_id.gv_kiemduyet_id
 
-    @api.depends('ketluan_id', 'ketluan_id.gv_canthiep_ids')
+    @api.depends(
+        'ketluan_id',
+        'ketluan_id.is_chung_kehoach',
+        'ketluan_id.gv_canthiep_ids',
+        'gv_lapkehoach_id',
+    )
     def _compute_gv_canthiep_ids(self):
         for rec in self:
-            # Nếu có kết luận con và kết luận đó đã chọn giáo viên can thiệp
-            if rec.ketluan_id and rec.ketluan_id.gv_canthiep_ids:
-                # Gán thẳng recordset Many2many từ kết luận sang kế hoạch
-                rec.gv_canthiep_ids = rec.ketluan_id.gv_canthiep_ids
+            ketluan = rec.ketluan_id
+            if ketluan and ketluan.is_chung_kehoach:
+                rec.gv_canthiep_ids = ketluan.gv_canthiep_ids
+            elif rec.gv_lapkehoach_id:
+                rec.gv_canthiep_ids = [Command.set(rec.gv_lapkehoach_id.ids)]
             else:
-                # Nếu không có, gán tập hợp rỗng bằng cách lệnh [(5, 0, 0)] hoặc lệnh clear của Odoo
-                rec.gv_canthiep_ids = [(5, 0, 0)]
+                rec.gv_canthiep_ids = [Command.clear()]
+
+
 
 
     def _compute_is_gui_pheduyet(self):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
         for kehoach in self:
+            is_gui_pheduyet = False
             if (kehoach.trangthai== kehoach_util.KEHOACH_DANG_LAP or
                 kehoach.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH):
                 giaoviens =kehoach.ketluan_id.gv_canthiep_ids
                 user_ids = giaoviens.mapped('user_id').ids
-                if (is_admin or user.id in user_ids):
-                    kehoach.is_gui_pheduyet = True
+                ketluan = kehoach.ketluan_id
+                if (ketluan
+                        and ketluan.is_quytrinh_kiemduyet == False):
+                    is_gui_pheduyet = False
+                elif (is_admin or user.id in user_ids):
+                    is_gui_pheduyet = True
                 else:
-                    kehoach.is_gui_pheduyet = False
+                    is_gui_pheduyet = False
             else:
-                kehoach.is_gui_pheduyet= False
+                is_gui_pheduyet= False
+
+            kehoach.is_gui_pheduyet =is_gui_pheduyet
+
+    def _compute_is_chuyen_canthiep(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+        for kehoach in self:
+            is_chuyen_canthiep = False
+            if (kehoach.trangthai== kehoach_util.KEHOACH_DANG_LAP or
+                kehoach.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH):
+                giaoviens =kehoach.ketluan_id.gv_canthiep_ids
+                user_ids = giaoviens.mapped('user_id').ids
+                ketluan = kehoach.ketluan_id
+                if (ketluan
+                        and ketluan.is_quytrinh_kiemduyet == False
+                        and user.id in user_ids):
+                    is_chuyen_canthiep = True
+                elif is_admin:
+                    is_chuyen_canthiep = True
+                else:
+                    is_chuyen_canthiep = False
+            else:
+                is_chuyen_canthiep= False
+
+            kehoach.is_chuyen_canthiep =is_chuyen_canthiep
 
     def _compute_is_pheduyet(self):
         user = self.env.user
@@ -334,20 +424,49 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
             else:
                 kehoach.is_pheduyet = False
 
+
+
     def _compute_is_kiemduyet(self):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
         giaoviens=giaovien_util.func_get_giaoviens_tu_user(self)
         for kehoach in self:
-            if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
-                if (is_admin or  kehoach.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids):
-                    kehoach.is_kiemduyet = True
+            ketluan = kehoach.ketluan_id
+            is_kiemduyet = False
+            if (kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP and ketluan):
+                if is_admin:
+                    is_kiemduyet = True
                 else:
-                    kehoach.is_kiemduyet = False
-            else:
-                kehoach.is_kiemduyet = False
+                    if kehoach.is_ketthuc == True:
+                        if (ketluan.is_quytrinh_kiemduyet == True
+                              and ketluan.is_danhgia_ketqua_canthiep == True):
+                            if kehoach.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids:
+                                is_kiemduyet = True
 
+            kehoach.is_kiemduyet = is_kiemduyet
 
+    def _compute_is_ketthuc(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+        giaoviens=giaovien_util.func_get_giaoviens_tu_user(self)
+        for kehoach in self:
+            ketluan = kehoach.ketluan_id
+            is_ketthuc = False
+            if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
+                if is_admin:
+                    is_ketthuc = True
+                elif (ketluan
+                      and (ketluan.is_quytrinh_kiemduyet == False
+                           or ketluan.is_danhgia_ketqua_canthiep == False)):
+                      if kehoach.gv_lapkehoach_id.id in giaoviens.ids:
+                          is_ketthuc = True
+
+                elif (ketluan
+                      and ketluan.is_quytrinh_kiemduyet == True
+                      and ketluan.is_danhgia_ketqua_canthiep == True):
+                     if kehoach.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids:
+                         is_ketthuc = True
+            kehoach.is_ketthuc = is_ketthuc
 
 
     def _compute_kehoach_linhvuc(self):
@@ -469,14 +588,19 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
                 }
                 rec.write(data)
 
+
+
     def action_pheduyet_dat(self):
         for rec in self:
-            if rec.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET:
+            if (rec.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET
+                    or rec.trangthai == kehoach_util.KEHOACH_DANG_LAP):
                 data={
                     'trangthai_pheduyet': kehoach_util.PHEDUYET_DA_DUYET,
                     'trangthai': kehoach_util.KEHOACH_DANG_CANTHIEP,
                 }
                 rec.write(data)
+
+
 
 
 
@@ -580,6 +704,9 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         """Mở Popup cho phép nhập nhận xét và định hướng trước khi đóng kế hoạch"""
         self.ensure_one()
         view_id = self.env.ref('ekids_canthiep.kehoach_ketthuc_form').id
+        if (string_util._is_char_empty(self.nhanxet_gv) == False
+            and string_util._is_char_empty(self.nhanxet) == True) :
+            self.write({'nhanxet': self.nhanxet_gv})
         return {
             'name': f'Đánh giá & Kết thúc kế hoạch: {self.name}',
             'type': 'ir.actions.act_window',
@@ -591,25 +718,15 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
             'context': self.env.context,
         }
 
+
     def action_xacnhan_ketthuc_kehoach(self):
         if self.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
-            is_chophep_ketthuc =False
-            user = self.env.user
-            is_admin = user.has_group('base.group_system')
-            giaoviens =giaovien_util.func_get_giaoviens_tu_user(self)
-            if is_admin:
-                is_chophep_ketthuc =True
-            else:
-                giaovien = self.ketluan_id.gv_kiemduyet_id
-                # Phòng thủ kiểm tra chắc chắn để tránh lỗi sập hệ thống (Null Pointer) khi chưa chọn giáo viên
-                if giaovien and giaovien.id in giaoviens.ids:
-                   is_chophep_ketthuc = True
-        if is_chophep_ketthuc:
-            self.trangthai = kehoach_util.KEHOACH_HET_HIEULUC
+            if self.is_ketthuc == True:
+                self.trangthai = kehoach_util.KEHOACH_HET_HIEULUC
 
-    def action_thietke_kehoach_linhvuc(self):
+    def action_nhanxet_gv_kehoach(self):
         self.ensure_one()
-        form_view_id = self.env.ref('ekids_canthiep.kehoach_thietke_linhvuc_form').id
+        form_view_id = self.env.ref('ekids_canthiep.kehoach_nhanxet_gv_form').id
         url= {
             'name': 'Thêm lĩnh vực can thiệp',
             'type': 'ir.actions.act_window',
@@ -624,6 +741,32 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         }
         return url
 
+    def action_xacnhan_nhanxet_gv_kehoach(self):
+        return None
+
+    def action_lap_kehoach_6thang(self):
+        self.ensure_one()
+        form_view_id = self.env.ref('ekids_canthiep.kehoach_ketluan_kehoach_6thang_form').id
+
+        return {
+            'name': 'Thêm lĩnh vực can thiệp',
+            'type': 'ir.actions.act_window',
+            'res_model': 'ekids.kehoach_ketluan',
+            'view_mode': 'form',
+            'views': [(form_view_id, 'form')],
+            'res_id': self.ketluan_id.id,
+            'target': 'new',
+            'flags': {
+                'initial_mode': 'edit',  # 🌟 CHUẨN ODOO: Bắt buộc mở thẳng vào chế độ EDIT
+            },
+            'context': {
+                'default_kehoach_id': self.id,
+                'form_view_initial_mode': 'edit',  # Bổ sung cho các bản Odoo cũ/mới tương thích
+                'create': True,
+                'edit': True,
+            }
+        }
+
     def action_luu_refresh_lai_kehoach(self):
         """Hàm đóng popup và ép trình duyệt refresh lại trang phía dưới"""
         self.ensure_one()
@@ -631,36 +774,6 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
             'type': 'ir.actions.client',
             'tag': 'reload',
         }
-
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        records = []
-        for vals in vals_list:
-            result = super(KeHoach, self).create(vals)
-            if result:
-                is_trung = result.func_kiemtra_kehoach_trung_thoigian()
-                if is_trung:
-                    raise UserError(
-                        "Kế hoạch của Học sinh [" + result.hocsinh_id.name + "] Được lập trong khoản thời gian trên đang bị trùng với thời gian của kế hoạch khác !")
-
-
-                records.append(result)
-        return records[0] if len(records) == 1 else records
-
-    @api.model
-    def write(self, vals):
-        result = super().write(vals)
-        if result:
-            if ('tu_ngay' in vals
-                or 'den_ngay' in vals):
-                # nếu có thay đôi về ngày tháng cần kiểm tra trùng
-                is_trung = self.func_kiemtra_kehoach_trung_thoigian()
-                if is_trung:
-                    raise UserError("Thời gian của [Kế hoạch] đang trùng với kế hoạch khác")
-
-
-        return result
 
 
     def action_khoitao_lai_kehoach(self):
@@ -680,24 +793,11 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
         url =hocsinh.action_lap_kehoach()
         return url
 
-
-
-
-    # 🌟 BỎ HOÀN TOÀN decorator @api.model ở đây
-    def unlink(self):
-        # 1. Nếu là Admin tối cao thì cho qua luôn, không cần duyệt qua vòng lặp
-        if self.env.user._is_admin():
-            return super(KeHoach, self).unlink()
-
-        # 2. Duyệt qua từng bản ghi được chọn xóa để kiểm tra điều kiện trạng thái
-        for rec in self:
-            # Kiểm tra nếu thỏa mãn điều kiện Đang lập HOẶC Cần điều chỉnh thì cho phép qua, ngược lại chặn đứng
-            if not (rec.trangthai == kehoach_util.KEHOACH_DANG_LAP or
-                    rec.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH):
-                raise UserError(f"Kế hoạch [{rec.name or ''}] đang ở trạng thái không cho phép xóa!")
-
-        # 3. Gọi hàm super() duy nhất một lần cuối cùng để thực thi xóa dưới DB
-        return super(KeHoach, self).unlink()
+    def write(self, vals):
+        if self.env.is_admin():
+            if vals.get('trangthai') == kehoach_util.KEHOACH_DANG_PHEDUYET:
+                vals['trangthai_pheduyet'] = kehoach_util.PHEDUYET_DOI_DUYET
+        return super(KeHoach, self).write(vals)
 
 
 

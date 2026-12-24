@@ -72,5 +72,28 @@
             <field name="name">Xem báo cáo</field>
             <field name="category_id" ref="module_ekids"/>
         </record>
+
+        <!-- 2. Khóa ekids.coso theo coso_ids (chặn đổi ID số 3 / 5 trên URL) -->
+        <record id="rule_ekids_coso_by_coso_ids" model="ir.rule">
+            <field name="name">Cơ sở: chỉ xem/sửa theo cơ sở của tài khoản</field>
+            <field name="model_id" ref="ekids_core.model_ekids_coso"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('id', 'in', user.coso_ids.ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_ekids_coso_system_all" model="ir.rule">
+            <field name="name">Cơ sở: Admin hệ thống xem tất cả</field>
+            <field name="model_id" ref="ekids_core.model_ekids_coso"/>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
     </data>
+
+
+
 </odoo>

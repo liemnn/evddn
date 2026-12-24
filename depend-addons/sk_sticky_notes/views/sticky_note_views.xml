@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_sticky_note_list" model="ir.ui.view">
+        <field name="name">sticky.note.list</field>
+        <field name="model">sticky.note</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="ngay" string="Ngày" width="100"/>
+                <field name="name" string="Nội dung"/>
+                <field name="user_id" string="Người tạo" width="130"/>
+<!--                <field name="color"/>-->
+                <field name="create_date" string="ngày tạo" width="130"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sticky_note_form" model="ir.ui.view">
+        <field name="name">sticky.note.form</field>
+        <field name="model">sticky.note</field>
+        <field name="arch" type="xml">
+            <form string="Ghi chú">
+                <sheet>
+                    <group>
+                        <field name="ngay"/>
+                        <field name="name"/>
+<!--                        <field name="color"/>-->
+                    </group>
+                    <group>
+                        <field name="text" nolabel="1" widget="text"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sticky_notes" model="ir.actions.act_window">
+        <field name="name">Ghi chú</field>
+        <field name="res_model">sticky.note</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_sticky_root" name="Ghi chú" sequence="10" web_icon="sk_sticky_notes,static/description/icon.png"/>
+    <menuitem id="menu_sticky_note" name="Ghi chú" parent="menu_sticky_root" action="action_sticky_notes"/>
+
+</odoo>

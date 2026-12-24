@@ -1,0 +1,34 @@
+services:
+  nifi:
+    image: apache/nifi:${NIFI_IMAGE_TAG:-latest}
+    container_name: etl-nifi
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      NIFI_WEB_HTTPS_PORT: "8443"
+      NIFI_WEB_PROXY_HOST: "etl.data-platform.vn,etl.data-platform.vn:80,etl.data-platform.vn:443,127.0.0.1:8443"
+      SINGLE_USER_CREDENTIALS_USERNAME: "admin"
+      SINGLE_USER_CREDENTIALS_PASSWORD: "NifiTempPassword@2026"
+      NIFI_JVM_HEAP_INIT: ${NIFI_JVM_HEAP_INIT:-1g}
+      NIFI_JVM_HEAP_MAX: ${NIFI_JVM_HEAP_MAX:-2g}
+    ports:
+      - "${NIFI_WEB_PORT:-8443}:8443"
+    volumes:
+      - /data/etl/nifi/conf:/opt/nifi/nifi-current/conf
+      - /data/etl/nifi/state:/opt/nifi/nifi-current/state
+      - /data/etl/nifi/content_repository:/opt/nifi/nifi-current/content_repository
+      - /data/etl/nifi/flowfile_repository:/opt/nifi/nifi-current/flowfile_repository
+      - /data/etl/nifi/provenance_repository:/opt/nifi/nifi-current/provenance_repository
+      - ./drivers:/opt/nifi/drivers:ro
+      - ./flows:/opt/nifi/flows
+    networks:
+      - dwh_net
+      - edge_net
+
+networks:
+  dwh_net:
+    external: true
+    name: dwh_net
+  edge_net:
+    external: true
+    name: gw-sso_edge_net

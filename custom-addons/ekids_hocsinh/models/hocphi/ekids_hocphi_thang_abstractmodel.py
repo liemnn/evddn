@@ -46,7 +46,7 @@ class HocPhiThangAbstractModel(models.AbstractModel):
                     , ('ngay_nghihoc', '>=', ngay_cuoithang)
 
                  ])
-            hocsinhs =hocsinhs +hocsinh_nghis
+            hocsinhs = hocsinhs | hocsinh_nghis
 
 
         if hocsinhs:
@@ -146,33 +146,41 @@ class HocPhiThangAbstractModel(models.AbstractModel):
                     , ('thang_id', '=', self.id)
                     , ('hocsinh_id', '=', hocsinh.id)
                  ],limit=1)
+            if hocphi:
+                chinhsachs = hocsinh.dm_chinhsach_giam_ids
+                hocphi.write({
+                    'dm_chinhsach_giam_ids': [(6, 0, chinhsachs.ids)],
+                    'tyle_giamhocphi': sum(cs.tyle_giam for cs in chinhsachs if cs.is_giam_theo_tyle),
+                    'sotien_giamhocphi': sum(cs.tien for cs in chinhsachs if not cs.is_giam_theo_tyle),
+                })
 
         else:
             # Nếu đã có trong map thì bỏ qua, chưa có mới tạo
             if existing_hp:
                 hocphi = None
             else:
-                data = {
+                chinhsachs = hocsinh.dm_chinhsach_giam_ids
+
+                # Tính tổng tỷ lệ (%) và tổng tiền (VNĐ) trực tiếp bằng generator
+                tyle_giam = sum(cs.tyle_giam for cs in chinhsachs if cs.is_giam_theo_tyle)
+                sotien_giam = sum(cs.tien for cs in chinhsachs if not cs.is_giam_theo_tyle)
+
+                hocphi = self.env['ekids.hocphi'].create({
                     'coso_id': self.coso_id.id,
                     'thang_id': self.id,
                     'hocsinh_id': hocsinh.id,
-                    'tyle_giamhocphi': 0,
-                    'trangthai': '-1'
-                }
-                hocphi = self.env['ekids.hocphi'].create(data)
+                    'trangthai': '-1',
+                    'dm_chinhsach_giam_ids': [(6, 0, chinhsachs.ids)],
+                    'tyle_giamhocphi': tyle_giam,
+                    'sotien_giamhocphi': sotien_giam,
+                })
+
         if hocphi:
             ca_canthieps = hocsinh_util.func_get_hocsinh_ca_canthieps(self,hocsinh,ngay_dauthang,ngay_cuoithang)
 
             ngay_dihoc_kehoachs = (hocsinh_util
-                                    .func_get_ngay_dihoc_kehoachs(coso,nghiles,hocsinh,ngay_dauthang,ngay_cuoithang,False))
-            ngay_dihoc_thucte_kehoachs =None
+                                    .func_get_ngay_dihoc_kehoachs(coso,nghiles,hocsinh,ngay_dauthang_thucte,ngay_cuoithang,False))
 
-            if ngay_dauthang != ngay_dauthang_thucte:
-                ngay_dihoc_thucte_kehoachs = (hocsinh_util
-                                       .func_get_ngay_dihoc_kehoachs(coso, nghiles, hocsinh, ngay_dauthang_thucte,
-                                                                     ngay_cuoithang,False))
-            else:
-                ngay_dihoc_thucte_kehoachs =ngay_dihoc_kehoachs
 
 
 
@@ -181,10 +189,10 @@ class HocPhiThangAbstractModel(models.AbstractModel):
             hocphi.ngay_dihoc_coso = len(ngay_dihoc_cosos)
 
             if ngay_dihoc_kehoachs:
-                self.func_tao_macdinh_hocphi_bantru(hocphi,thu_bantrus, len(ngay_dihoc_thucte_kehoachs),len(ngay_dihoc_cosos))
+                self.func_tao_macdinh_hocphi_bantru(hocphi,thu_bantrus, len(ngay_dihoc_kehoachs),len(ngay_dihoc_cosos))
 
                 # Tinh toan khoang thu ca can thiệp
-                self.func_tao_macdinh_hocphi_ca(nghiles,hocphi,ca_canthieps,ngay_dauthang,ngay_cuoithang)
+                self.func_tao_macdinh_hocphi_ca(nghiles,hocphi,ca_canthieps,ngay_dauthang,ngay_dauthang_thucte,ngay_cuoithang)
                 # tin hoc phi do giam hoc phi theo so tien cu the
 
                 # tinh toan tháng trước để được trừ của tháng trước
@@ -211,48 +219,17 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         hocsinh =hocphi.hocsinh_id
         if not hocsinh:
             return
-        chinhsach = hocsinh.dm_chinhsach_giam_id
-        if not chinhsach:
+        chinhsachs = hocsinh.dm_chinhsach_giam_ids
+        if not chinhsachs:
             return
 
-        # Chuẩn bị dữ liệu cập nhật gom chung vào 1 từ điển (vals) để tối ưu hiệu năng ORM write
-        vals = {
-            'dm_chinhsach_giam_id': chinhsach.id,
-            'tyle_giamhocphi': 0.0,
-            'tyle_giamhocphi_bantru': 0.0,
-            'tyle_giamhocphi_ca': 0.0,
-        }
 
-        if chinhsach.is_giam_theo_tyle:
-            # Chỉ tính cho trường hợp chính sách giảm học phí theo tỷ lệ
-            tyle = chinhsach.tyle_giam
-            vals.update({
-                'tyle_giamhocphi': tyle,
-                'tyle_giamhocphi_bantru': tyle,
-                'tyle_giamhocphi_ca': tyle,
-            })
-        else:
-            # Trường hợp giảm theo số tiền cố định
-            self.func_tao_khoantru_giam_hocphi_sotien(hocsinh, hocphi)
-
-        # Cập nhật database một lần duy nhất cho các trường tỷ lệ và chính sách
-        hocphi.write(vals)
 
         # Kích hoạt tính toán lại các giá trị học phí cuối cùng
         hocphi._compute_hocphi()
         hocphi._compute_hocphi_giam()
         hocphi._compute_hocphi_phaidong()
 
-
-    def func_tao_khoantru_giam_hocphi_sotien(self,hocsinh,hocphi):
-       dm_giam = hocsinh.dm_chinhsach_giam_id
-       if dm_giam and dm_giam.is_giam_theo_tyle == False:
-            data = {
-                'hocphi_id': hocphi.id,
-                'name': dm_giam.name,
-                'tien': dm_giam.tien
-            }
-            self.env['ekids.hocphi_duoctru'].create(data)
 
 
     def func_tinhtoan_lai_hocphi_cho_mot_hocsinh(self):
@@ -277,6 +254,7 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         hocsinh = self.hocsinh_id
         # lay tat ca hoc sinh tung hoc trong thang xem.
 
+
         nghiles = nghile_util.func_get_nghiles_trong_khoang_thoigian(self, coso, ['0'], ngay_dauthang,
                                                                      ngay_cuoithang)
 
@@ -289,6 +267,9 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         ngay_dauthang_truoc = thangtruoc_days[0]
         if hocsinh.ngay_nhaphoc > ngay_dauthang_truoc:
             ngay_dauthang_truoc =hocsinh.ngay_nhaphoc
+
+
+
 
         ngay_cuoithang_truoc = thangtruoc_days[len(thangtruoc_days) - 1]
         nghiles_thangtruoc = nghile_util.func_get_nghiles_trong_khoang_thoigian(self, coso, ['0'],
@@ -304,6 +285,9 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         ngay_dauthang_thucte = ngay_dauthang
         if hocsinh.ngay_nhaphoc > ngay_dauthang:
             ngay_dauthang_thucte = hocsinh.ngay_nhaphoc
+
+        if (hocsinh.ngay_nghihoc and hocsinh.ngay_nghihoc < ngay_cuoithang):
+            ngay_cuoithang= hocsinh.ngay_nghihoc
 
         nhatruong_nghi_bu_thangtruoc = nghile_util.func_get_nghiles_trong_khoang_thoigian(self, coso, ['2'], ngay_dauthang_truoc,
                                                                                 ngay_cuoithang_truoc)
@@ -579,7 +563,10 @@ class HocPhiThangAbstractModel(models.AbstractModel):
 
                 if soca_hocbu > 0:
                     soca = soca - soca_hocbu
-                    tien = soca * ca_hoc.tien
+                    if dm_ca.is_tien_trongoi == True:
+                        tien = soca * dongia
+                    else:
+                        tien = soca * ca_hoc.tien
 
                 if ((tien > 0 and tyle_hoantra > 0)
                         or soca_hocbu > 0):
@@ -603,7 +590,7 @@ class HocPhiThangAbstractModel(models.AbstractModel):
 
 
     def func_tao_macdinh_hocphi_ca(self, nghiles,hocphi, ca_canthieps
-                        ,ngay_dauthang,ngay_cuoithang):
+                        ,ngay_dauthang,ngay_dauthang_thucte,ngay_cuoithang):
         if not ca_canthieps:
             return
 
@@ -611,7 +598,7 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         data_list = []
 
         for dm_ca in ca_canthieps.mapped('dm_ca_id'):
-            soca = self.func_get_tong_soca_macdinh_trong_khoang_thoigian(ca_canthieps, dm_ca,ngay_dauthang,ngay_cuoithang)
+            soca = self.func_get_tong_soca_macdinh_trong_khoang_thoigian(nghiles,ca_canthieps, dm_ca,ngay_dauthang_thucte,ngay_cuoithang)
             if soca <= 0:
                 continue
 
@@ -643,11 +630,14 @@ class HocPhiThangAbstractModel(models.AbstractModel):
     # tinh toan so ngay nghi le va lam bu
 
 
-    def func_get_tong_soca_macdinh_trong_khoang_thoigian(self, ca_canthieps, dm_ca, tu_ngay,den_ngay):
+    def func_get_tong_soca_macdinh_trong_khoang_thoigian(self, nghiles,ca_canthieps, dm_ca, tu_ngay,den_ngay):
         total = 0
         ngay = tu_ngay
         while ngay <= den_ngay:
             ngay_val = fields.Date.to_date(ngay)
+            if nghiles.get(str(ngay)):
+                ngay += timedelta(days=1)
+                continue
             weekday = ngay_val.weekday() + 2  # t2, t3, ... t8
             thu_field = 't' + str(weekday)
             for ca in ca_canthieps:
@@ -1005,13 +995,11 @@ class HocPhiThangAbstractModel(models.AbstractModel):
 
     def func_thongtin_duoctru_hocphi_tien(self,tien,obj,hocphi):
         if obj.is_giam_hocphi == True:
-            hocsinh =hocphi.hocsinh_id
-            if (hocsinh.dm_chinhsach_giam_id
-                    and hocsinh.dm_chinhsach_giam_id.is_giam_theo_tyle == True):
-                # phai giam theo ty le con lai giam theo tiền thì thôi
-                tyle =hocsinh.dm_chinhsach_giam_id.tyle_giam
-                if tyle >0:
-                    tien = (tien/100)* (100-tyle)
+
+            # phai giam theo ty le con lai giam theo tiền thì thôi
+            tyle = hocphi.func_tinhtoan_tyle_giamhocphi()
+            if tyle > 0:
+                tien = (tien/100)* (100-tyle)
         return tien
 
 
@@ -1025,12 +1013,9 @@ class HocPhiThangAbstractModel(models.AbstractModel):
             if tyle_hoan_hp < 100:
                name = name +" x "+str(tyle_hoan_hp)+"%"
 
-            dm_chinhsach_giam = hocphi.hocsinh_id.dm_chinhsach_giam_id
-            if (dm_chinhsach_giam
-                    and dm_chinhsach_giam.is_giam_theo_tyle == True
-                    and dm_chinhsach_giam.tyle_giam > 0
-                    and ca.is_giam_hocphi == True):
-                name += " (Đã giảm " + str(dm_chinhsach_giam.tyle_giam) + "%)"
+            chinhsach_tyle_giam = hocphi.func_tinhtoan_tyle_giamhocphi()
+            if chinhsach_tyle_giam >0:
+                name += " (Đã giảm " + str(chinhsach_tyle_giam) + "%)"
 
             if soca_bu > 0:
                 name = name + " & Bảo lưu " + str(soca_bu) + " ca"
@@ -1048,11 +1033,8 @@ class HocPhiThangAbstractModel(models.AbstractModel):
         if tyle_hoan_hp < 100:
             name = name + " x " + str(tyle_hoan_hp) + "%"
 
-        dm_chinhsach_giam = hocphi.hocsinh_id.dm_chinhsach_giam_id
+        chinhsach_tyle_giam= hocphi.func_tinhtoan_tyle_giamhocphi()
 
-        if (dm_chinhsach_giam
-                and dm_chinhsach_giam.is_giam_theo_tyle == True
-                and dm_chinhsach_giam.tyle_giam > 0
-                and thu_bantru.is_giam_hocphi == True):
-            name += " (Đã giảm " + str(dm_chinhsach_giam.tyle_giam) + "%)"
+        if chinhsach_tyle_giam >0:
+            name += " (Đã giảm " + str(chinhsach_tyle_giam) + "%)"
         return name

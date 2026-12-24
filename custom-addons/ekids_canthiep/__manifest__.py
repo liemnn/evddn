@@ -45,6 +45,7 @@ Long description of module's purpose
         'views/kehoach/ekids_hocsinh_lap_kehoach_inherit_view.xml',
         'views/kehoach/ekids_hocsinh_duyet_kehoach_inherit_view.xml',
         'views/kehoach/ekids_hocsinh_canthiep_inherit_view.xml',
+        'views/kehoach/ekids_hocsinh_danhgia_kehoach_inherit_view.xml',
         'views/kehoach/ekids_hocsinh_theodoi_kehoach_inherit_view.xml',
 
         'views/kehoach/ekids_kehoach_ketluan_view.xml',
@@ -81,7 +82,18 @@ Long description of module's purpose
             'ekids_canthiep/static/src/xml/ekids_canthiep_kehoach_owl.xml',
             'ekids_canthiep/static/src/xml/ekids_lap_kehoach_template.xml',
             'ekids_canthiep/static/src/xml/ekids_canthiep_ketqua_template.xml',
-            
+            'ekids_canthiep/static/src/css/content_protection.css',
+            'ekids_canthiep/static/src/js/content_protection.js',
+            'ekids_canthiep/static/src/js/ekids_trial_stepper_widget.js',
+        ],
+        # 2. Áp dụng cho các trang bên ngoài (Portal phụ huynh xem hồ sơ, báo cáo public)
+        'web.assets_frontend': [
+            'ekids_canthiep/static/src/css/content_protection.css',
+            'ekids_canthiep/static/src/js/content_protection.js',
+        ],
+        'web.report_assets_common': [
+                'ekids_canthiep/static/src/css/content_protection.css',
+                'ekids_canthiep/static/src/js/content_protection.js',
         ],
     },
 

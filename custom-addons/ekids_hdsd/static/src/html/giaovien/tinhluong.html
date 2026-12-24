@@ -36,6 +36,26 @@
         .doc-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;}
         .doc-header p { font-size: 1.05rem; color: var(--text-sub); line-height: 1.6;}
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         .doc-section { margin-bottom: 50px; }
         .doc-section h2 { font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
         .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0;}
@@ -175,7 +195,6 @@
     <div class="top-bar">
         <div class="top-left">
             <a href="../index.html#phanhe" class="back-btn" title="Về trang chủ hướng dẫn"><i class="fas fa-home"></i> Về trang chủ</a>
-
         </div>
         <div class="top-right">
             <div class="header-title-right">Hướng dẫn sử dụng phần mềm eVDDN</div>
@@ -193,6 +212,23 @@
                 <div class="doc-header">
                     <h1>Hướng dẫn: Tính lương giáo viên hàng tháng</h1>
                     <p>Phân hệ Lương giúp trung tâm tự động hóa toàn bộ việc đối soát ngày công, KPI và phụ cấp để chi trả lương chính xác vào mùng 5 hàng tháng. Quy trình gồm 5 bước cốt lõi từ tính toán đến khóa dữ liệu và phát phiếu lương.</p>
+                </div>
+
+                <!-- KHUNG NHÚNG VIDEO YOUTUBE -->
+                <div class="video-box">
+                    <div class="video-box-title">
+                        <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn Tính lương Giáo viên hàng tháng
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/Bqd8Kt4vYDY"
+                                title="Video hướng dẫn tính lương giáo viên eVDDN"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-caption">
+                        Xem video để nắm nhanh cách tính lại lương, rà soát phiếu lương, in bảng lương và chốt trạng thái đã nhận.
+                    </div>
                 </div>
 
                 <div class="alert-box warning">
@@ -230,7 +266,7 @@
                             <div class="table-wrapper">
                                 <div class="mock-toolbar">
                                     <div class="mock-btn-group">
-                                        <div class="mock-btn btn-calculate">Tính lại</div>
+                                        <div class="mock-btn btn-teal">Tính lại</div>
                                         <div class="mock-btn btn-action"><i class="fas fa-print"></i> In</div>
                                         <div style="color: #475569; font-size: 0.8rem; line-height: 1.2;">Quản lý cơ sở<br/><strong style="text-transform: uppercase;">LƯƠNG THÁNG 4/2026 <i class="fas fa-cog"></i></strong></div>
                                     </div>
@@ -527,7 +563,7 @@
                             <div class="table-wrapper">
                                 <div class="mock-toolbar">
                                     <div class="mock-btn-group">
-                                        <div class="mock-btn btn-calculate">Mới</div>
+                                        <div class="mock-btn btn-teal">Mới</div>
                                         <div style="color: #475569; font-size: 0.8rem; line-height: 1.2;">Quản lý cơ sở<br><strong style="text-transform: uppercase;">LƯƠNG SỰ KIỆN <i class="fas fa-cog"></i></strong></div>
                                     </div>
                                 </div>
@@ -549,7 +585,7 @@
                                         <div style="color: #475569; font-size: 0.8rem; line-height: 1.2;">Quản lý cơ sở / LƯƠNG SỰ KIỆN<br><strong style="text-transform: uppercase;">Sinh nhật các cô trong tháng 5 <i class="fas fa-cog"></i></strong></div>
                                     </div>
                                     <div class="mock-btn-group">
-                                        <div class="mock-btn btn-calculate"><i class="fas fa-cloud-upload-alt"></i> Lưu</div>
+                                        <div class="mock-btn btn-teal"><i class="fas fa-cloud-upload-alt"></i> Lưu</div>
                                         <div class="mock-btn btn-action" style="border:none; background:transparent;">Hủy bỏ</div>
                                     </div>
                                 </div>

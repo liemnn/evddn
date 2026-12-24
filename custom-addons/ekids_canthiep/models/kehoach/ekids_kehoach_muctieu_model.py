@@ -8,6 +8,7 @@ _logger = logging.getLogger(__name__)
 try:
     from odoo.addons.ekids_func import string_util
     from odoo.addons.ekids_func import kehoach_util
+    from odoo.addons.ekids_func import hocsinh_util
     from odoo.addons.ekids_func import coso_util
     from odoo.addons.ekids_func import ngay_util
     from odoo.addons.ekids_func import giaovien_util
@@ -77,6 +78,7 @@ class KeHoach2MucTieu(models.Model):
 
 
     ghichu = fields.Text(string="Ghi chú")
+    nhanxet = fields.Text(string="Nhận xét")
 
     chucnang = fields.Html(string="Chức năng phát triển cốt lõi & Lập luận lâm sàng",compute="_compute_chucnang")
     thietke = fields.Html(string="Thiết kế hoạt động cho giáo viên Theo mô tả (ABC)",compute="_compute_thietke")
@@ -86,7 +88,7 @@ class KeHoach2MucTieu(models.Model):
 
     muctieu_id = fields.Many2one('ekids.ct_muctieu', string='Mục tiêu', ondelete="cascade")
 
-    chucnang_temp = fields.Html(string="Chức năng phát triển cốt lõi & Lập luận lâm sàng")
+
     thietke_temp = fields.Html(string="Thiết kế hoạt động cho giáo viên Theo mô tả (ABC)")
 
     trangthai_thietke = fields.Selection([
@@ -104,9 +106,6 @@ class KeHoach2MucTieu(models.Model):
     )
 
 
-    tieuchi_chuadat_temp = fields.Char(string="Chưa đạt (-)")
-    tieuchi_hinhthanh_temp = fields.Char(string="Đang hình thành (+/-)")
-    tieuchi_dat_temp = fields.Char(string="Đạt (+)")
 
     is_bientap_temp = fields.Boolean(compute="_compute_is_bientap_temp")
 
@@ -132,22 +131,21 @@ class KeHoach2MucTieu(models.Model):
 
     trangthai = fields.Selection([
         ("0", "Chưa can thiệp"),
-        ("1", "Đạt (+)"),
-        ("-1", "Đang can thiệp"),
+        ("1", "ĐẠT"),
+        ("-1", "CHƯA ĐẠT"),
 
     ], string="Trạng thái", default="0",compute="_compute_trangthai",store=False,recursive=True)
 
     is_co_thietke = fields.Boolean(compute="_compute_is_co_thietke")
 
     # Thêm vào Model: ekids.kehoach_muctieu
+
     trangthai_kiemduyet = fields.Selection([
-        ('0', 'Chờ duyệt'),
-        ('1', 'Đạt (+)'),
-        ('-1', 'Chuyển (-)'),
-        ('-2', 'Dừng (-)')
+        ('0', 'Đợi xác nhận'),
+        ('1', 'ĐẠT'),
+        ('-1', 'CHUYỂN'),
+        ('-2', 'DỪNG'),
     ], string="Trạng thái kiểm duyệt chuyên môn", default='0')
-
-
 
     # ghi chú kiểm duyet
     ghichu_kiemduyet = fields.Html(string="Nội dung kiểm duyệt")
@@ -184,6 +182,34 @@ class KeHoach2MucTieu(models.Model):
     solan_kiemduyet_dat = fields.Integer(string="Số lần đạt(+)")
     tyle_kiemduyet = fields.Integer(string="Tỷ lệ %", compute="_compute_tyle_kiemduyet")
 
+    tyle_ketqua = fields.Integer(string="Tỷ lệ %", compute="_compute_tyle_ketqua")
+
+    @api.onchange('solan_kiemduyet_dat', 'tyle_kiemduyet')
+    def _onchange_giatri_kiemduyet_trangthai_kiemduyet(self):
+        for rec in self:
+            rate = rec.tyle_kiemduyet or 0.0
+            if rate >= 80:
+                rec.trangthai_kiemduyet = '1'
+            elif (rec.trangthai_kiemduyet =='0' and rate > 0):
+                rec.trangthai_kiemduyet = '-1'
+
+    # 1. CẢNH BÁO TỨC THÌ KHI GIÁO VIÊN NHẬP TRÊN GIAO DIỆN (ONCHANGE)
+    @api.onchange('solan_thu_dat', 'solan_thu')
+    def _onchange_solan_thu_va_solan_thu_dat(self):
+        if self.solan_thu and self.solan_thu > 0:
+            tyle = (self.solan_thu_dat / self.solan_thu) * 100
+            if tyle >= 80:
+                # Tự động gán lại về mốc 0 hoặc giá trị an toàn
+
+                return {
+                    'warning': {
+                        'title': 'Không hợp lệ !',
+                        'message': (
+                            'Mức độ ban đầu của trẻ không thể >= 80% (vì với mức độ này trẻ không nên lựa chọn mục tiêu này trong kế hoạch can thiệp)'
+
+                        )
+                    }
+                }
 
 
 
@@ -239,6 +265,16 @@ class KeHoach2MucTieu(models.Model):
                     f"• Yêu cầu tối thiểu: từ {nguong_dat}/{tong_thu} (≥ 80%) trở lên.\n\n"
                     f"Vui lòng điều chỉnh lại số lần đạt hoặc chọn [Chuyển (-)] / [Dừng (-)]."
                 )
+
+
+    def _compute_tyle_ketqua(self):
+        for record in self:
+            tyle_ketqua = 0
+            if record.trangthai_kiemduyet !='0':
+                tyle_ketqua = record.tyle_kiemduyet
+            else:
+                tyle_ketqua = record.tyle_canthiep
+            record.tyle_ketqua = tyle_ketqua
 
     @api.depends("solan_kiemduyet_dat")
     def _compute_tyle_kiemduyet(self):
@@ -380,17 +416,31 @@ class KeHoach2MucTieu(models.Model):
     def _compute_is_canthiep_readonly(self):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
+        giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+        gv_ids = set(giaoviens.ids) if giaoviens else set()
+
         for record in self:
             is_canthiep_readonly = True
             if is_admin:
                 is_canthiep_readonly = False
             else:
                 kehoach = record.kehoach_id
-                if kehoach:
+                if kehoach and kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
+                    ketluan = kehoach.ketluan_id
                     gv_lap = kehoach.gv_lapkehoach_id
-                    if gv_lap.user_id.id == user.id:
-                        if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
-                            is_canthiep_readonly = False
+
+                    # TH1: Giáo viên trực tiếp là người lập kế hoạch
+                    la_gv_lap = bool(gv_lap and gv_lap.user_id.id == user.id)
+
+                    # TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+                    la_gv_chung = bool(
+                        ketluan
+                        and ketluan.is_chung_kehoach
+                        and gv_ids.intersection(ketluan.gv_canthiep_ids.ids)
+                    )
+
+                    if la_gv_lap or la_gv_chung:
+                        is_canthiep_readonly = False
 
             record.is_canthiep_readonly = is_canthiep_readonly
 
@@ -399,6 +449,8 @@ class KeHoach2MucTieu(models.Model):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
         giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+        gv_ids = set(giaoviens.ids) if giaoviens else set()
+
         for record in self:
             is_canthiep = False
             if is_admin:
@@ -406,36 +458,36 @@ class KeHoach2MucTieu(models.Model):
             else:
                 kehoach = record.kehoach_id
                 if kehoach:
-                    gv_kiemduyet = kehoach.ketluan_id.gv_kiemduyet_id
+                    ketluan = kehoach.ketluan_id
+                    gv_kiemduyet = ketluan.gv_kiemduyet_id
                     gv_lap = kehoach.gv_lapkehoach_id
-                    if gv_kiemduyet.id in giaoviens.ids:
-                        #if record.trangthai == '1':
+
+                    # 1. Giáo viên kiểm duyệt chuyên môn
+                    if gv_kiemduyet and gv_kiemduyet.id in gv_ids:
                         is_canthiep = True
-                    elif gv_lap.user_id.id == user.id:
+                    # 2. TH1: Giáo viên trực tiếp là người lập kế hoạch
+                    elif gv_lap and gv_lap.user_id.id == user.id:
+                        is_canthiep = True
+                    # 3. TH2: Kế hoạch dùng chung và giáo viên nằm trong danh sách phân công của Kết luận
+                    elif (
+                            ketluan
+                            and ketluan.is_chung_kehoach
+                            and bool(gv_ids.intersection(ketluan.gv_canthiep_ids.ids))
+                    ):
                         is_canthiep = True
 
             record.is_canthiep = is_canthiep
 
     @api.depends("kehoach_linhvuc_id.is_readonly")
     def _compute_is_kiemduyet(self):
-        user = self.env.user
-        is_admin = user.has_group('base.group_system')
-        giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
         for record in self:
+            kehoach = record.kehoach_id
             is_kiemduyet = False
-            if is_admin:
+            if kehoach.is_kiemduyet == True:
                 is_kiemduyet = True
             else:
-                kehoach = record.kehoach_id
-                if kehoach:
-                    gv_kiemduyet = kehoach.ketluan_id.gv_kiemduyet_id
-                    gv_lap = kehoach.gv_lapkehoach_id
-                    if gv_kiemduyet.id in giaoviens.ids:
-                        #if record.trangthai == "1":
-                         is_kiemduyet = True
-                    elif gv_lap.user_id.id == user.id:
-                        if record.trangthai_kiemduyet != "0":
-                            is_kiemduyet = True
+                if record.trangthai_kiemduyet != "0":
+                    is_kiemduyet = True
 
             record.is_kiemduyet = is_kiemduyet
 
@@ -750,54 +802,103 @@ class KeHoach2MucTieu(models.Model):
 
 
     # 1. COMPUTE CHỨC NĂNG (Kiểu HTML)
-    @api.depends('muctieu_id', 'muctieu_id.chucnang', 'chucnang_temp')
+    @api.depends('muctieu_id', 'muctieu_id.chucnang')
     def _compute_chucnang(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_html_empty(mt.muctieu_id.chucnang) == False):
                 mt.chucnang = mt.muctieu_id.chucnang
             else:
-                mt.chucnang = mt.chucnang_temp or ''
+                mt.chucnang = ''
 
     # 2. COMPUTE THIẾT KẾ (Kiểu HTML)
-    @api.depends('muctieu_id', 'muctieu_id.thietke', 'thietke_temp')
+    @api.depends('muctieu_id', 'muctieu_id.thietke', 'thietke_temp', 'coso_id')
     def _compute_thietke(self):
+        # 1. Đọc cấu hình ưu tiên 1 lần duy nhất cho toàn bộ tập bản ghi
+        coso = self[:1].coso_id or (self[:1].kehoach_id.coso_id if self[:1].kehoach_id else False)
+        uutien = coso_util.func_cauhinh_canthiep(self, coso, "muctieu_thietke_uutien", "0") if coso else "0"
+
+        # 2. Hàm helper tìm thiết kế gần nhất đã từng soạn ở các kế hoạch trước cùng cơ sở
+
+
+        # 3. Duyệt và gán giá trị cho từng mục tiêu
         for mt in self:
-            if (mt.muctieu_id
-                    and string_util._is_html_empty(mt.muctieu_id.thietke)== False):
-                mt.thietke = mt.muctieu_id.thietke
-            else:
-                mt.thietke = mt.thietke_temp or ''
+            thietke = ""
+
+            # 🌟 ƯU TIÊN SỐ 1: Giáo viên tự biên tập tại kế hoạch hiện tại
+            if not string_util._is_html_empty(mt.thietke_temp):
+                thietke = mt.thietke_temp
+
+            # 🌟 NHÁNH 1: uutien == "0" (Biên tập -> Chương trình -> Kế hoạch trước)
+            elif uutien == "0":
+                if mt.muctieu_id and not string_util._is_html_empty(mt.muctieu_id.thietke):
+                    thietke = mt.muctieu_id.thietke
+                else:
+                    thietke = mt.func_get_thietke_kehoach_cu()
+
+            # 🌟 NHÁNH 2: uutien == "1" (Biên tập -> Kế hoạch trước -> Chương trình)
+            elif uutien == "1":
+                thietke_cu = mt.func_get_thietke_kehoach_cu()
+                if not string_util._is_html_empty(thietke_cu):
+                    thietke = thietke_cu
+                elif mt.muctieu_id and not string_util._is_html_empty(mt.muctieu_id.thietke):
+                    thietke = mt.muctieu_id.thietke
+
+            mt.thietke = thietke
+
+    def func_get_thietke_kehoach_cu(self):
+        if not self.muctieu_id or not self.coso_id:
+            return ""
+        domain = [
+            ('coso_id', '=', self.coso_id.id),
+            ('muctieu_id', '=', self.muctieu_id.id),
+            ('thietke_temp', '!=', False),
+            ('thietke_temp', 'not in', kehoach_util.EMPTY_HTML),
+        ]
+        # Loại trừ chính bản ghi đang xét nếu đã lưu trong DB
+        if isinstance(self.id, int):
+            domain.append(('id', '<', self.id))
+
+        kh_cu = self.env['ekids.kehoach_muctieu'].search(
+            domain,
+            order="id desc",
+            limit=1
+        )
+        if kh_cu and not string_util._is_html_empty(kh_cu.thietke_temp):
+            return kh_cu.thietke_temp
+        return ""
+
+
 
     # 3. COMPUTE TIÊU CHÍ CHƯA ĐẠT (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_chuadat', 'tieuchi_chuadat_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_chuadat')
     def _compute_tieuchi_chuadat(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_chuadat) == False):
                 mt.tieuchi_chuadat = mt.muctieu_id.tieuchi_chuadat
             else:
-                mt.tieuchi_chuadat = mt.tieuchi_chuadat_temp or ''
+                mt.tieuchi_chuadat =  ''
 
     # 4. COMPUTE TIÊU CHÍ ĐANG HÌNH THÀNH (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_hinhthanh', 'tieuchi_hinhthanh_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_hinhthanh')
     def _compute_tieuchi_hinhthanh(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_hinhthanh) == False):
                 mt.tieuchi_hinhthanh = mt.muctieu_id.tieuchi_hinhthanh
             else:
-                mt.tieuchi_hinhthanh = mt.tieuchi_hinhthanh_temp or ''
+                mt.tieuchi_hinhthanh =''
 
     # 5. COMPUTE TIÊU CHÍ ĐẠT (Kiểu Char)
-    @api.depends('muctieu_id', 'muctieu_id.tieuchi_dat', 'tieuchi_dat_temp')
+    @api.depends('muctieu_id', 'muctieu_id.tieuchi_dat')
     def _compute_tieuchi_dat(self):
         for mt in self:
             if (mt.muctieu_id
                     and string_util._is_char_empty(mt.muctieu_id.tieuchi_dat)==False):
                 mt.tieuchi_dat = mt.muctieu_id.tieuchi_dat
             else:
-                mt.tieuchi_dat = mt.tieuchi_dat_temp or ''
+                mt.tieuchi_dat =''
 
     def action_canthiep(self):
         form_view_id = self.env.ref('ekids_canthiep.kehoach_muctieu_capnhat_ketqua_form').id
@@ -890,7 +991,12 @@ class KeHoach2MucTieu(models.Model):
         new_records_vals = []
 
         # 4. Duyệt đúng 3 ngày tiếp theo sau ngày gần nhất
-        for i in range(1, 4):
+        muctieu_soluong_ngay_tudong_capnhat = int(
+            coso_util.func_cauhinh_canthiep(self, coso, "muctieu_soluong_ngay_tudong_capnhat", "3") or 5
+        )
+        muctieu_soluong_ngay_tudong_capnhat +=1
+
+        for i in range(1, muctieu_soluong_ngay_tudong_capnhat):
             target_date = last_ngay + timedelta(days=i)
 
             # Không vượt quá hôm nay và không vượt quá ngày kết thúc kế hoạch
@@ -900,6 +1006,11 @@ class KeHoach2MucTieu(models.Model):
             # Bỏ qua ngày Chủ Nhật (weekday == 6)
             if target_date.weekday() == 6:
                 continue
+            else:
+                hocsinh = self.kehoach_id.hocsinh_id
+                is_hoc = hocsinh_util. func_is_hocsinh_dihoc(hocsinh,target_date)
+                if is_hoc == False:
+                    continue
 
             if target_date in existing_map:
                 kq_exist = existing_map[target_date]
@@ -1041,9 +1152,6 @@ class KeHoach2MucTieu(models.Model):
                                 'thietke': self.thietke_temp,
                                 'is_gv_bientap': True
                             }
-                            if string_util._is_html_empty(self.chucnang_temp) == False:
-                                data['chucnang'] = self.chucnang_temp
-
 
 
                             ct_muctieu.write(data)

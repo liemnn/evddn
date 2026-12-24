@@ -1,8 +1,6 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
-from datetime import datetime
+import re
 from datetime import date
-from odoo.exceptions import ValidationError
 import calendar
 from .ekids_chamcong_func_abstractmodel import  ChamCongFuncAbstractModel
 
@@ -22,7 +20,7 @@ except ImportError as e:
 
 class ChamCongCongViec2Thang(models.Model,ChamCongFuncAbstractModel):
     _name = "ekids.chamcong_congviec2thang"
-    _description = "Điểm danh học sinh theo học"
+    _description = "Chấm công Giáo viên"
     _order = "giaovien_id asc"
 
     sequence = fields.Integer(string="TT", compute="_compute_sequence")
@@ -137,29 +135,81 @@ class ChamCongCongViec2Thang(models.Model,ChamCongFuncAbstractModel):
                                      , default=0)
     is_ca_daythay = fields.Boolean("Có ca dạy thay")
 
+
+
     @api.model
     def export_data(self, fields_to_export):
         response = super().export_data(fields_to_export)
-        datas = response.get('datas', [])
+        datas = response.get("datas", [])
+        if not datas:
+            return response
 
-        # Tập hợp tên các field ngày cần chuyển đổi
-        day_fields = {f'd{i}' for i in range(1, 32)}
+        day_col_map = {}
+        for idx, field_path in enumerate(fields_to_export):
+            field_name = field_path.split("/")[0].split(".")[0]
+            match = re.match(r"^d(\d{1,2})$", field_name)
+            if match:
+                day_num = int(match.group(1))
+                if 1 <= day_num <= 31:
+                    day_col_map[idx] = day_num
 
-        # Tìm các chỉ mục (index) của cột ngày trong danh sách xuất
-        day_indices = [
-            idx for idx, fname in enumerate(fields_to_export)
-            if fname in day_fields
-        ]
+        record_ids = response.get("ids") or self.ids
+        records = self.browse(record_ids) if record_ids else self
+        hoatdong_cache = {}
 
-        # Duyệt qua từng dòng và chỉ chuyển đổi tại các cột ngày
-        for row in datas:
-            for idx in day_indices:
-                if idx < len(row):
-                    cell_val = row[idx]
-                    if cell_val is True:
-                        row[idx] = "+"
-                    elif cell_val is False:
+        for row_idx, row in enumerate(datas):
+            rec = records[row_idx] if row_idx < len(records) else self.browse()
+            coso = rec.coso_id if rec else self.env["ekids.coso"]
+            giaovien = rec.giaovien_id if rec else self.env["ekids.giaovien"]
+            loai2thang = rec.chamcong_loai2thang_id if rec else False
+
+            nam = thang = None
+            if loai2thang:
+                try:
+                    nam = int(loai2thang.nam)
+                    thang = int(loai2thang.thang)
+                except (ValueError, TypeError, AttributeError):
+                    nam = thang = None
+
+            max_day = calendar.monthrange(nam, thang)[1] if (nam and thang) else None
+
+            for idx, cell_val in enumerate(row):
+                if idx not in day_col_map:
+                    continue
+
+                if cell_val is True:
+                    row[idx] = "+"
+                elif cell_val is False:
+                    row[idx] = ""
+
+                if not (coso and nam and thang):
+                    continue
+
+                day_num = day_col_map[idx]
+                if day_num > max_day:
+                    row[idx] = ""
+                    continue
+
+                ngay = date(nam, thang, day_num)
+                cache_key = (coso.id, ngay)
+                if cache_key not in hoatdong_cache:
+                    hoatdong_cache[cache_key] = bool(
+                        coso_util.func_is_coso_hoatdong(coso, ngay)
+                    )
+
+                if not hoatdong_cache[cache_key]:
+                    row[idx] = ""
+                    continue
+
+                if giaovien:
+                    dilam_tungay = getattr(giaovien, "dilam_tungay", False)
+                    dilam_denngay = getattr(giaovien, "dilam_denngay", False)
+                    if dilam_tungay and ngay < dilam_tungay:
                         row[idx] = ""
+                    elif dilam_denngay and ngay > dilam_denngay:
+                        row[idx] = ""
+
+        return response
 
     def action_capnhat_ketqua_tong(self):
         form_view_id = self.env.ref('ekids_diemdanh.chamcong_congviec2thang_form').id  # chú ý id chính xác

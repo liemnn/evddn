@@ -19,6 +19,7 @@
     'data': [
         # 'security/ekids_security.xml',
         'security/ir.model.access.csv',
+
         'views/ekids_coso_view.xml',
         'views/giaovien/ekids_coso_giaovien_view.xml',
 

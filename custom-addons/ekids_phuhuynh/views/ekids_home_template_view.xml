@@ -10,6 +10,7 @@
             <meta name="theme-color" content="#2563EB"/>
 
             <meta name="apple-mobile-web-app-capable" content="yes"/>
+            <meta name="mobile-web-app-capable" content="yes"/>
             <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
             <meta name="apple-mobile-web-app-title" content="eVDDN-Phụ huynh"/>
 
@@ -125,7 +126,7 @@
                 .announcement-banner {
                     background: var(--card-glass); backdrop-filter: blur(10px);
                     border-radius: 12px; padding: 10px 12px;
-                    margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+                    margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
                     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
                     border-left: 4px solid var(--c-yellow);
                     transition: all 0.3s ease; cursor: pointer;
@@ -134,6 +135,79 @@
                 .speaker-icon { color: #D97706; font-size: 0.9rem; background: #FEF3C7; width: 28px; height: 28px; border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0;}
                 .announce-text { flex: 1; overflow: hidden; }
                 .announce-text marquee { font-size: 0.8rem; font-weight: 700; color: #92400E; }
+
+                /* BANNER YÊU CẦU CÀI APP PWA CHO PHỤ HUYNH */
+                .ph-pwa-card {
+                    background: var(--card-glass);
+                    backdrop-filter: blur(10px);
+                    border-radius: 14px;
+                    padding: 12px 14px;
+                    margin-bottom: 14px;
+                    border: 1px solid #BFDBFE;
+                    border-left: 5px solid var(--primary);
+                    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+                    color: var(--text-main);
+                    font-size: 0.78rem;
+                    line-height: 1.45;
+                }
+                .ph-pwa-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 6px;
+                }
+                .ph-pwa-title {
+                    font-weight: 800;
+                    font-size: 0.84rem;
+                    color: var(--primary-hover);
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+                .ph-pwa-close {
+                    background: #EFF6FF;
+                    border: none;
+                    color: #64748B;
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    font-size: 0.75rem;
+                    font-weight: 800;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .ph-pwa-key {
+                    display: inline-block;
+                    background: #EFF6FF;
+                    border: 1px solid #BFDBFE;
+                    color: var(--primary-hover);
+                    font-weight: 800;
+                    padding: 0 6px;
+                    border-radius: 5px;
+                    font-size: 0.74rem;
+                }
+                .ph-pwa-install-btn {
+                    width: 100%;
+                    margin-top: 8px;
+                    background: linear-gradient(135deg, var(--c-green) 0%, #059669 100%);
+                    color: #FFFFFF;
+                    border: none;
+                    border-radius: 10px;
+                    padding: 9px 12px;
+                    font-weight: 800;
+                    font-size: 0.8rem;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+                }
+                .ph-pwa-install-btn:active {
+                    transform: scale(0.97);
+                }
 
                 .menu-grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px; }
 
@@ -310,7 +384,6 @@
                     gap: 8px;
                 }
 
-                /* Nút Quay lại trang chủ viên thuốc */
                 .btn-back-home {
                     background: #EFF6FF;
                     color: var(--primary);
@@ -364,16 +437,23 @@
                         <p><t t-out="bietdanh"/> • <t t-out="coso"/></p>
 
                         <div class="badge-row">
-                            <span class="info-badge badge-bantru"><i class="fas fa-sun"></i> Bán trú</span>
-                            <t t-if="gioi_tinh == 'nam'">
+                            <span class="info-badge badge-bantru"><i class="fas fa-sun"></i>
+                                 <t t-if="hinhthuc_theohoc == '0'">
+                                    <span class="info-badge">Bán trú</span>
+                                 </t>
+
+                                 <t t-if="hinhthuc_theohoc == '1'">
+                                    <span class="info-badge">Cá nhân</span>
+                                 </t>
+                            </span>
+                            <t t-if="gioi_tinh == '1'">
                                 <span class="info-badge badge-boy"><i class="fas fa-mars"></i> Nam</span>
                             </t>
-                            <t t-if="gioi_tinh == 'nu'">
+
+                            <t t-if="gioi_tinh == '0'">
                                 <span class="info-badge badge-girl"><i class="fas fa-venus"></i> Nữ</span>
                             </t>
-                            <t t-if="not gioi_tinh">
-                                <span class="info-badge badge-boy"><i class="fas fa-mars"></i> Nam</span>
-                            </t>
+
                         </div>
                     </div>
                 </div>
@@ -392,6 +472,44 @@
                                 Chào mừng Bố/Mẹ đến với <t t-out="coso"/>! Chúc bé một ngày học tập thật vui vẻ!
                             </t>
                         </marquee>
+                    </div>
+                </div>
+
+                <!-- THẺ HƯỚNG DẪN / NÚT CÀI APP PWA CHO PHỤ HUYNH (IPHONE & ANDROID) -->
+                <div id="ph-pwa-install-card" class="ph-pwa-card" style="display:none;">
+                    <div class="ph-pwa-header">
+                        <div class="ph-pwa-title">
+                            <i class="fas fa-mobile-screen-button"></i>
+                            <span>Cài App eVDDN-Phụ huynh lên điện thoại</span>
+                        </div>
+                        <button type="button" class="ph-pwa-close"
+                                onclick="document.getElementById('ph-pwa-install-card').style.display='none'; sessionStorage.setItem('ph_pwa_hide','1');">✕</button>
+                    </div>
+
+                    <!-- 1. Mở trong Zalo / Messenger -->
+                    <div id="ph-pwa-inapp" style="display:none; color:#B45309;">
+                        Bố/Mẹ đang mở từ <b>Zalo / Messenger</b> nên chưa cài được App.<br/>
+                        👉 Bấm dấu <span class="ph-pwa-key">⋯</span> (hoặc <span class="ph-pwa-key">⋮</span>) góc trên bên phải → chọn <b>Mở bằng Safari / Chrome</b>.
+                    </div>
+
+                    <!-- 2. Android hỗ trợ cài 1 chạm -->
+                    <div id="ph-pwa-android-btn-wrap" style="display:none;">
+                        <div>Cài đặt biểu tượng ra màn hình chính để theo dõi lịch học, sổ liên lạc và học phí của bé nhanh nhất:</div>
+                        <button type="button" id="ph-btn-install-android" class="ph-pwa-install-btn">
+                            <i class="fas fa-download"></i> Cài đặt App eVDDN ngay
+                        </button>
+                    </div>
+
+                    <!-- 3. Android dùng trình duyệt khác -->
+                    <div id="ph-pwa-android-manual" style="display:none;">
+                        <b>Bước 1:</b> Bấm dấu <span class="ph-pwa-key">⋮</span> ở góc trên bên phải trình duyệt.<br/>
+                        <b>Bước 2:</b> Chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).
+                    </div>
+
+                    <!-- 4. iPhone / iPad -->
+                    <div id="ph-pwa-ios" style="display:none;">
+                        <b>Bước 1:</b> Bấm nút <b>Chia sẻ</b> <span class="ph-pwa-key">□↑</span> ở thanh công cụ phía dưới.<br/>
+                        <b>Bước 2:</b> Kéo lên chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.
                     </div>
                 </div>
 
@@ -562,6 +680,7 @@
                 }, 250);
             }
 
+            // Đăng ký Service Worker cho phân hệ Phụ huynh
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                     navigator.serviceWorker.register('/ph/sw.js', { scope: '/' })
@@ -573,6 +692,68 @@
                         });
                 });
             }
+
+            // Nhận diện nếu mở trên trình duyệt điện thoại và chưa cài App PWA
+            (function () {
+                const ua = window.navigator.userAgent;
+                const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+                if (isStandalone || sessionStorage.getItem('ph_pwa_hide') === '1') {
+                    return;
+                }
+
+                const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' &amp;&amp; navigator.maxTouchPoints > 1);
+                const isAndroid = /Android/i.test(ua);
+
+                if (!isIOS &amp;&amp; !isAndroid) return;
+
+                const card = document.getElementById('ph-pwa-install-card');
+                if (!card) return;
+
+                const isInApp = /Zalo|FBAN|FBAV|Line|Instagram|Messenger/i.test(ua);
+
+                if (isInApp) {
+                    card.style.display = 'block';
+                    document.getElementById('ph-pwa-inapp').style.display = 'block';
+                    return;
+                }
+
+                if (isIOS) {
+                    card.style.display = 'block';
+                    document.getElementById('ph-pwa-ios').style.display = 'block';
+                    return;
+                }
+
+                if (isAndroid) {
+                    let deferredPrompt = null;
+                    card.style.display = 'block';
+                    document.getElementById('ph-pwa-android-manual').style.display = 'block';
+
+                    window.addEventListener('beforeinstallprompt', function (e) {
+                        e.preventDefault();
+                        deferredPrompt = e;
+                        document.getElementById('ph-pwa-android-manual').style.display = 'none';
+                        document.getElementById('ph-pwa-android-btn-wrap').style.display = 'block';
+                    });
+
+                    const installBtn = document.getElementById('ph-btn-install-android');
+                    if (installBtn) {
+                        installBtn.addEventListener('click', async function () {
+                            if (!deferredPrompt) return;
+                            deferredPrompt.prompt();
+                            const choice = await deferredPrompt.userChoice;
+                            if (choice.outcome === 'accepted') {
+                                card.style.display = 'none';
+                            }
+                            deferredPrompt = null;
+                        });
+                    }
+
+                    window.addEventListener('appinstalled', function () {
+                        card.style.display = 'none';
+                    });
+                }
+            })();
         </script>
         </body>
         </html>

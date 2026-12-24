@@ -1,0 +1,112 @@
+services:
+  keycloak-db:
+    image: postgres:${POSTGRES_IMAGE_TAG:-16-bookworm}
+    container_name: gw-keycloak-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KC_DB_NAME}
+      POSTGRES_USER: ${KC_DB_USER}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - /data/gw-sso/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KC_DB_USER} -d ${KC_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sso_internal_net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_IMAGE_TAG:-latest}
+    container_name: gw-keycloak
+    restart: unless-stopped
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      KC_DB: postgres
+      KC_DB_URL_HOST: keycloak-db
+      KC_DB_URL_PORT: 5432
+      KC_DB_URL_DATABASE: ${KC_DB_NAME}
+      KC_DB_USERNAME: ${KC_DB_USER}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: ${KC_HOSTNAME}
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_APPEND: "-Xms512m -Xmx1536m"
+    command: ["start"]
+    expose:
+      - "8080"
+      - "9000"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks:
+      - sso_internal_net
+      - edge_net
+
+  krakend:
+    image: krakend:${KRAKEND_IMAGE_TAG:-latest}
+    container_name: gw-krakend
+    restart: unless-stopped
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      FC_ENABLE: "1"
+      KC_ISSUER: ${KC_ISSUER}
+      KC_JWKS_URL: ${KC_JWKS_URL}
+      KC_AUDIENCE: ${KC_AUDIENCE}
+    volumes:
+      - ./krakend/krakend.json:/etc/krakend/krakend.json:ro
+    command: ["run", "-d", "-c", "/etc/krakend/krakend.json"]
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - edge_net
+      - upstream_net
+
+  nginx:
+    image: nginx:${NGINX_IMAGE_TAG:-alpine}
+    container_name: gw-nginx
+    restart: unless-stopped
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      krakend:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - edge_net
+
+networks:
+  sso_internal_net:
+    driver: bridge
+    internal: true
+  edge_net:
+    driver: bridge
+  upstream_net:
+    driver: bridge

@@ -10,5 +10,18 @@
         </record>
 
 
+         <!-- 1. Khai báo Action In PDF (đồng thời tự hiện trong menu Print/In của Odoo) -->
+        <record id="ekids_chitieu.action_baocao_chi_thang_view" model="ir.actions.report">
+            <field name="name">In chi tiết các khoản chi theo tháng</field>
+            <field name="model">ekids.chitieu_thang</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">ekids_chitieu.baocao_chi_thang_template</field>
+            <field name="report_file">ekids_chitieu.baocao_chi_thang_template</field>
+            <field name="print_report_name">'Chi_tiet_chi_' + (object.name or '').replace(' ', '_')</field>
+            <field name="binding_model_id" ref="model_ekids_chitieu_thang"/>
+            <field name="binding_type">report</field>
+        </record>
+
+
     </data>
 </odoo>

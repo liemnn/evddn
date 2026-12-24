@@ -384,76 +384,74 @@
       <field name="view_mode">kanban</field>
     </record>
 
-      <record id="ekids_hocsinh.coso_kanban_cauhinh_view" model="ir.ui.view">
-            <field name="name">Thiết lập thông tin phục vụ lương - Premium Soft Light</field>
-            <field name="model">ekids.coso</field>
-            <field name="priority" eval="100"/>
-            <field name="arch" type="xml">
-                <kanban archivable="false" sample="1">
-                    <templates>
-                        <t t-name="kanban-box">
-                            <div class="oe_kanban_global_click kh-premium-card">
+    <record id="ekids_hocsinh.coso_kanban_cauhinh_view" model="ir.ui.view">
+        <field name="name">Thiết lập thông tin phục vụ lương - Clean Original</field>
+        <field name="model">ekids.coso</field>
+        <field name="priority" eval="100"/>
+        <field name="arch" type="xml">
+            <kanban archivable="false" sample="1">
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click kh-premium-card">
 
-
-                                <div class="kh-premium-header">
-                                    <div class="kh-premium-avatar">
-                                        <field name="logo" widget="image"/>
-                                    </div>
-                                    <div class="kh-premium-title"><field name="name"/></div>
-                                    <div class="kh-premium-slogan"><field name="slogan"/></div>
+                            <div class="kh-premium-header">
+                                <div class="kh-premium-avatar">
+                                    <field name="logo" widget="image"/>
                                 </div>
-
-                                 <div class="kh-premium-body" invisible="is_thue_quantricoso==True">
-                                      <div class="kh-description" style="color:red;">
-                                          Hiện trung tâm không thuê [Phần vận hành] vui lòng liên hệ nhà cung cấp phần mềm để bật tính năng này
-                                      </div>
-
-                                  </div>
-
-                                <div class="kh-premium-body" invisible="is_thue_quantricoso==False">
-                                    <div class="kh-premium-desc">
-                                        (Thiết lập thông tin phục vụ quản lý học phí/học sinh của trung tâm)
-                                    </div>
-
-                                    <button class="oe_kanban_action kh-btn-action kh-btn-main"
-                                            name="action_cauhinh_hocphi_dm_thu_bantru"
-                                            type="object">
-                                        <i class="fa fa-list-ol"></i> Danh mục các khoản thu của [Học sinh]
-                                    </button>
-
-                                    <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                            name="action_cauhinh_hocphi_dm_ca"
-                                            type="object">
-                                        <i class="fa fa-university"></i> Danh mục [Ca/Lớp/Dịch vụ] can thiệp
-                                    </button>
-
-                                    <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                            name="action_cauhinh_hocphi_dm_chinhsach_giam"
-                                            type="object">
-                                        <i class="fa fa-gift"></i> Đối tượng chính sách giảm [Học phí]
-                                    </button>
-
-                                    <button class="oe_kanban_action kh-btn-action kh-btn-sub"
-                                            name="action_xem_hocphi_dm"
-                                            type="object">
-                                        <i class="fa fa-calculator mr-1"></i>
-                                        Thiết lập báo cáo cho [Học phí]
-                                    </button>
-
-                                </div>
-
+                                <div class="kh-premium-title"><field name="name"/></div>
+                                <div class="kh-premium-slogan"><field name="slogan"/></div>
                             </div>
-                        </t>
-                    </templates>
-                </kanban>
-            </field>
-        </record>
-        <record model="ir.actions.act_window" id="ekids_hocsinh.coso_cauhinh_action_window">
-            <field name="name">CẤU HÌNH -CƠ SỞ</field>
-            <field name="res_model">ekids.coso</field>
-            <field name="context">{ 'kanban_view_ref':'ekids_hocsinh.coso_kanban_cauhinh_view'}</field>
-            <field name="view_mode">kanban</field>
-        </record>
+
+                            <div class="kh-premium-body" invisible="is_thue_quantricoso==True">
+                                <div class="kh-description" style="color:red;">
+                                    Hiện trung tâm chưa thuê <strong>Phần vận hành</strong>. Vui lòng liên hệ nhà cung cấp phần mềm để bật tính năng này.
+                                </div>
+                            </div>
+
+                            <div class="kh-premium-body" invisible="is_thue_quantricoso==False">
+                                <div class="kh-premium-desc">
+                                    Cấu hình khoản thu, ca can thiệp, chính sách giảm phí và mẫu báo cáo học phí của trung tâm
+                                </div>
+
+                                <button class="oe_kanban_action kh-btn-action kh-btn-main"
+                                        name="action_cauhinh_hocphi_dm_thu_bantru"
+                                        type="object">
+                                    <i class="fa fa-cutlery"/> Khoản thu định kỳ (Bán trú, ăn uống...)
+                                </button>
+
+                                <button class="oe_kanban_action kh-btn-action kh-btn-sub"
+                                        name="action_cauhinh_hocphi_dm_ca"
+                                        type="object">
+                                    <i class="fa fa-graduation-cap"/> Ca can thiệp và dịch vụ chuyên biệt khác
+                                </button>
+
+                                <button class="oe_kanban_action kh-btn-action kh-btn-sub"
+                                        name="action_cauhinh_hocphi_dm_chinhsach_giam"
+                                        type="object">
+                                    <i class="fa fa-percent"/> Chính sách giảm học phí
+                                </button>
+
+                                <button class="oe_kanban_action kh-btn-action kh-btn-sub"
+                                        name="action_xem_hocphi_dm"
+                                        type="object">
+                                    <i class="fa fa-file-text-o mr-1"/>
+                                    Mẫu phiếu / báo cáo học phí riêng của trung tâm
+                                </button>
+                            </div>
+
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="ekids_hocsinh.coso_cauhinh_action_window">
+        <field name="name">CẤU HÌNH -CƠ SỞ</field>
+        <field name="res_model">ekids.coso</field>
+        <field name="context">{ 'kanban_view_ref':'ekids_hocsinh.coso_kanban_cauhinh_view'}</field>
+        <field name="view_mode">kanban</field>
+    </record>
 
 
 

@@ -62,83 +62,346 @@
             <field name="name">Form Chi Tiêu Tháng - Premium UI</field>
             <field name="model">ekids.chitieu_thang</field>
             <field name="arch" type="xml">
-                <form edit="is_dl_locked == False" delete="is_dl_locked == False">
+                <form edit="is_dl_locked == False" delete="is_dl_locked == False" class="ek-ct-form">
                     <sheet>
                         <style>
-                            /* Dashboard Cards bên phải */
-                            .kh-dashboard { display: flex; gap: 15px; margin-bottom: 25px; justify-content: flex-end; }
-                            .kh-card { background: #fff; padding: 15px 25px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-                            .kh-card-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-                            .kh-card-text { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; }
-                            .kh-card-val { font-size: 18px; font-weight: 900; color: #1e293b; }
+                            .ek-ct-form .o_form_sheet {
+                                max-width: 1400px !important;
+                                border-radius: 14px;
+                                border: 1px solid #e2e8f0;
+                                padding: 20px 24px !important;
+                                background: #ffffff;
+                            }
+                            .ek-ct-header {
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                gap: 16px;
+                                flex-wrap: wrap;
+                                padding: 16px 20px;
+                                margin-bottom: 18px;
+                                border-radius: 14px;
+                                background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+                                border: 1px solid #e2e8f0;
+                            }
+                            .ek-ct-title-wrap {
+                                display: flex;
+                                flex-direction: column;
+                                gap: 6px;
+                                min-width: 220px;
+                            }
+                            .ek-ct-eyebrow {
+                                font-size: 11px;
+                                font-weight: 700;
+                                text-transform: uppercase;
+                                letter-spacing: 0.5px;
+                                color: #64748b;
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                flex-wrap: wrap;
+                            }
+                            .ek-ct-title-row {
+                                display: flex;
+                                align-items: center;
+                                gap: 10px;
+                                flex-wrap: wrap;
+                            }
+                            .ek-ct-title-row h1 {
+                                margin: 0 !important;
+                                font-size: 23px !important;
+                                font-weight: 800 !important;
+                                color: #1e3a8a !important;
+                                line-height: 1.2;
+                            }
+
+                            /* Trạng thái khóa sổ */
+                            .ek-ct-lock-badge {
+                                display: inline-flex;
+                                align-items: center;
+                                gap: 4px;
+                                padding: 2px 8px;
+                                border-radius: 999px;
+                                font-size: 10.5px;
+                                font-weight: 700;
+                                text-transform: none;
+                                letter-spacing: 0;
+                            }
+                            .ek-ct-lock-badge.locked {
+                                background: #fee2e2;
+                                color: #b91c1c;
+                                border: 1px solid #fecaca;
+                            }
+                            .ek-ct-lock-badge.open {
+                                background: #dcfce7;
+                                color: #15803d;
+                                border: 1px solid #bbf7d0;
+                            }
+
+                            /* Nút In chi tiết - nổi bật, gọn gàng, tinh tế */
+                            .ek-ct-btn-print {
+                                display: inline-flex !important;
+                                align-items: center;
+                                gap: 6px;
+                                padding: 5px 12px !important;
+                                height: 30px;
+                                border-radius: 999px !important;
+                                font-size: 12.5px !important;
+                                font-weight: 700 !important;
+                                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+                                color: #ffffff !important;
+                                border: 1px solid #1d4ed8 !important;
+                                box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+                                transition: all 0.15s ease;
+                                cursor: pointer;
+                                line-height: 1 !important;
+                            }
+                            .ek-ct-btn-print:hover {
+                                background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+                                box-shadow: 0 4px 10px rgba(37, 99, 235, 0.38);
+                                transform: translateY(-1px);
+                            }
+                            .ek-ct-btn-print i {
+                                font-size: 12.5px;
+                            }
+
+                            /* KPI bên phải */
+                            .ek-ct-actions {
+                                display: flex;
+                                align-items: center;
+                                gap: 12px;
+                                flex-wrap: wrap;
+                                justify-content: flex-end;
+                            }
+                            .ek-ct-kpi {
+                                background: #ffffff;
+                                padding: 10px 18px;
+                                border-radius: 12px;
+                                border: 1px solid #e2e8f0;
+                                display: flex;
+                                align-items: center;
+                                gap: 12px;
+                                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+                                min-width: 175px;
+                            }
+                            .ek-ct-kpi.tm {
+                                border-left: 3.5px solid #16a34a;
+                            }
+                            .ek-ct-kpi.ck {
+                                border-left: 3.5px solid #2563eb;
+                            }
+                            .ek-ct-kpi-icon {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 10px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-size: 15px;
+                                flex-shrink: 0;
+                            }
+                            .ek-ct-kpi-icon.tm {
+                                background: #dcfce7;
+                                color: #15803d;
+                            }
+                            .ek-ct-kpi-icon.ck {
+                                background: #dbeafe;
+                                color: #1d4ed8;
+                            }
+                            .ek-ct-kpi-lbl {
+                                font-size: 10.5px;
+                                color: #64748b;
+                                font-weight: 700;
+                                text-transform: uppercase;
+                                letter-spacing: 0.3px;
+                                line-height: 1.2;
+                            }
+                            .ek-ct-kpi-val {
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #0f172a;
+                                display: flex;
+                                align-items: baseline;
+                                gap: 4px;
+                                margin-top: 2px;
+                            }
+                            .ek-ct-kpi-unit {
+                                font-size: 11px;
+                                font-weight: 600;
+                                color: #64748b;
+                            }
+
+                            /* Tabs */
+                            .ek-ct-form .o_notebook .nav-tabs {
+                                border-bottom: 1.5px solid #e2e8f0;
+                                gap: 6px;
+                                margin-bottom: 12px;
+                            }
+                            .ek-ct-form .o_notebook .nav-tabs .nav-link {
+                                font-size: 12.5px;
+                                font-weight: 700;
+                                color: #64748b;
+                                border: none;
+                                border-radius: 8px 8px 0 0;
+                                padding: 9px 16px;
+                                background: transparent;
+                            }
+                            .ek-ct-form .o_notebook .nav-tabs .nav-link.active {
+                                color: #1d4ed8;
+                                background: #eff6ff;
+                                border-bottom: 2px solid #2563eb;
+                            }
+
+                            /* Kanban Mobile */
+                            .ek-ct-kanban-card {
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                gap: 12px;
+                                padding: 12px 14px;
+                                border: 1px solid #e2e8f0;
+                                border-left: 4px solid #cbd5e1;
+                                border-radius: 10px;
+                                background: #ffffff;
+                                margin-bottom: 8px;
+                                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+                            }
+                            .ek-ct-kanban-card.chi {
+                                border-left-color: #ef4444;
+                            }
+                            .ek-ct-kanban-card.thu {
+                                border-left-color: #16a34a;
+                            }
+
+                            @media (max-width: 768px) {
+                                .ek-ct-form .o_form_sheet {
+                                    padding: 12px !important;
+                                }
+                                .ek-ct-header {
+                                    padding: 12px 14px;
+                                }
+                                .ek-ct-actions {
+                                    width: 100%;
+                                    justify-content: stretch;
+                                }
+                                .ek-ct-kpi {
+                                    flex: 1 1 calc(50% - 6px);
+                                    min-width: 140px;
+                                    padding: 8px 12px;
+                                }
+                            }
                         </style>
 
                         <field name="coso_id" invisible="1"/>
                         <field name="is_dl_locked" invisible="1"/>
 
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div class="oe_title">
-                                <label for="name" string="Kỳ chi tiêu"/>
-                                <h1><field name="name" readonly="id" class="text-primary"/></h1>
+                        <!-- HEADER: KỲ CHI TIÊU + NÚT IN CHI TIẾT + 2 THẺ KPI -->
+                        <div class="ek-ct-header">
+                            <div class="ek-ct-title-wrap">
+                                <div class="ek-ct-eyebrow">
+                                    <span><i class="fa fa-calendar-check-o me-1"/>Kỳ chi tiêu</span>
+                                    <span invisible="not is_dl_locked" class="ek-ct-lock-badge locked">
+                                        <i class="fa fa-lock"/> Đã khóa sổ
+                                    </span>
+                                    <span invisible="is_dl_locked" class="ek-ct-lock-badge open">
+                                        <i class="fa fa-unlock"/> Đang mở
+                                    </span>
+                                </div>
+                                <div class="ek-ct-title-row">
+                                    <h1>
+                                        <field name="name" readonly="id"/>
+                                    </h1>
+                                    <button name="action_in_chitiet_chi_thang"
+                                            type="object"
+                                            invisible="not id"
+                                            title="In chi tiết các khoản chi"
+                                            class="ek-ct-btn-print">
+                                        <i class="fa fa-print"/>
+                                        <span>In chi tiết</span>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div class="kh-dashboard">
-                                <div class="kh-card">
-                                    <div class="kh-card-icon" style="background: #dcfce7; color: #166534;"><i class="fa fa-money"/></div>
+                            <div class="ek-ct-actions">
+                                <div class="ek-ct-kpi tm">
+                                    <div class="ek-ct-kpi-icon tm">
+                                        <i class="fa fa-money"/>
+                                    </div>
                                     <div>
-                                        <div class="kh-card-text">Tiền mặt</div>
-                                        <div class="kh-card-val"><field name="tong_chi_tm" readonly="id"/> vnđ</div>
+                                        <div class="ek-ct-kpi-lbl">Tiền mặt</div>
+                                        <div class="ek-ct-kpi-val">
+                                            <field name="tong_chi_tm" readonly="1" nolabel="1"/>
+                                            <span class="ek-ct-kpi-unit">vnđ</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="kh-card">
-                                    <div class="kh-card-icon" style="background: #dbeafe; color: #1e40af;"><i class="fa fa-university"/></div>
+
+                                <div class="ek-ct-kpi ck">
+                                    <div class="ek-ct-kpi-icon ck">
+                                        <i class="fa fa-university"/>
+                                    </div>
                                     <div>
-                                        <div class="kh-card-text">Chuyển khoản</div>
-                                        <div class="kh-card-val"><field name="tong_chi_ck" readonly="id"/> vnđ</div>
+                                        <div class="ek-ct-kpi-lbl">Chuyển khoản</div>
+                                        <div class="ek-ct-kpi-val">
+                                            <field name="tong_chi_ck" readonly="1" nolabel="1"/>
+                                            <span class="ek-ct-kpi-unit">vnđ</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
+                        <!-- NOTEBOOK: CÁC KHOẢN CHI & THU KHÁC -->
                         <notebook>
                             <page name="chi_ids" string="CÁC KHOẢN [CHI]">
-                                <field name="chi_ids" context="{'default_coso_id': coso_id}" readonly="is_dl_locked">
-
-                                    <list editable="bottom" limit="300"  default_order="ngaychi asc">
+                                <field name="chi_ids"
+                                       context="{'default_coso_id': coso_id}"
+                                       readonly="is_dl_locked">
+                                    <list editable="bottom" limit="300" default_order="ngaychi asc">
                                         <field name="sequence" widget="handle"/>
-                                        <field name="ngaychi" width="150"/>
-                                        <field name="tien" sum="Total" width="150" widget="integer" class="fw-bold text-success"/>
-                                        <field name="dm_loaichi_id" width="150"
+                                        <field name="ngaychi" width="130"/>
+                                        <field name="tien" sum="Tổng chi" width="140" widget="integer" class="fw-bold text-danger"/>
+                                        <field name="dm_loaichi_id" width="180"
                                                domain="[('trangthai','=','1'),('loai','=','0')]"
-                                               context="{'default_coso_id':context.get('default_coso_id')}"/>
+                                               context="{'default_coso_id': context.get('default_coso_id')}"/>
                                         <field name="desc"/>
-                                        <field name="loai"  decoration-success="loai == '1'" decoration-danger="loai == '0'" width="100"/>
-                                        <field name="create_uid" string="Người tạo"/>
-                                        <field name="create_date" string="Ngày tạo"/>
-                                     </list>
+                                        <field name="loai"
+                                               decoration-success="loai == '1'"
+                                               decoration-danger="loai == '0'"
+                                               width="115"/>
+                                        <field name="create_uid" string="Người tạo" optional="show"/>
+                                        <field name="create_date" string="Ngày tạo" optional="hide"/>
+                                    </list>
 
                                     <kanban>
                                         <field name="ngaychi"/>
                                         <field name="dm_loaichi_id"/>
                                         <field name="tien"/>
-                                        <field name="loai"  decoration-success="loai == '1'" decoration-danger="loai == '0'" width="100"/>
-
-
+                                        <field name="loai"/>
+                                        <field name="desc"/>
                                         <templates>
-                                            <t t-name="kanban-box">
-                                                <div class="oe_kanban_global_click d-flex justify-content-between align-items-center p-3 border-bottom shadow-sm mb-2 rounded bg-white">
-                                                    <div>
-                                                        <strong class="o_kanban_record_title text-dark mb-1 d-block" style="font-size: 1rem;">
+                                            <t t-name="card">
+                                                <div class="ek-ct-kanban-card chi oe_kanban_global_click">
+                                                    <div style="min-width: 0; flex: 1;">
+                                                        <div class="fw-bold text-dark text-truncate" style="font-size: 0.95rem;">
                                                             <field name="dm_loaichi_id"/>
-                                                        </strong>
-                                                        <div class="text-muted small">
-                                                            <i class="fa fa-calendar me-1"/> <field name="ngaychi"/>
+                                                        </div>
+                                                        <div class="text-muted small mt-1">
+                                                            <i class="fa fa-calendar me-1"/>
+                                                            <field name="ngaychi"/>
+                                                            <span class="ms-2">
+                                                                <field name="loai" widget="badge" decoration-success="loai == '1'" decoration-danger="loai == '0'"/>
+                                                            </span>
+                                                        </div>
+                                                        <div t-if="record.desc.raw_value" class="text-muted small text-truncate mt-1">
+                                                            <field name="desc"/>
                                                         </div>
                                                     </div>
-                                                    <div class="text-end">
-                                                        <strong class="text-danger" style="font-size: 1.1rem;">
-                                                            <field name="tien"/>
+                                                    <div class="text-end" style="flex-shrink: 0;">
+                                                        <strong class="text-danger" style="font-size: 1.05rem;">
+                                                            <field name="tien" widget="integer"/>
                                                         </strong>
+                                                        <div class="text-muted" style="font-size: 11px;">vnđ</div>
                                                     </div>
                                                 </div>
                                             </t>
@@ -148,41 +411,54 @@
                             </page>
 
                             <page name="thu_ids" string="CÁC KHOẢN [THU KHÁC] NGOÀI HỌC PHÍ">
-                                <field name="thu_ids" context="{'default_coso_id': coso_id}" readonly="is_dl_locked">
-
+                                <field name="thu_ids"
+                                       context="{'default_coso_id': coso_id}"
+                                       readonly="is_dl_locked">
                                     <list editable="bottom" limit="300" default_order="ngaychi asc">
-                                        <field name="ngaychi" width="150"/>
-                                        <field name="tien" sum="Total" width="150" widget="integer" class="fw-bold text-success"/>
-                                        <field name="dm_loaichi_id" width="150"
+                                        <field name="ngaychi" width="130"/>
+                                        <field name="tien" sum="Tổng thu khác" width="140" widget="integer" class="fw-bold text-success"/>
+                                        <field name="dm_loaichi_id" width="180"
                                                domain="[('trangthai','=','1'),('loai','=','1')]"
-                                               context="{'default_coso_id':context.get('default_coso_id')}"/>
+                                               context="{'default_coso_id': context.get('default_coso_id')}"/>
                                         <field name="desc"/>
-                                        <field name="loai"  decoration-success="loai == '1'" decoration-danger="loai == '0'" width="100"/>
-                                        <field name="create_uid" string="Người tạo"/>
-                                        <field name="create_date" string="Ngày tạo"/>
-                                     </list>
+                                        <field name="loai"
+
+                                               decoration-success="loai == '1'"
+                                               decoration-danger="loai == '0'"
+                                               width="115"/>
+                                        <field name="create_uid" string="Người tạo" optional="show"/>
+                                        <field name="create_date" string="Ngày tạo" optional="hide"/>
+                                    </list>
 
                                     <kanban>
                                         <field name="ngaychi"/>
                                         <field name="dm_loaichi_id"/>
                                         <field name="tien"/>
-                                        <field name="loai"  decoration-success="loai == '1'" decoration-danger="loai == '0'" width="100"/>
-
+                                        <field name="loai"/>
+                                        <field name="desc"/>
                                         <templates>
-                                            <t t-name="kanban-box">
-                                                <div class="oe_kanban_global_click d-flex justify-content-between align-items-center p-3 border-bottom shadow-sm mb-2 rounded bg-white">
-                                                    <div>
-                                                        <strong class="o_kanban_record_title text-dark mb-1 d-block" style="font-size: 1rem;">
+                                            <t t-name="card">
+                                                <div class="ek-ct-kanban-card thu oe_kanban_global_click">
+                                                    <div style="min-width: 0; flex: 1;">
+                                                        <div class="fw-bold text-dark text-truncate" style="font-size: 0.95rem;">
                                                             <field name="dm_loaichi_id"/>
-                                                        </strong>
-                                                        <div class="text-muted small">
-                                                            <i class="fa fa-calendar me-1"/> <field name="ngaychi"/>
+                                                        </div>
+                                                        <div class="text-muted small mt-1">
+                                                            <i class="fa fa-calendar me-1"/>
+                                                            <field name="ngaychi"/>
+                                                            <span class="ms-2">
+                                                                <field name="loai" widget="badge" decoration-success="loai == '1'" decoration-danger="loai == '0'"/>
+                                                            </span>
+                                                        </div>
+                                                        <div t-if="record.desc.raw_value" class="text-muted small text-truncate mt-1">
+                                                            <field name="desc"/>
                                                         </div>
                                                     </div>
-                                                    <div class="text-end">
-                                                        <strong class="text-success" style="font-size: 1.1rem;">
-                                                            <field name="tien"/>
+                                                    <div class="text-end" style="flex-shrink: 0;">
+                                                        <strong class="text-success" style="font-size: 1.05rem;">
+                                                            <field name="tien" widget="integer"/>
                                                         </strong>
+                                                        <div class="text-muted" style="font-size: 11px;">vnđ</div>
                                                     </div>
                                                 </div>
                                             </t>
@@ -191,8 +467,6 @@
                                 </field>
                             </page>
                         </notebook>
-
-
                     </sheet>
                 </form>
             </field>

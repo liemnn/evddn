@@ -42,6 +42,26 @@
         .doc-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;}
         .doc-header p { font-size: 1.05rem; color: var(--text-sub); line-height: 1.6;}
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         .doc-section { margin-bottom: 40px; }
         .doc-section h2 { font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
         .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0;}
@@ -112,7 +132,6 @@
     <div class="top-bar">
         <div class="top-left">
             <a href="../index.html#phanhe" class="back-btn"><i class="fas fa-home"></i> Về trang chủ</a>
-
         </div>
         <div class="top-right">
             <div class="header-title-right">Hướng dẫn sử dụng phần mềm eVDDN</div>
@@ -123,12 +142,29 @@
         <div class="content-area">
             <div class="doc-container">
                 <div class="breadcrumb">
-                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ & Học phí <i class="fas fa-chevron-right"></i> <span>Tính học phí</span>
+                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ &amp; Học phí <i class="fas fa-chevron-right"></i> <span>Tính học phí</span>
                 </div>
 
                 <div class="doc-header">
-                    <h1>Hướng dẫn: Tự động tính học phí & Quản lý thu phí</h1>
+                    <h1>Hướng dẫn: Tự động tính học phí &amp; Quản lý thu phí</h1>
                     <p>Phần mềm eKids tích hợp công cụ tự động tổng hợp dữ liệu từ bảng điểm danh, ngày nghỉ lễ, chính sách giảm giá... để xuất ra bảng học phí chuẩn xác nhất cho từng học sinh.</p>
+                </div>
+
+                <!-- KHUNG NHÚNG VIDEO YOUTUBE -->
+                <div class="video-box">
+                    <div class="video-box-title">
+                        <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn Tự động tính học phí &amp; Quản lý thu phí
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/eI1-RgzXWYg"
+                                title="Video hướng dẫn tính học phí eVDDN"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-caption">
+                        Xem video để nắm nhanh cách tính lại học phí, rà soát từng khoản thu, đổi trạng thái và in phiếu thu hàng loạt.
+                    </div>
                 </div>
 
                 <div class="doc-section">
@@ -146,7 +182,7 @@
                 </div>
 
                 <div class="doc-section">
-                    <h2><span class="step-badge">2</span> Bảng kê tự động & Cập nhật lại dữ liệu</h2>
+                    <h2><span class="step-badge">2</span> Bảng kê tự động &amp; Cập nhật lại dữ liệu</h2>
                     <div class="doc-content">
                         <p>Hệ thống tự động liệt kê toàn bộ học sinh cùng các khoản tiền. Nếu bạn có vừa thay đổi điểm danh hoặc sửa hồ sơ, hãy bấm ngay nút <span class="key-tag" style="background: #64748B; color: white;">Tính lại</span> để phần mềm chạy lại công thức mới nhất.</p>
                         <div class="ui-mockup-box" style="padding: 15px;">
@@ -170,7 +206,7 @@
                 </div>
 
                 <div class="doc-section">
-                    <h2><span class="step-badge">3</span> Rà soát & Sửa chữa chi tiết khoản thu</h2>
+                    <h2><span class="step-badge">3</span> Rà soát &amp; Sửa chữa chi tiết khoản thu</h2>
                     <div class="doc-content">
                         <p>Khi click vào tên một học sinh, Form chi tiết sẽ hiện ra. Tại đây, bạn cần rà soát lại các con số. Bạn hoàn toàn có thể click vào biểu tượng <i class="far fa-trash-alt"></i> để xóa hoặc sửa lại tên/nội dung từng khoản thu nếu cần.</p>
                         <div class="ui-mockup-box" style="background: transparent; border: none; padding: 0;">
@@ -184,7 +220,7 @@
                 </div>
 
                 <div class="doc-section">
-                    <h2><span class="step-badge">4</span> Chuyển trạng thái & In phiếu thu</h2>
+                    <h2><span class="step-badge">4</span> Chuyển trạng thái &amp; In phiếu thu</h2>
                     <div class="doc-content">
                         <div class="ui-mockup-box">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 15px;">

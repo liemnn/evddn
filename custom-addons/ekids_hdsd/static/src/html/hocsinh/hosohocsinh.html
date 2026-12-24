@@ -43,6 +43,26 @@
         .doc-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;}
         .doc-header p { font-size: 1.05rem; color: var(--text-sub); line-height: 1.6;}
 
+        /* --- VIDEO EMBED --- */
+        .video-box {
+            background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 20px; margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;
+        }
+        .video-box-title {
+            font-weight: 800; font-size: 1rem; color: #1E3A8A; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 8px; overflow: hidden; border: 1px solid #CBD5E1; background: #000;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-caption {
+            font-size: 0.82rem; color: var(--text-sub); margin-top: 10px; font-style: italic;
+        }
+
         .doc-section { margin-bottom: 40px; }
         .doc-section h2 { font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
         .doc-section h2 .step-badge { background: var(--primary); color: white; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1rem; flex-shrink: 0;}
@@ -138,7 +158,6 @@
     <div class="top-bar">
         <div class="top-left">
             <a href="../index.html#phanhe" class="back-btn"><i class="fas fa-home"></i> Về trang chủ</a>
-
         </div>
         <div class="top-right">
             <div class="header-title-right">Hướng dẫn sử dụng phần mềm eVDDN</div>
@@ -150,12 +169,29 @@
             <div class="doc-container">
 
                 <div class="breadcrumb">
-                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ & Học phí <i class="fas fa-chevron-right"></i> <span>Quản lý học sinh</span>
+                    Trung tâm trợ giúp <i class="fas fa-chevron-right"></i> Phần B. Hồ sơ &amp; Học phí <i class="fas fa-chevron-right"></i> <span>Quản lý học sinh</span>
                 </div>
 
                 <div class="doc-header">
                     <h1>Hướng dẫn: Quản lý Hồ sơ học sinh toàn diện</h1>
                     <p>Tại đây bạn không chỉ quản lý thông tin lý lịch mà còn thiết lập lịch học chuyên biệt, chính sách giảm học phí, khoản thu và lưu trữ hồ sơ của từng học sinh.</p>
+                </div>
+
+                <!-- KHUNG NHÚNG VIDEO YOUTUBE -->
+                <div class="video-box">
+                    <div class="video-box-title">
+                        <i class="fab fa-youtube" style="color: #EF4444; font-size: 1.2rem;"></i> Video hướng dẫn thao tác Quản lý Hồ sơ Học sinh trực quan
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/MTkquMprwec"
+                                title="Video hướng dẫn quản lý hồ sơ học sinh eVDDN"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-caption">
+                        Xem video để nắm nhanh cách thêm hồ sơ, bật lịch học riêng, gán khoản thu bán trú và xếp ca can thiệp cho trẻ.
+                    </div>
                 </div>
 
                 <div class="doc-section">
@@ -328,7 +364,7 @@
                             <li>Click vào <span class="key-tag" style="color: var(--primary); background: transparent; border: none; padding: 0;">Thêm một dòng</span>.</li>
                             <li>Bảng tạo Thiết lập Ca hiện ra. Điền: <strong>Loại hình Ca</strong>, <strong>Giáo viên</strong>, và <strong>Khung giờ học</strong>.</li>
                             <li><strong>Đặc biệt:</strong> Tích xanh vào các Ngày trong tuần mà học sinh tham gia ca học này.</li>
-                            <li>Bấm <strong>[Lưu & Đóng]</strong>.</li>
+                            <li>Bấm <strong>[Lưu &amp; Đóng]</strong>.</li>
                         </ol>
 
                         <div class="alert-box">
@@ -367,7 +403,7 @@
                                         </div>
                                     </div>
                                     <div class="mock-modal-footer">
-                                        <button class="mock-btn primary">Lưu & Đóng</button>
+                                        <button class="mock-btn primary">Lưu &amp; Đóng</button>
                                         <button class="mock-btn secondary">Huỷ bỏ</button>
                                     </div>
                                 </div>
