@@ -165,21 +165,30 @@
                             </table>
                         </div>
 
-                        <!-- SCRIPT XUẤT EXCEL -->
+                        <!-- SCRIPT XUẤT EXCEL (TỰ CHỨA 1 FILE, CHUẨN HÓA TÊN FILE) -->
                         <script type="text/javascript">
+                            function sanitizeExcelFilename(raw) {
+                                const noDiacritics = (raw || 'Bang_luong')
+                                    .normalize('NFD')
+                                    .replace(/[\u0300-\u036f]/g, '')
+                                    .replace(/đ/g, 'd')
+                                    .replace(/Đ/g, 'D');
+                                return noDiacritics
+                                    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                                    .replace(/^_+|_+$/g, '') || 'Bang_luong';
+                            }
+
                             function exportLuongToExcel(btn) {
                                 const page = btn.closest('.page');
-                                const table = page.querySelector('.report-table');
+                                const table = page ? page.querySelector('.report-table') : null;
                                 if (!table) return;
 
                                 const clone = table.cloneNode(true);
 
-                                // Bật xuống dòng cho header trong Excel để tránh tràn/đè chữ
                                 clone.querySelectorAll('thead th').forEach(function (th) {
                                     th.setAttribute('style', (th.getAttribute('style') || '') + '; white-space: normal; word-wrap: break-word; text-align: center; vertical-align: middle;');
                                 });
 
-                                // Chuẩn hóa các ô số tiền về số nguyên để Excel tính toán được (SUM...)
                                 clone.querySelectorAll('tbody td.text-end, tfoot td.text-end').forEach(function (td) {
                                     const rawText = (td.innerText || td.textContent || '').trim();
                                     const cleaned = rawText.replace(/[.\s,]/g, '');
@@ -199,6 +208,10 @@
                                     'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
                                     'xmlns="http://www.w3.org/TR/REC-html40"&gt;' +
                                     '&lt;head&gt;&lt;meta charset="utf-8"/&gt;' +
+                                    '&lt;!--[if gte mso 9]&gt;&lt;xml&gt;&lt;x:ExcelWorkbook&gt;&lt;x:ExcelWorksheets&gt;&lt;x:ExcelWorksheet&gt;' +
+                                    '&lt;x:Name&gt;BangLuong&lt;/x:Name&gt;' +
+                                    '&lt;x:WorksheetOptions&gt;&lt;x:DisplayGridlines/&gt;&lt;/x:WorksheetOptions&gt;' +
+                                    '&lt;/x:ExcelWorksheet&gt;&lt;/x:ExcelWorksheets&gt;&lt;/x:ExcelWorkbook&gt;&lt;/xml&gt;&lt;![endif]--&gt;' +
                                     '&lt;style&gt;' +
                                     'table { border-collapse: collapse; font-family: "Times New Roman", serif; font-size: 11pt; }' +
                                     'th, td { border: 1px solid #000000; padding: 5px 8px; vertical-align: middle; }' +
@@ -214,7 +227,8 @@
                                     type: 'application/vnd.ms-excel;charset=utf-8;'
                                 });
 
-                                const filename = (btn.getAttribute('data-filename') || 'Bang_luong') + '.xls';
+                                const safeBase = sanitizeExcelFilename(btn.getAttribute('data-filename'));
+                                const filename = safeBase + '.xls';
                                 const url = URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.href = url;
