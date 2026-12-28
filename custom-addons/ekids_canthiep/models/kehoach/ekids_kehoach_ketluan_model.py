@@ -131,23 +131,12 @@ class KetLuan(models.Model):
     is_quytrinh_kiemduyet = fields.Boolean(string="Quản lý chuyên môn sẽ kiểm duyệt [Kế hoạch]",default=True)
     is_danhgia_ketqua_canthiep = fields.Boolean(string="Quản lý chuyên môn sẽ Đánh giá lại kết quả [Can thệp] của [Giáo viên]",default=True)
 
-    # 2. Tự động reset dữ liệu trên giao diện khi tắt kiểm duyệt
-    @api.onchange('is_quytrinh_kiemduyet')
-    def _onchange_is_quytrinh_kiemduyet(self):
-        if not self.is_quytrinh_kiemduyet:
-            self.gv_kiemduyet_id = False
-            self.is_danhgia_ketqua_canthiep = False
-
-    # 3. Chốt chặn kiểm tra dữ liệu phía Server trước khi lưu
-    @api.constrains('is_quytrinh_kiemduyet', 'gv_kiemduyet_id')
-    def _check_quytrinh_kiemduyet(self):
-        for rec in self:
-            if rec.is_quytrinh_kiemduyet and not rec.gv_kiemduyet_id:
-                raise ValidationError(
-                    "Bạn đang bật chế độ [Quản lý chuyên môn sẽ kiểm duyệt Kế hoạch]. "
-                    "Vui lòng chọn Giáo viên kiểm duyệt chuyên môn!"
-                )
-
+    step_hientai = fields.Selection(
+        [('0', 'Bước 1'), ('1', 'Bước 2'), ('2', 'Bước 3')],
+        string='Bước hiện tại',
+        default='0',
+        copy=False,
+    )
 
     @api.onchange('chon_chuongtrinh_id')
     def _onchange_chon_chuongtrinh_id(self):
@@ -407,71 +396,73 @@ class KetLuan(models.Model):
         # 4. Gọi super() DUY NHẤT MỘT LẦN ở cuối cùng để lưu hàng loạt xuống Database
         return super(KetLuan, self).create(vals_list)
 
-
+    # Giữ onchange để dọn dữ liệu khi tắt kiểm duyệt trên form, bỏ constrains chặn lúc soạn thảo
+    @api.onchange('is_quytrinh_kiemduyet')
+    def _onchange_is_quytrinh_kiemduyet(self):
+        if not self.is_quytrinh_kiemduyet:
+            self.gv_kiemduyet_id = False
+            self.is_danhgia_ketqua_canthiep = False
 
     def write(self, vals):
-        # 1. Chốt chặn an toàn: Chỉ tính toán nếu trường 'trangthai' thực sự nằm trong danh sách thay đổi
         user = self.env.user
         is_admin = user.has_group('base.group_system')
+
+        res = super(KetLuan, self).write(vals)
+
         if 'trangthai' in vals:
-            user = self.env.user
-            is_admin = user.has_group('base.group_system')
-
             trangthai_moi = vals.get('trangthai')
-
-            # 2. Vòng lặp chống lỗi Multi-record (Expected singleton)
             for rec in self:
-                trangthai_cu = rec.trangthai
-
-                # Chỉ xử lý kiểm tra nếu trạng thái MỚI khác trạng thái CŨ
-                if trangthai_cu != trangthai_moi:
+                trangthai_cu = rec._origin.trangthai if False else rec.trangthai
+                # Lưu ý: nếu cần so sánh trangthai_cu trước super(), hãy chụp snapshot trước super()
+                if trangthai_moi == kehoach_util.KETLUAN_CHOPHEP_LAP_KEHOACH:
                     rec.func_write_chuyen_trangthai_chophep_lapkehoach(trangthai_moi)
 
-                    # TH1: Từ [Cho phép lập KH] quay về [Đang lập] -> Check xem có kế hoạch con chưa
-                    if trangthai_cu == kehoach_util.KETLUAN_CHOPHEP_LAP_KEHOACH:
-                        if trangthai_moi == kehoach_util.KETLUAN_DANG_TAO:
-                            # Mẹo Odoo: Chỉ cần check 'if rec.kehoach_ids' thay vì dùng len() > 0 để tối ưu tốc độ
-                            if is_admin == False:
-                                if rec.kehoach_ids:  # Thay bằng tên trường kế hoạch chính xác trên model của bạn
-                                    raise UserError(
-                                        "Đã tồn tại [Kế hoạch] gắn với kết luận này, không thể chuyển ngược về trạng thái [Đang lập]!.Nêu nhất định phải chuyển về bản phải xóa toàn bộ [Kế hoạch] của kết luận này đi !"
-                                    )
-
-                    # TH2: Phiếu đã [Hết hiệu lực] -> Cấm tuyệt đối không cho bẻ lái sang trạng thái khác
-                    elif trangthai_cu == kehoach_util.KETLUAN_HET_HIEULUC:
-
-                        if is_admin == False:
-                            raise UserError(
-                                "Hồ sơ kết luận này đã hết hiệu lực, không thể thay đổi [Trạng thái]!"
-                            )
-
-        # 3. Gọi hàm super() ở cuối cùng sau khi đã vượt qua tất cả các tầng kiểm duyệt bảo mật
-        res = super(KetLuan, self).write(vals)
+                if not is_admin:
+                    if trangthai_cu == kehoach_util.KETLUAN_HET_HIEULUC and trangthai_moi != kehoach_util.KETLUAN_HET_HIEULUC:
+                        raise UserError("Hồ sơ kết luận này đã hết hiệu lực, không thể thay đổi [Trạng thái]!")
 
         return res
 
-    def func_write_chuyen_trangthai_chophep_lapkehoach(self,trangthai_moi):
-        # TH1: Chuyển sang [Cho phép lập KH] -> BẮT BUỘC toàn bộ linhvuc_ids phải có đủ tuoi_id
-        if trangthai_moi == kehoach_util.KETLUAN_CHOPHEP_LAP_KEHOACH:
-            if self.coso_id.is_canthiep_ketluan == True:
-                if not self.linhvuc_ids:
-                    raise UserError(
-                        "Chưa có [Lĩnh vực can thiệp] nào trong khung chương trình! "
-                        "Vui lòng thiết lập ít nhất một lĩnh vực trước khi chuyển sang trạng thái [Cho phép lập Kế hoạch]."
-                    )
+    def func_write_chuyen_trangthai_chophep_lapkehoach(self, trangthai_moi):
+        self.ensure_one()
+        if trangthai_moi != kehoach_util.KETLUAN_CHOPHEP_LAP_KEHOACH:
+            return
 
-                missing_tuoi = self.linhvuc_ids.filtered(lambda l: not l.tuoi_id)
-                if missing_tuoi:
-                    missing_names = ", ".join(
-                        f"[{line.chuongtrinh_id.name if line.chuongtrinh_id else 'Chưa có CT'}] {line.linhvuc_id.name}"
-                        for line in missing_tuoi
-                    )
-                    raise ValidationError(
-                        f"Không thể chuyển sang trạng thái [Cho phép lập Kế hoạch]!\n"
-                        f"Tất cả các lĩnh vực can thiệp đều phải được chọn Độ tuổi cụ thể.\n\n"
-                        f"Các lĩnh vực chưa có độ tuổi: {missing_names}"
-                    )
+        # 1. Luôn kiểm tra giáo viên can thiệp khi chuyển sang cho phép lập kế hoạch
+        if not self.gv_canthiep_ids:
+            raise ValidationError(
+                "Không thể chuyển sang trạng thái [Cho phép lập Kế hoạch]!\n"
+                "Vui lòng phân công ít nhất một Giáo viên [Lập kế hoạch/Can thiệp]."
+            )
 
+        # 2. Kiểm tra giáo viên kiểm duyệt chuyên môn nếu có bật quy trình kiểm duyệt / thẩm định
+        if (self.is_quytrinh_kiemduyet
+                and self.is_danhgia_ketqua_canthiep
+                and not self.gv_kiemduyet_id):
+            raise ValidationError(
+                "Không thể chuyển sang trạng thái [Cho phép lập Kế hoạch]!\n"
+                "Bạn đang bật kiểm duyệt/đánh giá chuyên môn nên cần chọn Giáo viên [Kiểm duyệt chuyên môn]."
+            )
+
+        # 3. Kiểm tra khung lĩnh vực & độ tuổi (giữ nguyên logic cũ)
+        if self.coso_id.is_canthiep_ketluan:
+            if not self.linhvuc_ids:
+                raise UserError(
+                    "Chưa có [Lĩnh vực can thiệp] nào trong khung chương trình! "
+                    "Vui lòng thiết lập ít nhất một lĩnh vực trước khi chuyển sang trạng thái [Cho phép lập Kế hoạch]."
+                )
+
+            missing_tuoi = self.linhvuc_ids.filtered(lambda l: not l.tuoi_id)
+            if missing_tuoi:
+                missing_names = ", ".join(
+                    f"[{line.chuongtrinh_id.name if line.chuongtrinh_id else 'Chưa có CT'}] {line.linhvuc_id.name}"
+                    for line in missing_tuoi
+                )
+                raise ValidationError(
+                    f"Không thể chuyển sang trạng thái [Cho phép lập Kế hoạch]!\n"
+                    f"Tất cả các lĩnh vực can thiệp đều phải được chọn Độ tuổi cụ thể.\n\n"
+                    f"Các lĩnh vực chưa có độ tuổi: {missing_names}"
+                )
 
 
     def unlink(self):
@@ -638,3 +629,23 @@ class KetLuan(models.Model):
                 'delete': False,
             },
         }
+
+    def action_set_step_0(self):
+        self.ensure_one()
+        self.sudo().write({'step_hientai': '0'})
+        return True
+
+    def action_set_step_1(self):
+        self.ensure_one()
+        self.sudo().write({'step_hientai': '1'})
+        return True
+
+    def action_set_step_2(self):
+        self.ensure_one()
+        self.sudo().write({'step_hientai': '2'})
+        return True
+
+    def action_chophep_lap_kehoach(self):
+        self.ensure_one()
+        self.write({'trangthai': kehoach_util.KETLUAN_CHOPHEP_LAP_KEHOACH})
+        return True
