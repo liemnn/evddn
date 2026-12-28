@@ -1308,19 +1308,31 @@
                                                                 </td>
                                                                 <td t-if="has_kiemduyet" class="eval-split-cell" style="width: 50%;">
                                                                     <div t-attf-class="eval-card-box #{muctieu.trangthai_kiemduyet == '1' and 'eval-kd-dat' or (muctieu.trangthai_kiemduyet == '-1' and 'eval-kd-chuyen' or 'eval-kd-dung')}">
-                                                                        <div t-attf-class="eval-box-header #{(not has_ghichu_kd and not has_dinhhuong_kd) and 'no-border' or ''}">
-                                                                            <i class="fa fa-user-md" style="margin-right: 4px; color: #334155;"/>
-                                                                            <strong>Đánh giá quản lý chuyên môn:</strong>
-                                                                            <t t-if="muctieu.trangthai_kiemduyet == '1'">
-                                                                                <span class="eval-pill pill-kd-dat"><i class="fa fa-check-circle" style="margin-right: 3px;"/>ĐẠT (<span t-field="muctieu.tyle_kiemduyet"/>%)</span>
-                                                                            </t>
-                                                                            <t t-elif="muctieu.trangthai_kiemduyet == '-1'">
-                                                                                <span class="eval-pill pill-kd-chuyen"><i class="fa fa-arrow-circle-right" style="margin-right: 3px;"/>CHUYỂN THÁNG SAU (<span t-field="muctieu.tyle_kiemduyet"/>%)</span>
-                                                                            </t>
-                                                                            <t t-elif="muctieu.trangthai_kiemduyet == '-2'">
-                                                                                <span class="eval-pill pill-kd-dung"><i class="fa fa-ban" style="margin-right: 3px;"/>DỪNG CAN THIỆP (<span t-field="muctieu.tyle_kiemduyet"/>%)</span>
-                                                                            </t>
-                                                                        </div>
+                                                                        <t t-set="kd_rate" t-value="muctieu.tyle_kiemduyet or 0"/>
+                                                                        <i class="fa fa-user-md" style="margin-right: 4px; color: #334155;"/>
+                                                                        <strong>Quản lý đánh giá:</strong>
+                                                                        <t t-if="muctieu.trangthai_kiemduyet == '1'">
+                                                                            <span class="eval-pill pill-kd-dat">
+                                                                                <i class="fa fa-check-circle" style="margin-right: 3px;"/>
+                                                                                ĐẠT (<t t-out="kd_rate"/>%)
+                                                                            </span>
+                                                                        </t>
+
+                                                                        <t t-elif="muctieu.trangthai_kiemduyet == '-1'">
+                                                                            <span class="eval-pill pill-kd-chuyen">
+                                                                                <i class="fa fa-arrow-circle-right" style="margin-right: 3px;"/>
+                                                                                <t t-if="kd_rate &gt; 0">ĐANG HÌNH THÀNH (<t t-out="kd_rate"/>%)&#8594;</t>
+                                                                                CHUYỂN THÁNG SAU
+                                                                            </span>
+                                                                        </t>
+
+                                                                        <t t-elif="muctieu.trangthai_kiemduyet == '-2'">
+                                                                            <span class="eval-pill pill-kd-dung">
+                                                                                <i class="fa fa-ban" style="margin-right: 3px;"/>
+                                                                                <t t-if="kd_rate &gt; 0">ĐANG HÌNH THÀNH (<t t-out="kd_rate"/>%)&#8594;</t>
+                                                                                DỪNG CAN THIỆP
+                                                                            </span>
+                                                                        </t>
                                                                         <div t-if="has_ghichu_kd" class="eval-kd-note">
                                                                             <i class="fa fa-pencil-square-o" style="margin-right: 3px; color: #475569;"/>
                                                                             <strong>Ghi chú kiểm duyệt:</strong> <span t-out="muctieu.ghichu_kiemduyet"/>

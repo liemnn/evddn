@@ -132,7 +132,8 @@ class KeHoach2MucTieu(models.Model):
     trangthai = fields.Selection([
         ("0", "Chưa can thiệp"),
         ("1", "ĐẠT"),
-        ("-1", "CHƯA ĐẠT"),
+        ("-1", "ĐANG HÌNH THÀNH"),
+        ("-2", "CHƯA ĐẠT")
 
     ], string="Trạng thái", default="0",compute="_compute_trangthai",store=False,recursive=True)
 
@@ -592,7 +593,11 @@ class KeHoach2MucTieu(models.Model):
                 if songay_dat_lientiep >= dat_lientiep_quydinh:
                     mt.trangthai = "1"  # Đã Đạt (+)
                 else:
-                    mt.trangthai = "-1"  # Đang can thiệp (kể cả khi chưa có ngày đạt nào)
+                    if mt.tyle_canthiep>0:
+                        mt.trangthai = "-1"  # Đang can thiệp (kể cả khi chưa có ngày đạt nào)
+                    else:
+                        mt.trangthai = "-2"  # Đang can thiệp (kể cả khi chưa có ngày đạt nào)
+
 
 
 
