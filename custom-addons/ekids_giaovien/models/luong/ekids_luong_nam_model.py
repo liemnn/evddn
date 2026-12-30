@@ -22,11 +22,20 @@ class LuongNam(models.Model):
     _description = 'Lương của một năm của trung tâm'
     _order = "id desc"
 
+    @api.model
+    def _get_year_selection(self):
+        current_year = datetime.now().year
+        return [(str(y), str(y)) for y in range(2024, current_year + 3)]
 
     coso_id = fields.Many2one("ekids.coso", string="Cơ sở", required=True, ondelete="restrict")
-    name = fields.Selection([(str(year), str(year))
-                             for year in range(datetime.now().year - 1,
-                                               datetime.now().year + 1)],string="Năm",required=True)
+    name = fields.Selection(
+        selection='_get_year_selection',
+        string="Năm",
+        required=True,
+        index=True,
+        default=lambda self: str(datetime.now().year),
+    )
+
     tong_luong =fields.Float(string="Tổng lương chi trả",digits=(10, 0),compute="_compute_tong_luong")
     tong_giaovien = fields.Integer(string="Tổng số giáo viên",compute="_compute_tong_giaovien")
 

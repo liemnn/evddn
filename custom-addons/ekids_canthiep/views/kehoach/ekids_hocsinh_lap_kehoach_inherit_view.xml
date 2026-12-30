@@ -26,6 +26,7 @@
 
                 <field name="trangthai" string="Trạng thái" width="110" class="text-wrap"
                        widget="badge"
+                       context="{'default_context_type':'2'}"
                        decoration-success="trangthai == '1'"
                        decoration-info="trangthai == '2'"
                        decoration-danger="trangthai == '3'"/>

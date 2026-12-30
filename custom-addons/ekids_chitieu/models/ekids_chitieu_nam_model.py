@@ -8,11 +8,21 @@ class ChiTieuNam(models.Model):
     _description = "Mô tả về chi tiêu hàng năm"
     _order = "id desc"
 
+    @api.model
+    def _get_year_selection(self):
+        current_year = datetime.now().year
+        return [(str(y), str(y)) for y in range(2024, current_year + 3)]
+
     sequence = fields.Integer(string="STT", default=1)
-    coso_id = fields.Many2one("ekids.coso", string="Cơ sở",required=True,ondelete="restrict")
-    name = fields.Selection([(str(year), str(year))
-                             for year in range(datetime.now().year - 1,
-                                               datetime.now().year + 1)], string="Năm",required=True)
+    coso_id = fields.Many2one("ekids.coso", string="Cơ sở", required=True, ondelete="restrict")
+    name = fields.Selection(
+        selection='_get_year_selection',
+        string="Năm",
+        required=True,
+        index=True,
+        default=lambda self: str(datetime.now().year),
+    )
+
     tong_chi = fields.Integer(string="Tổng chi", readonly=True, compute="_compute_tong_chi_nam")
     tong_thu = fields.Integer(string="Tổng chi", readonly=True, compute="_compute_tong_thu_nam")
 

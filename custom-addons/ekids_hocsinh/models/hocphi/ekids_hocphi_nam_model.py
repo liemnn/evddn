@@ -22,9 +22,21 @@ class HocPhiNam(models.Model):
     _description = 'Học phí theo năm Cơ sở'
     _order = "id desc"
 
+    @api.model
+    def _get_year_selection(self):
+        current_year = datetime.now().year
+        # Giữ lại từ năm 2024 (hoặc 2025) để không bị mất các năm cũ khi qua năm mới,
+        # và mở sẵn tới 2 năm sau để tạo học phí trước kỳ không bị lỗi.
+        return [(str(y), str(y)) for y in range(2024, current_year + 3)]
 
     coso_id = fields.Many2one("ekids.coso", string="Cơ sở", required=True, ondelete="restrict")
-    name = fields.Selection([(str(year), str(year)) for year in range(datetime.now().year - 1, datetime.now().year + 1)],string="Năm",required=True,index=True)
+    name = fields.Selection(
+        selection='_get_year_selection',
+        string="Năm",
+        required=True,
+        index=True,
+        default=lambda self: str(datetime.now().year),
+    )
 
     tong_hocsinh = fields.Integer(string="Tổng học sinh", readonly=True, compute="_compute_tong_hocsinh")
     tong_hocphi = fields.Float(string="Tổng học phí", readonly=True, compute="_compute_tong_hocphi")

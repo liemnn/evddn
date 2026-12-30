@@ -101,6 +101,11 @@ def func_get_kehoach_hocsinh(self, hocsinh):
                   ('trangthai', '=', KEHOACH_DANG_CANTHIEP)
                   ]
 
+    elif action=="1": # lap ke hoach
+        giaovien = giaovien_util.func_get_giaovien_tu_user(self)
+        domain_user =[("gv_lapkehoach_id","=",giaovien.id)]
+        domain = expression.AND([domain, domain_user])
+
     kehoach = self.env['ekids.kehoach'].search(domain, order="id desc", limit=1)
     return kehoach
 def func_get_kehoach_hocsinh_gannhat(self, hocsinh):
