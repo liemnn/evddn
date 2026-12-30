@@ -305,44 +305,87 @@ class CanthiepDashboard(models.AbstractModel):
     # -------------------------------------------------------------------------
     # HÀM 3: BẢNG THỐNG KÊ GIÁO VIÊN CẬP NHẬT KẾT QUẢ TUẦN (TẦNG 3)
     # -------------------------------------------------------------------------
-    def func_tinhtoan_quatrinh_capnhat_ketqua_canthiep(self, coso_id, nam, thang, tuan_tu_ngay=None, tuan_den_ngay=None):
+    def func_tinhtoan_quatrinh_capnhat_ketqua_canthiep(
+            self, coso_id, nam, thang, tuan_tu_ngay=None, tuan_den_ngay=None
+    ):
+        today = fields.Date.context_today(self)
+        tu_ngay_tuan = fields.Date.to_date(tuan_tu_ngay) if tuan_tu_ngay else (today - timedelta(days=today.weekday()))
+        den_ngay_tuan = fields.Date.to_date(tuan_den_ngay) if tuan_den_ngay else (tu_ngay_tuan + timedelta(days=6))
+
         d_thangnay_15 = date(nam, thang, 15)
         d_thangtruoc_15 = d_thangnay_15 - relativedelta(months=1)
 
-        today = fields.Date.context_today(self)
+        Kehoach = self.env['ekids.kehoach']
+        kh_fields = Kehoach._fields
 
-        # Xác định đúng khoảng Thứ 2 -> Chủ nhật của TUẦN NÀY (tính theo today)
-        tu_ngay_tuan = today - timedelta(days=today.weekday())
-        den_ngay_tuan = tu_ngay_tuan + timedelta(days=6)
-
-        # Lấy kế hoạch của học sinh đang theo học trong chu kỳ tháng này
-        kehoach_recs = self.env['ekids.kehoach'].search([
-            ('coso_id', '=', coso_id),
+        base_domain = [
             ('hocsinh_id.trangthai', '=', '1'),
-            ('tu_ngay', '>', d_thangtruoc_15),
-            ('tu_ngay', '<=', d_thangnay_15),
-        ], order='hocsinh_id asc, id asc')
+        ]
+        if 'coso_id' in kh_fields and coso_id:
+            base_domain.append(('coso_id', '=', int(coso_id)))
 
-        # Kiểm tra cập nhật kết quả trong khoảng ngày của tuần đang chọn
+        # Ưu tiên kế hoạch đang can thiệp / giao với khoảng ngày của tuần đang chọn
+        active_domain = list(base_domain)
+        if 'trangthai' in kh_fields:
+            active_domain.append(('trangthai', 'in', ['1', 'dang_canthiep']))
+        if 'tu_ngay' in kh_fields:
+            active_domain.append(('tu_ngay', '<=', den_ngay_tuan))
+        if 'den_ngay' in kh_fields:
+            active_domain.extend(['|', ('den_ngay', '=', False), ('den_ngay', '>=', tu_ngay_tuan)])
+
+        kehoach_recs = Kehoach.search(active_domain, order='hocsinh_id asc, id asc')
+
+        # Dự phòng theo chu kỳ tháng (ngày 15) nếu chưa có bản ghi giao với tuần
+        if not kehoach_recs and 'tu_ngay' in kh_fields:
+            month_domain = list(base_domain) + [
+                ('tu_ngay', '>', d_thangtruoc_15),
+                ('tu_ngay', '<=', d_thangnay_15),
+            ]
+            kehoach_recs = Kehoach.search(month_domain, order='hocsinh_id asc, id asc')
+
+        # Tổng hợp ngày cập nhật kết quả mới nhất trong tuần theo từng kế hoạch
         last_update_map = {}
         if kehoach_recs:
-            kq_groups = self.env['ekids.kehoach_ketqua2muctieu']._read_group(
-                domain=[
-                    ('kehoach_muctieu_id.kehoach_linhvuc_id.kehoach_id', 'in', kehoach_recs.ids),
+            Ketqua = self.env['ekids.kehoach_ketqua2muctieu']
+            kq_fields = Ketqua._fields
+            kq_domain = [
+                ('kehoach_muctieu_id.kehoach_linhvuc_id.kehoach_id', 'in', kehoach_recs.ids),
+            ]
+            if 'ngay' in kq_fields:
+                kq_domain.extend([
                     ('ngay', '>=', tu_ngay_tuan),
                     ('ngay', '<=', den_ngay_tuan),
-                    '|',
-                    ('is_giaovien_capnhat', '=', True),
-                    ('trangthai', 'in', ['0', '1', '2']),
-                ],
+                ])
+
+            status_clauses = []
+            if 'is_giaovien_capnhat' in kq_fields:
+                status_clauses.append(('is_giaovien_capnhat', '=', True))
+            if 'trangthai' in kq_fields:
+                status_clauses.append(('trangthai', 'in', ['0', '1', '2']))
+
+            if len(status_clauses) == 2:
+                kq_domain.extend(['|', status_clauses[0], status_clauses[1]])
+            elif len(status_clauses) == 1:
+                kq_domain.append(status_clauses[0])
+
+            aggregates = ['ngay:max'] if 'ngay' in kq_fields else ['id:count']
+            kq_groups = Ketqua._read_group(
+                domain=kq_domain,
                 groupby=['kehoach_muctieu_id'],
-                aggregates=['ngay:max'],
+                aggregates=aggregates,
             )
-            for muctieu, max_ngay in kq_groups:
-                if muctieu and max_ngay:
-                    kh_id = muctieu.kehoach_linhvuc_id.kehoach_id.id
-                    if kh_id not in last_update_map or max_ngay > last_update_map[kh_id]:
+            for row in kq_groups:
+                muctieu = row[0]
+                metric_val = row[1]
+                if not muctieu or not muctieu.kehoach_linhvuc_id or not muctieu.kehoach_linhvuc_id.kehoach_id:
+                    continue
+                kh_id = muctieu.kehoach_linhvuc_id.kehoach_id.id
+                if 'ngay' in kq_fields:
+                    max_ngay = fields.Date.to_date(metric_val) if metric_val else False
+                    if max_ngay and (kh_id not in last_update_map or max_ngay > last_update_map[kh_id]):
                         last_update_map[kh_id] = max_ngay
+                elif metric_val:
+                    last_update_map[kh_id] = den_ngay_tuan
 
         grouped_students = {}
         total_plans = 0
@@ -362,7 +405,7 @@ class CanthiepDashboard(models.AbstractModel):
 
             if hs.id not in grouped_students:
                 grouped_students[hs.id] = {
-                    'stt': len(grouped_students) + 1,
+                    'stt': 0,
                     'student_id': hs.id,
                     'student_name': hs.name or '',
                     'plans': [],
@@ -371,13 +414,23 @@ class CanthiepDashboard(models.AbstractModel):
             last_date = last_update_map.get(kh.id)
             is_done = bool(last_date)
 
-            gv_rec = getattr(kh, 'gv_lapkehoach_id', False) or getattr(kh, 'giaovien_id', False)
-            gv_name = gv_rec.name if gv_rec else 'Chưa phân công'
+            gv_rec = (
+                    (kh.gv_lapkehoach_id if 'gv_lapkehoach_id' in kh_fields else False)
+                    or (kh.giaovien_id if 'giaovien_id' in kh_fields else False)
+            )
+            if gv_rec:
+                gv_name = gv_rec.name
+            elif 'gv_canthiep_ids' in kh_fields and kh.gv_canthiep_ids:
+                gv_name = ", ".join(kh.gv_canthiep_ids.mapped('name'))
+            else:
+                gv_name = 'Chưa phân công'
+
             plan_idx = len(grouped_students[hs.id]['plans'])
+            plan_name = kh.name if ('name' in kh_fields and kh.name) else f"Kế hoạch tháng {thang:02d}/{nam}"
 
             grouped_students[hs.id]['plans'].append({
                 'plan_id': kh.id,
-                'plan_name': kh.name or f"Kế hoạch tháng {thang:02d}/{nam}",
+                'plan_name': plan_name,
                 'tag_style': tag_palettes[plan_idx % len(tag_palettes)],
                 'teacher_name': gv_name,
                 'is_done': is_done,
