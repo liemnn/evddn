@@ -180,7 +180,7 @@ class Luong(models.Model,LuongFuncAbstractModel
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         for rec in self:
             if not rec.access_token:
-                rec.access_token = str(uuid.uuid4())
+                rec.sudo().write({'access_token': str(uuid.uuid4())})
             rec.share_url = rec.access_token and f"{base_url}/phieuluong/{rec.access_token}" or False
 
 

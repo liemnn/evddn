@@ -294,34 +294,60 @@ class KeHoach2MucTieu(models.Model):
             solan = rec.func_ketqua_dat_lientiep_lonnhat()
             rec.solan_dat_lientiep = solan
 
-    @api.depends('ketqua2muctieu_ids.trangthai', 'ketqua2muctieu_ids.tyle_thu', 'ketqua2muctieu_ids.loai')
+    @api.depends(
+        'ketqua2muctieu_ids.trangthai',
+        'ketqua2muctieu_ids.tyle_thu',
+        'ketqua2muctieu_ids.loai',
+        'ketqua2muctieu_ids.ngay',
+    )
     def _compute_tyle_canthiep(self):
-        today = fields.Date.today()
+        today = fields.Date.context_today(self)
 
-        # 🌟 ĐƯA RA NGOÀI VÒNG LẶP: Tính 1 lần duy nhất cho cả recordset
-        first_coso = self[:1].coso_id
-        soluong_str = coso_util.func_cauhinh_canthiep(
-            self, first_coso, "muctieu_soluong_dat_lientiep", "5"
-        ) if first_coso else "5"
-        soluong_dat_lientiep_quydinh = int(soluong_str)
+        first_coso = self[:1].coso_id or (
+            self[:1].kehoach_id.coso_id if self[:1].kehoach_id else False
+        )
+        soluong_str = (
+            coso_util.func_cauhinh_canthiep(
+                self, first_coso, "muctieu_soluong_dat_lientiep", "5"
+            )
+            if first_coso
+            else "5"
+        )
+        soluong_dat_lientiep_quydinh = max(1, int(soluong_str or 5))
 
         for rec in self:
-            kqs = rec.ketqua2muctieu_ids.sorted(key=lambda r: r.ngay, reverse=True)
-            index = 0
-            tong_tyle = 0
+            valid_kqs = rec.ketqua2muctieu_ids.filtered(
+                lambda r: r.ngay
+                          and fields.Date.to_date(r.ngay) <= today
+                          and r.loai == '1'
+                          and r.trangthai
+                          and r.trangthai != '0'
+            ).sorted(key=lambda r: (fields.Date.to_date(r.ngay), r.id))
 
-            for kq in kqs:
-                if (kq.ngay
-                        and fields.Date.to_date(kq.ngay) <= today
-                        and kq.loai == '1'
-                        and kq.trangthai != '0'
-                ):
-                    index += 1
-                    tong_tyle += kq.tyle_thu
-                    if index >= soluong_dat_lientiep_quydinh:
-                        break
+            if not valid_kqs:
+                rec.tyle_canthiep = 0
+                continue
 
-            rec.tyle_canthiep = round(tong_tyle / index) if index > 0 else 0
+            max_streak_len = rec.func_ketqua_dat_lientiep_lonnhat()
+
+            if max_streak_len >= soluong_dat_lientiep_quydinh:
+                # Lấy đúng chuỗi ngày đạt liên tiếp dài nhất (ưu tiên chuỗi mới nhất nếu bằng nhau)
+                best_streak = []
+                cur_streak = []
+                for kq in valid_kqs:
+                    if kq.trangthai == '1':
+                        cur_streak.append(kq)
+                        if len(cur_streak) == max_streak_len:
+                            best_streak = list(cur_streak)
+                    else:
+                        cur_streak = []
+                target_kqs = best_streak or list(valid_kqs)[-max_streak_len:]
+            else:
+                # Chưa đạt -> lấy bình quân theo số ngày cuối cùng
+                target_kqs = list(valid_kqs)[-soluong_dat_lientiep_quydinh:]
+
+            tong_tyle = sum((kq.tyle_thu or 0) for kq in target_kqs)
+            rec.tyle_canthiep = round(tong_tyle / len(target_kqs)) if target_kqs else 0
 
 
 
@@ -554,18 +580,18 @@ class KeHoach2MucTieu(models.Model):
         'kehoach_id.tu_ngay',
         'kehoach_muctieu_truoc_id.trangthai',
         'ketqua2muctieu_ids.trangthai',
-        'ketqua2muctieu_ids.loai'
+        'ketqua2muctieu_ids.loai',
+        'ketqua2muctieu_ids.tyle_thu',
+        'tyle_canthiep',
     )
     def _compute_trangthai(self):
-        # 1. Chống lỗi crash khi self rỗng
         if not self:
             return
 
-        today = fields.Date.today()
+        today = fields.Date.context_today(self)
         first_rec = self[:1]
         first_coso = first_rec.coso_id or (first_rec.kehoach_id.coso_id if first_rec.kehoach_id else False)
 
-        # 2. Đọc cấu hình cơ sở 1 lần duy nhất ngoài vòng lặp
         tyle_dat = int(
             coso_util.func_cauhinh_canthiep(self, first_coso, "muctieu_tyle_dat", "80")) if first_coso else 80
         soluong_mo = int(
@@ -577,28 +603,22 @@ class KeHoach2MucTieu(models.Model):
             kehoach = mt.kehoach_id
             is_chophep_canthiep = False
 
-            # A. TÍNH TOÁN CHO PHÉP CAN THIỆP
             if kehoach.trangthai == kehoach_util.KEHOACH_DANG_CANTHIEP:
-                if kehoach.tu_ngay and today >= kehoach.tu_ngay:
-                    is_chophep_canthiep = mt.func_is_chophep_canthiep(kehoach,soluong_mo, tyle_dat)
+                if kehoach.tu_ngay and today >= fields.Date.to_date(kehoach.tu_ngay):
+                    is_chophep_canthiep = mt.func_is_chophep_canthiep(kehoach, soluong_mo, tyle_dat)
             elif kehoach.trangthai == kehoach_util.KEHOACH_HET_HIEULUC:
-                is_chophep_canthiep = True  # Cho phép xem lại kế hoạch cũ
+                is_chophep_canthiep = True
 
-            # B. TÍNH TOÁN TRẠNG THÁI HIỂN THỊ CỦA MỤC TIÊU
             if not is_chophep_canthiep:
-                mt.trangthai = "0"  # Chưa mở / Chưa cho can thiệp
+                mt.trangthai = "0"
             else:
-                # Đã mở can thiệp -> Rà soát chuỗi đạt liên tiếp gần nhất
                 songay_dat_lientiep = mt.func_ketqua_dat_lientiep_lonnhat()
                 if songay_dat_lientiep >= dat_lientiep_quydinh:
-                    mt.trangthai = "1"  # Đã Đạt (+)
+                    mt.trangthai = "1"
+                elif mt.tyle_canthiep > 0:
+                    mt.trangthai = "-1"
                 else:
-                    if mt.tyle_canthiep>0:
-                        mt.trangthai = "-1"  # Đang can thiệp (kể cả khi chưa có ngày đạt nào)
-                    else:
-                        mt.trangthai = "-2"  # Đang can thiệp (kể cả khi chưa có ngày đạt nào)
-
-
+                    mt.trangthai = "-2"
 
 
     def func_is_chophep_canthiep(self,kehoach, index,tyle_dat):
@@ -649,34 +669,28 @@ class KeHoach2MucTieu(models.Model):
 
     def func_ketqua_dat_lientiep_lonnhat(self):
         self.ensure_one()
-        today = fields.Date.today()
+        today = fields.Date.context_today(self)
 
-        # 1. Do ketqua2muctieu_ids đã có sẵn _order 'ngay asc',
-        # dùng reversed() để duyệt ngược từ ngày mới nhất về ngày cũ mà KHÔNG CẦN SORT
-        # So sánh trực tiếp kq.ngay <= today vì kq.ngay đã là kiểu date
-        # Kiểm tra nhanh trạng thái trước để loại bỏ bản ghi mà không cần đụng vào kq.loai
-        tong = 0
-        for kq in reversed(self.ketqua2muctieu_ids):
-            # Bỏ qua ngày tương lai
-            if not kq.ngay or kq.ngay > today:
-                continue
+        kqs = self.ketqua2muctieu_ids.filtered(
+            lambda r: r.ngay
+                      and fields.Date.to_date(r.ngay) <= today
+                      and r.loai == '1'
+        ).sorted(key=lambda r: fields.Date.to_date(r.ngay))
 
-            # Bỏ qua ngày chưa đánh giá / chưa can thiệp
+        max_len = 0
+        cur_len = 0
+
+        for kq in kqs:
             if not kq.trangthai or kq.trangthai == '0':
                 continue
-
-            # Chỉ kiểm tra loai khi ngày đó thực sự có đánh giá
-            if kq.loai != '1':
-                continue
-
-            # Kiểm tra trạng thái đạt
             if kq.trangthai == '1':
-                tong += 1
+                cur_len += 1
+                if cur_len > max_len:
+                    max_len = cur_len
             else:
-                # Gặp ngày có đánh giá nhưng không đạt ('2' hoặc '-1') -> Dừng chuỗi ngay lập tức
-                break
+                cur_len = 0
 
-        return tong
+        return max_len
 
     def func_ketqua_tyle_lientiep_lonnhat_loai(self, trangthai,solan_macdinh):
         self.ensure_one()

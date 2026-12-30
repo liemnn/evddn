@@ -369,7 +369,7 @@ class HocSinhKeHoachHoSoAbstractModel(models.AbstractModel):
         trang_thai_label = 'Đang theo học' if raw_status in ['dang_hoc', '1', 'Đang theo học'] else (raw_status or 'Đang theo học')
 
         if hasattr(self, 'access_token') and not self.access_token:
-            self.access_token = str(uuid.uuid4())
+            self.sudo().write({'access_token': str(uuid.uuid4())})
 
         base_url = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "")
         token_val = getattr(self, 'access_token', '') or str(self.id)
