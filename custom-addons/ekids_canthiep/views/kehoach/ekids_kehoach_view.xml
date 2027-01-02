@@ -1028,6 +1028,10 @@
                      <field name="is_nhanxet_gv" invisible="1"/>
                      <field name="is_canthiep_ketluan" invisible="1"/>
                      <field name="is_chuyen_canthiep" invisible="1"/>
+                    <!--ke hoach chung -->
+                     <field name="is_chung_kehoach" invisible="1"/>
+                     <field name="is_da_xacnhan_guiduyet" invisible="1"/>
+                     <field name="is_xacnhan_guiduyet" invisible="1"/>
 
 
                      <!-- HEADER CONTROL -->
@@ -1048,13 +1052,31 @@
                                  confirm="Bạn chắc chắn muốn chuyển Ké hoạch sang cho phép can thiệp chứ  ?"
                                  invisible="not is_chuyen_canthiep"/>
 
+
+
+
+                         <button name="action_xacnhan_gui_duyet"
+                                string="Xác nhận [Gửi duyệt]"
+                                type="object"
+                                icon="fa-check-square-o"
+                                class="btn-success fw-bold"
+                                confirm="Bạn xác nhận đã hoàn tất phần của mình và đồng ý gửi [Kế hoạch chung] đi duyệt? Nếu bạn là giáo viên cuối cùng, hệ thống sẽ gửi phê duyệt ngay."
+                                invisible="not is_xacnhan_guiduyet or is_da_xacnhan_guiduyet"/>
+
+                         <button name="action_huy_xacnhan_gui_duyet"
+                                string="Hủy xác nhận [Gửi duyệt]"
+                                type="object"
+                                icon="fa-undo"
+                                class="btn-secondary"
+                                invisible="not is_xacnhan_guiduyet or not is_da_xacnhan_guiduyet"/>
+
                          <button name="action_gui_pheduyet"
-                                 string="Gửi phê duyệt"
-                                 type="object"
-                                 icon="fa-paper-plane"
-                                 class="btn-success fw-bold"
-                                 confirm="Bạn chắc chắn muốn gửi [Kế hoạch] lên quản lý chuyên môn để duyệt không ?"
-                                 invisible="not is_gui_pheduyet"/>
+                                string="Gửi phê duyệt"
+                                type="object"
+                                icon="fa-paper-plane"
+                                class="btn-success fw-bold"
+                                confirm="Bạn chắc chắn muốn gửi [Kế hoạch] lên quản lý chuyên môn để duyệt không ?"
+                                invisible="not is_gui_pheduyet"/>
 
                          <button name="action_pheduyet_dat"
                                  string="Duyệt đồng ý"
@@ -1343,6 +1365,14 @@
 
                              }
                          </style>
+
+                        <!-- thong bao ke hoach chung -->
+                        <div class="mb-2"
+                             style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 14px;"
+                             invisible="not is_chung_kehoach or (trangthai != '0' and trangthai_pheduyet != '-1')">
+                            <field name="thongbao_kehoach_chung" nolabel="1" readonly="1" class="w-100 m-0"/>
+                        </div>
+
 
                          <!-- MASTER HEADER -->
                          <div class="flat-accent-master-block">

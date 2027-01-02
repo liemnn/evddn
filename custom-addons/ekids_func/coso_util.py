@@ -152,11 +152,10 @@ def func_cauhinh_luong(self,coso,thamso,default):
     return func_cauhinh(self,coso,"LUONG",thamso,default)
 
 def func_cauhinh(self,coso,loai,thamso,default):
-    json_string = coso.cauhinh
-    if not json_string:
-        return default
-
     try:
+        json_string = coso.cauhinh
+        if not json_string:
+            return default
         config_data = json.loads(json_string)
     except Exception:
         if default:

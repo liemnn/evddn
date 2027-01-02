@@ -53,7 +53,7 @@ class KeHoachCopyAbstractModel(models.AbstractModel):
 
                 #B2 neu da chon xoa di
                 if not kehoach_muctieu:
-                    kehoach_muctieu_truoc._compute_trangthai()
+
                     trangthai_canthiep = kehoach_muctieu_truoc.trangthai
                     # neu trang thai la chuyển hoặc không kiểm duyệt nhưng chưa đạt
                     is_copy = False

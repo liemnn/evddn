@@ -107,31 +107,56 @@ class HocSinhKeHoachAbstractModel(models.AbstractModel):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
         giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+
         for hs in self:
-            if hs.kehoach_ids:
-                tong =0
-                ngay = None
-                if hs.kehoach_ids:
-                    for kh in hs.kehoach_ids:
-                        if (kh.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET
-                            and kh.trangthai_pheduyet == kehoach_util.PHEDUYET_DOI_DUYET):
-                            if kh.ngay_guiduyet:
-                                ngay = kh.ngay_guiduyet
-                            else:
-                                ngay = kh.write_date
+            tong = 0
+            best_approved_key = None
+            best_approved_date = None
 
-                            if is_admin:
-                                tong +=1
-                            elif (kh.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids):
-                                tong +=1
+            best_pending_key = None
+            best_pending_date = None
 
-                hs.tong_kehoach_doiduyet = tong
-                hs.ngay_guiduyet = string_util.date2string_format(ngay,'%d/%m/%Y')
+            for kh in hs.kehoach_ids:
+                is_doi_duyet = (
+                        kh.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET
+                        and kh.trangthai_pheduyet == kehoach_util.PHEDUYET_DOI_DUYET
+                )
 
-            else:
-                hs.tong_kehoach_doiduyet = 0
-                hs.ngay_guiduyet = None
+                if is_doi_duyet:
+                    if is_admin:
+                        tong += 1
+                    elif kh.ketluan_id and kh.ketluan_id.gv_kiemduyet_id.id in giaoviens.ids:
+                        tong += 1
 
+                    pending_dt = kh.ngay_guiduyet or kh.write_date or kh.create_date
+                    if pending_dt:
+                        pending_key = (fields.Datetime.to_datetime(pending_dt), kh.id or 0)
+                        if best_pending_key is None or pending_key > best_pending_key:
+                            best_pending_key = pending_key
+                            best_pending_date = pending_dt
+
+                is_da_duyet = (
+                        getattr(kh, 'trangthai_pheduyet', False) == kehoach_util.PHEDUYET_DA_DUYET
+                        or kh.trangthai in (
+                            kehoach_util.KEHOACH_DANG_CANTHIEP,
+                            kehoach_util.KEHOACH_HET_HIEULUC,
+                        )
+                )
+                if is_da_duyet:
+                    approved_dt = kh.ngay_guiduyet or kh.write_date or kh.create_date
+                    if approved_dt:
+                        approved_key = (fields.Datetime.to_datetime(approved_dt), kh.id or 0)
+                        if best_approved_key is None or approved_key > best_approved_key:
+                            best_approved_key = approved_key
+                            best_approved_date = approved_dt
+
+            ngay_hienthi = best_approved_date or best_pending_date
+            hs.tong_kehoach_doiduyet = tong
+            hs.ngay_guiduyet = (
+                string_util.date2string_format(ngay_hienthi, '%d/%m/%Y')
+                if ngay_hienthi
+                else None
+            )
     def _compute_ten_kehoach(self):
         for hs in self:
             # Do kehoach_ids đã có _order tu_ngay desc nên phần tử đầu tiên luôn là kế hoạch mới nhất

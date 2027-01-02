@@ -149,6 +149,213 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
     is_canthiep_ketluan = fields.Boolean( compute="_compute_is_canthiep_ketluan")
     is_nhanxet_gv = fields.Boolean(compute="_compute_is_nhanxet_gv")
 
+
+    is_chung_kehoach = fields.Boolean(
+        related='ketluan_id.is_chung_kehoach',
+        string='Là kế hoạch chung',
+        readonly=True,
+    )
+
+    gv_xacnhan_guiduyet_ids = fields.Many2many(
+        'ekids.giaovien',
+        'ekids_kehoach_gv_xacnhan_guiduyet_rel',
+        'kehoach_id',
+        'giaovien_id',
+        string='Giáo viên đã xác nhận gửi duyệt',
+        copy=False,
+    )
+
+    is_xacnhan_guiduyet = fields.Boolean(
+        compute='_compute_is_xacnhan_guiduyet',
+        string='Được phép xác nhận gửi duyệt',
+    )
+
+
+    is_da_xacnhan_guiduyet = fields.Boolean(
+        compute='_compute_trangthai_xacnhan_chung',
+        string='Đã xác nhận gửi duyệt',
+    )
+
+    thongbao_kehoach_chung = fields.Html(
+        compute='_compute_trangthai_xacnhan_chung',
+        string='Thông báo kế hoạch chung',
+        sanitize=False,
+    )
+
+    @api.depends(
+        'is_chung_kehoach',
+        'ketluan_id.gv_canthiep_ids',
+        'ketluan_id.gv_canthiep_ids.name',
+        'gv_xacnhan_guiduyet_ids',
+        'gv_xacnhan_guiduyet_ids.name',
+    )
+    @api.depends(
+        'trangthai',
+        'trangthai_pheduyet',
+        'is_chung_kehoach',
+        'ketluan_id.gv_canthiep_ids',
+        'ketluan_id.gv_canthiep_ids.name',
+        'gv_xacnhan_guiduyet_ids',
+        'gv_xacnhan_guiduyet_ids.name',
+    )
+
+
+    def _compute_trangthai_xacnhan_chung(self):
+        current_gvs = giaovien_util.func_get_giaoviens_tu_user(self)
+        current_gv_ids = set(current_gvs.ids)
+
+        for kh in self:
+            is_cho_xacnhan = (
+                    kh.trangthai == kehoach_util.KEHOACH_DANG_LAP
+                    or kh.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH
+            )
+
+            if not kh.is_chung_kehoach or not is_cho_xacnhan:
+                kh.is_da_xacnhan_guiduyet = False
+                kh.thongbao_kehoach_chung = False
+                continue
+
+            assigned_gvs = kh.ketluan_id.gv_canthiep_ids
+            confirmed_gvs = kh.gv_xacnhan_guiduyet_ids & assigned_gvs
+            pending_gvs = assigned_gvs - confirmed_gvs
+
+            kh.is_da_xacnhan_guiduyet = bool(current_gv_ids & set(confirmed_gvs.ids))
+
+            if not assigned_gvs:
+                kh.thongbao_kehoach_chung = (
+                    '<div style="color:#b45309;font-size:13px;">'
+                    'Kế hoạch đang lập là kế hoạch chung nhưng chưa có giáo viên nào được phân công trên Kết luận.'
+                    '</div>'
+                )
+                continue
+
+            total = len(assigned_gvs)
+            done_count = len(confirmed_gvs)
+
+            if confirmed_gvs:
+                done_pills = "".join(
+                    f'<span style="display:inline-flex;align-items:center;gap:4px;'
+                    f'background:#dcfce7;color:#166534;border:1px solid #86efac;'
+                    f'border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;">'
+                    f'<i class="fa fa-check-circle"></i>{gv.name}</span>'
+                    for gv in confirmed_gvs
+                )
+            else:
+                done_pills = (
+                    '<span style="font-size:12px;color:#64748b;font-style:italic;">Chưa có giáo viên nào xác nhận</span>'
+                )
+
+            if pending_gvs:
+                pending_pills = "".join(
+                    f'<span style="display:inline-flex;align-items:center;gap:4px;'
+                    f'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;'
+                    f'border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;">'
+                    f'<i class="fa fa-clock-o"></i>{gv.name}</span>'
+                    for gv in pending_gvs
+                )
+            else:
+                pending_pills = (
+                    '<span style="display:inline-flex;align-items:center;gap:4px;'
+                    f'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'
+                    f'border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;">'
+                    '<i class="fa fa-check"></i>Không còn (Đã đủ điều kiện gửi duyệt)</span>'
+                )
+
+            kh.thongbao_kehoach_chung = (
+                f'<div style="display:flex;flex-direction:column;gap:8px;width:100%;">'
+                f'  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">'
+                f'    <div style="display:flex;align-items:flex-start;gap:8px;flex:1;min-width:220px;">'
+                f'      <i class="fa fa-users" style="color:#d97706;font-size:16px;margin-top:2px;"></i>'
+                f'      <div style="font-size:13px;color:#1e293b;line-height:1.45;">'
+                f'        <strong>Kế hoạch chung:</strong> Kế hoạch chung cho nhiều giáo viên — cần đủ xác nhận của tất cả giáo viên sẽ tự động gửi duyệt'
+                f'      </div>'
+                f'    </div>'
+                f'    <span style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;'
+                f'    border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap;">'
+                f'      Tiến độ: {done_count}/{total} Giáo viên'
+                f'    </span>'
+                f'  </div>'
+                f'  <div style="display:flex;flex-direction:column;gap:6px;padding-left:24px;">'
+                f'    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+                f'      <span style="font-size:12.5px;font-weight:700;color:#166534;min-width:210px;">1. Giáo viên đã xác nhận:</span>'
+                f'      {done_pills}'
+                f'    </div>'
+                f'    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+                f'      <span style="font-size:12.5px;font-weight:700;color:#92400e;min-width:210px;">2. Giáo viên đang lập [Kế hoạch] chưa xác nhận xong:</span>'
+                f'      {pending_pills}'
+                f'    </div>'
+                f'  </div>'
+                f'</div>'
+            )
+
+    @api.depends(
+        'trangthai',
+        'trangthai_pheduyet',
+        'is_chung_kehoach',
+        'ketluan_id.gv_canthiep_ids',
+        'ketluan_id.gv_kiemduyet_id',
+    )
+    def _compute_is_xacnhan_guiduyet(self):
+        user = self.env.user
+        is_admin = user.has_group('base.group_system')
+        giaoviens = giaovien_util.func_get_giaoviens_tu_user(self)
+        gv_ids = set(giaoviens.ids)
+        user_gv_ids = set(giaoviens.filtered(lambda g: g.user_id.id == user.id).ids) or gv_ids
+
+        for kh in self:
+            dang_soan_thao = (
+                    kh.trangthai == kehoach_util.KEHOACH_DANG_LAP
+                    or kh.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH
+            )
+            if not kh.is_chung_kehoach or not dang_soan_thao:
+                kh.is_xacnhan_guiduyet = False
+                continue
+
+            ketluan = kh.ketluan_id
+            gv_kiemduyet_id = ketluan.gv_kiemduyet_id.id if ketluan and ketluan.gv_kiemduyet_id else False
+            if gv_kiemduyet_id and gv_kiemduyet_id in gv_ids and not is_admin:
+                kh.is_xacnhan_guiduyet = False
+                continue
+
+            assigned_ids = set(ketluan.gv_canthiep_ids.ids) if ketluan else set()
+            kh.is_xacnhan_guiduyet = bool(is_admin or (user_gv_ids & assigned_ids))
+
+    def action_xacnhan_gui_duyet(self):
+        current_gvs = giaovien_util.func_get_giaoviens_tu_user(self)
+        for rec in self:
+            if not rec.is_chung_kehoach:
+                rec.action_gui_pheduyet()
+                continue
+
+            if not (
+                    rec.trangthai == kehoach_util.KEHOACH_DANG_LAP
+                    or rec.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH
+            ):
+                continue
+
+            assigned_gvs = rec.ketluan_id.gv_canthiep_ids
+            matched_gvs = current_gvs & assigned_gvs
+            if not matched_gvs and not self.env.user.has_group('base.group_system'):
+                raise UserError("Bạn không nằm trong danh sách giáo viên được phân công của kế hoạch chung này.")
+
+            gvs_to_add = matched_gvs or assigned_gvs[:1]
+            rec.write({'gv_xacnhan_guiduyet_ids': [Command.link(gv.id) for gv in gvs_to_add]})
+
+            confirmed_gvs = rec.gv_xacnhan_guiduyet_ids & assigned_gvs
+            pending_gvs = assigned_gvs - confirmed_gvs
+
+            if assigned_gvs and not pending_gvs:
+                rec.action_gui_pheduyet()
+
+    def action_huy_xacnhan_gui_duyet(self):
+        current_gvs = giaovien_util.func_get_giaoviens_tu_user(self)
+        for rec in self:
+            if not rec.is_chung_kehoach:
+                continue
+            matched_gvs = current_gvs & rec.gv_xacnhan_guiduyet_ids
+            if matched_gvs:
+                rec.write({'gv_xacnhan_guiduyet_ids': [Command.unlink(gv.id) for gv in matched_gvs]})
+
     def _compute_is_nhanxet_gv(self):
         for kh in self:
             is_nhanxet_gv = False
@@ -362,30 +569,31 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
             else:
                 rec.gv_canthiep_ids = [Command.clear()]
 
-
-
-
     def _compute_is_gui_pheduyet(self):
         user = self.env.user
         is_admin = user.has_group('base.group_system')
         for kehoach in self:
             is_gui_pheduyet = False
-            if (kehoach.trangthai== kehoach_util.KEHOACH_DANG_LAP or
-                kehoach.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH):
-                giaoviens =kehoach.ketluan_id.gv_canthiep_ids
-                user_ids = giaoviens.mapped('user_id').ids
-                ketluan = kehoach.ketluan_id
-                if (ketluan
-                        and ketluan.is_quytrinh_kiemduyet == False):
-                    is_gui_pheduyet = False
-                elif (is_admin or user.id in user_ids):
-                    is_gui_pheduyet = True
-                else:
-                    is_gui_pheduyet = False
-            else:
-                is_gui_pheduyet= False
+            ketluan = kehoach.ketluan_id
 
-            kehoach.is_gui_pheduyet =is_gui_pheduyet
+            is_trangthai = (
+                    kehoach.trangthai == kehoach_util.KEHOACH_DANG_LAP
+                    or kehoach.trangthai_pheduyet == kehoach_util.PHEDUYET_CAN_DIEUCHINH
+            )
+
+            if is_trangthai:
+                if ketluan and ketluan.is_chung_kehoach:
+                    # Kế hoạch chung: ẩn nút gửi duyệt trực tiếp, chỉ admin mới được thấy (vẫn theo trạng thái)
+                    is_gui_pheduyet = bool(is_admin)  # ản đi trừ admin
+                elif ketluan and ketluan.is_quytrinh_kiemduyet is False:
+                    is_gui_pheduyet = False
+                else:
+                    giaoviens = ketluan.gv_canthiep_ids
+                    if giaoviens:
+                        user_ids = giaoviens.mapped('user_id').ids
+                        is_gui_pheduyet = bool(is_admin or user.id in user_ids)
+
+            kehoach.is_gui_pheduyet = is_gui_pheduyet
 
     def _compute_is_chuyen_canthiep(self):
         user = self.env.user
@@ -600,17 +808,13 @@ class KeHoach(models.Model,KeHoachCopyAbstractModel):
                 }
                 rec.write(data)
 
-
-
-
-
-
-
-
-
     def action_pheduyet_khongdat(self):
-        if self.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET:
-            self.trangthai_pheduyet = kehoach_util.PHEDUYET_CAN_DIEUCHINH
+        for rec in self:
+            if rec.trangthai == kehoach_util.KEHOACH_DANG_PHEDUYET:
+                rec.write({
+                    'trangthai_pheduyet': kehoach_util.PHEDUYET_CAN_DIEUCHINH,
+                    'gv_xacnhan_guiduyet_ids': [Command.clear()],
+                })
     def action_xoa(self):
         coso =self.coso_id
         if self.env.user._is_admin():
